@@ -1,306 +1,280 @@
 {
   "sejours": [
     {
-      "id": "bol-or-veterans-avril-2027",
-      "actif": true,
+      "formules": [
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre double",
+          "libelle_en": "5 days / 4 nights — Double room",
+          "chambre": "double",
+          "nuits": 4,
+          "prix": 380
+        }
+      ],
       "complet": false,
-      "organisateur": "APE",
-      "titre_fr": "1er Bol d'Or Vétérans",
-      "titre_en": "1st Veterans' Golden Bowl",
+      "dotation": "11€",
+      "description_en": "",
+      "actif": true,
       "date_debut": "2027-04-26",
+      "description_fr": "test site",
+      "organisateur": "VPL",
+      "titre_en": "1st Veterans' Golden Bowl",
+      "cheque_ordre": "APE",
+      "titre_fr": "1er Bol d'Or Vétérans",
       "date_fin": "2027-04-30",
+      "id": "bol-or-veterans-avril-2027",
       "image": "/assets/img/photos/concours-boules.jpg",
-      "dotation": "12 110 €",
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 12 110 €.",
       "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 12 110 €.",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à Santa Susanna (Costa Brava)",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
       "inclus_en": [
         "Accommodation in Santa Susanna (Costa Brava)",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 12 110 €.",
+      "inclus_fr": [
+        "Hébergement à Santa Susanna (Costa Brava)",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
           "libelle_en": "5 days / 4 nights — Double room",
           "chambre": "double",
           "nuits": 4,
-          "prix": 380
+          "prix": 380,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
+          "libelle_en": "5 days / 4 nights — Single room",
+          "chambre": "individuelle",
+          "nuits": 4,
+          "prix": 480,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
+          "libelle_en": "5 days / 4 nights — Triple room",
+          "chambre": "triple",
+          "nuits": 4,
+          "prix": 360,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "4 jours / 3 nuits — Chambre double",
+          "libelle_en": "4 days / 3 nights — Double room",
+          "chambre": "double",
+          "nuits": 3,
+          "prix": 340,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "4 jours / 3 nuits — Chambre individuelle",
+          "libelle_en": "4 days / 3 nights — Single room",
+          "chambre": "individuelle",
+          "nuits": 3,
+          "prix": 415,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "4 jours / 3 nuits — Chambre triple",
+          "libelle_en": "4 days / 3 nights — Triple room",
+          "chambre": "triple",
+          "nuits": 3,
+          "prix": 320,
+          "prix_nuit_sup": 55
         }
       ],
-      "cheque_ordre": "APE"
-    },
-    {
-      "id": "sejour-1-melee-tournante-mai-2027",
-      "actif": true,
       "complet": false,
-      "organisateur": "VPL",
-      "titre_fr": "Séjour n°1 — Mêlée tournante",
-      "titre_en": "Holiday no. 1 — Rotating mixed teams",
+      "dotation": "9 320 € (commune aux séjours 1 et 4)",
+      "description_en": "",
+      "actif": true,
       "date_debut": "2027-05-14",
-      "date_fin": "2027-05-18",
-      "image": "/assets/img/photos/concours-vue-terrains.jpg",
-      "dotation": "9 320 € (commune aux séjours 1 et 4)",
-      "resume_fr": "Formule 5 jours / 4 nuits ou 4 jours / 3 nuits, en pension complète à l'hôtel Don Angel.",
-      "resume_en": "5 days / 4 nights or 4 days / 3 nights, full board at Hotel Don Angel.",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
-      "inclus_en": [
-        "Accommodation at Hotel Don Angel, Santa Susanna",
-        "Full board",
-        "Petanque tournament with prize money",
-        "Friendly atmosphere and VPL spirit"
-      ],
-      "formules": [
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre double",
-          "libelle_en": "5 days / 4 nights — Double room",
-          "chambre": "double",
-          "nuits": 4,
-          "prix": 380,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
-          "libelle_en": "5 days / 4 nights — Single room",
-          "chambre": "individuelle",
-          "nuits": 4,
-          "prix": 480,
-          "prix_nuit_sup": 80
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
-          "libelle_en": "5 days / 4 nights — Triple room",
-          "chambre": "triple",
-          "nuits": 4,
-          "prix": 360,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "4 jours / 3 nuits — Chambre double",
-          "libelle_en": "4 days / 3 nights — Double room",
-          "chambre": "double",
-          "nuits": 3,
-          "prix": 340,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "4 jours / 3 nuits — Chambre individuelle",
-          "libelle_en": "4 days / 3 nights — Single room",
-          "chambre": "individuelle",
-          "nuits": 3,
-          "prix": 415,
-          "prix_nuit_sup": 80
-        },
-        {
-          "libelle_fr": "4 jours / 3 nuits — Chambre triple",
-          "libelle_en": "4 days / 3 nights — Triple room",
-          "chambre": "triple",
-          "nuits": 3,
-          "prix": 320,
-          "prix_nuit_sup": 55
-        }
-      ],
-      "cheque_ordre": "VPL"
-    },
-    {
-      "id": "jeu-provencal-triplettes-mai-2027",
-      "actif": false,
-      "complet": false,
-      "organisateur": "G.O.M.",
-      "titre_fr": "Jeu provençal — Triplettes",
-      "titre_en": "Jeu provençal — Triples",
-      "date_debut": "2027-05-17",
-      "date_fin": "2027-05-21",
-      "image": "/assets/img/photos/concours-boules.jpg",
-      "dotation": "6 000 €",
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 €.",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 €.",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
-      "inclus_en": [
-        "Accommodation at Hotel Don Angel, Santa Susanna",
-        "Full board",
-        "Petanque tournament with prize money",
-        "Friendly atmosphere and VPL spirit"
-      ],
-      "formules": [
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre double",
-          "libelle_en": "5 days / 4 nights — Double room",
-          "chambre": "double",
-          "nuits": 4,
-          "prix": 370,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
-          "libelle_en": "5 days / 4 nights — Single room",
-          "chambre": "individuelle",
-          "nuits": 4,
-          "prix": 470,
-          "prix_nuit_sup": 80
-        }
-      ],
-      "cheque_ordre": "G.O.M."
-    },
-    {
-      "id": "sejour-2-bol-or-doublettes-mixtes-juin-2027",
-      "actif": true,
-      "complet": false,
-      "organisateur": "APE",
-      "titre_fr": "Séjour n°2 — 8e Bol d'Or doublettes mixtes",
-      "titre_en": "Holiday no. 2 — 8th Golden Bowl, mixed doubles",
-      "date_debut": "2027-06-14",
-      "date_fin": "2027-06-18",
-      "image": "/assets/img/photos/concours-action.jpg",
-      "dotation": "6 000 € (base 128 équipes)",
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 € (base 128 équipes).",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 € (base 128 équipes).",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
-      "inclus_en": [
-        "Accommodation at Hotel Don Angel, Santa Susanna",
-        "Full board",
-        "Petanque tournament with prize money",
-        "Friendly atmosphere and VPL spirit"
-      ],
-      "formules": [
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre double",
-          "libelle_en": "5 days / 4 nights — Double room",
-          "chambre": "double",
-          "nuits": 4,
-          "prix": 380,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
-          "libelle_en": "5 days / 4 nights — Single room",
-          "chambre": "individuelle",
-          "nuits": 4,
-          "prix": 480,
-          "prix_nuit_sup": 80
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
-          "libelle_en": "5 days / 4 nights — Triple room",
-          "chambre": "triple",
-          "nuits": 4,
-          "prix": 360,
-          "prix_nuit_sup": 55
-        }
-      ],
-      "cheque_ordre": "APE"
-    },
-    {
-      "id": "sejour-3-marathon-triplettes-juin-2027",
-      "actif": true,
-      "complet": false,
-      "organisateur": "APE",
-      "titre_fr": "Séjour n°3 — 9e Marathon mêlée tournante triplettes",
-      "titre_en": "Holiday no. 3 — 9th Marathon, rotating triples",
-      "date_debut": "2027-06-18",
-      "date_fin": "2027-06-22",
-      "image": "/assets/img/photos/hotel-reception.jpg",
-      "dotation": "5 210 €",
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 5 210 €.",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 5 210 €.",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
-      "inclus_en": [
-        "Accommodation at Hotel Don Angel, Santa Susanna",
-        "Full board",
-        "Petanque tournament with prize money",
-        "Friendly atmosphere and VPL spirit"
-      ],
-      "formules": [
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre double",
-          "libelle_en": "5 days / 4 nights — Double room",
-          "chambre": "double",
-          "nuits": 4,
-          "prix": 380,
-          "prix_nuit_sup": 55
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
-          "libelle_en": "5 days / 4 nights — Single room",
-          "chambre": "individuelle",
-          "nuits": 4,
-          "prix": 480,
-          "prix_nuit_sup": 80
-        },
-        {
-          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
-          "libelle_en": "5 days / 4 nights — Triple room",
-          "chambre": "triple",
-          "nuits": 4,
-          "prix": 360,
-          "prix_nuit_sup": 55
-        }
-      ],
-      "cheque_ordre": "APE"
-    },
-    {
-      "id": "sejour-4-melee-tournante-septembre-2027",
-      "actif": true,
-      "complet": false,
+      "description_fr": "test",
       "organisateur": "VPL",
-      "titre_fr": "Séjour n°4 — Mêlée tournante",
-      "titre_en": "Holiday no. 4 — Rotating mixed teams",
-      "date_debut": "2027-09-06",
-      "date_fin": "2027-09-10",
-      "image": "/assets/img/photos/hotel-piscine.jpg",
-      "dotation": "9 320 € (commune aux séjours 1 et 4)",
-      "resume_fr": "Formule 5 jours / 4 nuits ou 4 jours / 3 nuits, en pension complète à l'hôtel Don Angel.",
+      "titre_en": "Holiday no. 1 — Rotating mixed teams",
+      "cheque_ordre": "VPL",
+      "titre_fr": "Séjour n°1 — Mêlée tournante",
+      "date_fin": "2027-05-18",
+      "id": "sejour-1-melee-tournante-mai-2027",
+      "image": "/assets/img/photos/concours-vue-terrains.jpg",
       "resume_en": "5 days / 4 nights or 4 days / 3 nights, full board at Hotel Don Angel.",
-      "description_fr": "",
-      "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
       "inclus_en": [
         "Accommodation at Hotel Don Angel, Santa Susanna",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "resume_fr": "Formule 5 jours / 4 nuits ou 4 jours / 3 nuits, en pension complète à l'hôtel Don Angel.",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
+      "formules": [
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre double",
+          "libelle_en": "5 days / 4 nights — Double room",
+          "chambre": "double",
+          "nuits": 4,
+          "prix": 370,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
+          "libelle_en": "5 days / 4 nights — Single room",
+          "chambre": "individuelle",
+          "nuits": 4,
+          "prix": 470,
+          "prix_nuit_sup": 80
+        }
+      ],
+      "complet": false,
+      "dotation": "6 000 €",
+      "description_en": "",
+      "actif": false,
+      "date_debut": "2027-05-17",
+      "description_fr": "test",
+      "organisateur": "G.O.M.",
+      "titre_en": "Jeu provençal — Triples",
+      "cheque_ordre": "G.O.M.",
+      "titre_fr": "Jeu provençal — Triplettes",
+      "date_fin": "2027-05-21",
+      "id": "jeu-provencal-triplettes-mai-2027",
+      "image": "/assets/img/photos/concours-boules.jpg",
+      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 €.",
+      "inclus_en": [
+        "Accommodation at Hotel Don Angel, Santa Susanna",
+        "Full board",
+        "Petanque tournament with prize money",
+        "Friendly atmosphere and VPL spirit"
+      ],
+      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 €.",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
+      "formules": [
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre double",
+          "libelle_en": "5 days / 4 nights — Double room",
+          "chambre": "double",
+          "nuits": 4,
+          "prix": 380,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
+          "libelle_en": "5 days / 4 nights — Single room",
+          "chambre": "individuelle",
+          "nuits": 4,
+          "prix": 480,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
+          "libelle_en": "5 days / 4 nights — Triple room",
+          "chambre": "triple",
+          "nuits": 4,
+          "prix": 360,
+          "prix_nuit_sup": 55
+        }
+      ],
+      "complet": false,
+      "dotation": "6 000 € (base 128 équipes)",
+      "description_en": "",
+      "actif": true,
+      "date_debut": "2027-06-14",
+      "description_fr": "teest",
+      "organisateur": "APE",
+      "titre_en": "Holiday no. 2 — 8th Golden Bowl, mixed doubles",
+      "cheque_ordre": "APE",
+      "titre_fr": "Séjour n°2 — 8e Bol d'Or doublettes mixtes",
+      "date_fin": "2027-06-18",
+      "id": "sejour-2-bol-or-doublettes-mixtes-juin-2027",
+      "image": "/assets/img/photos/concours-action.jpg",
+      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 € (base 128 équipes).",
+      "inclus_en": [
+        "Accommodation at Hotel Don Angel, Santa Susanna",
+        "Full board",
+        "Petanque tournament with prize money",
+        "Friendly atmosphere and VPL spirit"
+      ],
+      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 € (base 128 équipes).",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
+      "formules": [
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre double",
+          "libelle_en": "5 days / 4 nights — Double room",
+          "chambre": "double",
+          "nuits": 4,
+          "prix": 380,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre individuelle",
+          "libelle_en": "5 days / 4 nights — Single room",
+          "chambre": "individuelle",
+          "nuits": 4,
+          "prix": 480,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
+          "libelle_en": "5 days / 4 nights — Triple room",
+          "chambre": "triple",
+          "nuits": 4,
+          "prix": 360,
+          "prix_nuit_sup": 55
+        }
+      ],
+      "complet": false,
+      "dotation": "5 210 €",
+      "description_en": "",
+      "actif": true,
+      "date_debut": "2027-06-18",
+      "description_fr": "test",
+      "organisateur": "APE",
+      "titre_en": "Holiday no. 3 — 9th Marathon, rotating triples",
+      "cheque_ordre": "APE",
+      "titre_fr": "Séjour n°3 — 9e Marathon mêlée tournante triplettes",
+      "date_fin": "2027-06-22",
+      "id": "sejour-3-marathon-triplettes-juin-2027",
+      "image": "/assets/img/photos/hotel-reception.jpg",
+      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 5 210 €.",
+      "inclus_en": [
+        "Accommodation at Hotel Don Angel, Santa Susanna",
+        "Full board",
+        "Petanque tournament with prize money",
+        "Friendly atmosphere and VPL spirit"
+      ],
+      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 5 210 €.",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -351,35 +325,35 @@
           "prix_nuit_sup": 55
         }
       ],
-      "cheque_ordre": "VPL"
-    },
-    {
-      "id": "jeu-provencal-veterans-octobre-2027",
-      "actif": false,
       "complet": false,
-      "organisateur": "G.O.M.",
-      "titre_fr": "Jeu provençal — Vétérans triplettes",
-      "titre_en": "Jeu provençal — Veterans' triples",
-      "date_debut": "2027-10-14",
-      "date_fin": "2027-10-18",
-      "image": "/assets/img/photos/concours-vue-terrains.jpg",
-      "dotation": "6 000 €",
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 €.",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 €.",
-      "description_fr": "",
+      "dotation": "9 320 € (commune aux séjours 1 et 4)",
       "description_en": "",
-      "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
-        "Pension complète",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
+      "actif": true,
+      "date_debut": "2027-09-06",
+      "description_fr": "test",
+      "organisateur": "VPL",
+      "titre_en": "Holiday no. 4 — Rotating mixed teams",
+      "cheque_ordre": "VPL",
+      "titre_fr": "Séjour n°4 — Mêlée tournante",
+      "date_fin": "2027-09-10",
+      "id": "sejour-4-melee-tournante-septembre-2027",
+      "image": "/assets/img/photos/hotel-piscine.jpg",
+      "resume_en": "5 days / 4 nights or 4 days / 3 nights, full board at Hotel Don Angel.",
       "inclus_en": [
         "Accommodation at Hotel Don Angel, Santa Susanna",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "resume_fr": "Formule 5 jours / 4 nuits ou 4 jours / 3 nuits, en pension complète à l'hôtel Don Angel.",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -398,33 +372,35 @@
           "prix_nuit_sup": 80
         }
       ],
-      "cheque_ordre": "G.O.M."
-    },
-    {
-      "id": "grand-prix-veterans-octobre-2027",
-      "actif": true,
       "complet": false,
-      "organisateur": "APE",
-      "titre_fr": "3e Grand Prix Vétérans",
-      "titre_en": "3rd Veterans' Grand Prix",
-      "date_debut": "2027-10-25",
-      "date_fin": "2027-10-29",
-      "image": "/assets/img/photos/concours-vue-terrains.jpg",
-      "dotation": "11 060 €",
-      "resume_fr": "5 jours / 4 nuits à Santa Susanna. Dotation : 11 060 €. Pension à confirmer.",
-      "resume_en": "5 days / 4 nights in Santa Susanna. Prize money: €11,060. Board to be confirmed.",
-      "description_fr": "",
+      "dotation": "6 000 €",
       "description_en": "",
-      "inclus_fr": [
-        "Hébergement à Santa Susanna (Costa Brava)",
-        "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
-      ],
+      "actif": false,
+      "date_debut": "2027-10-14",
+      "description_fr": "test",
+      "organisateur": "G.O.M.",
+      "titre_en": "Jeu provençal — Veterans' triples",
+      "cheque_ordre": "G.O.M.",
+      "titre_fr": "Jeu provençal — Vétérans triplettes",
+      "date_fin": "2027-10-18",
+      "id": "jeu-provencal-veterans-octobre-2027",
+      "image": "/assets/img/photos/concours-vue-terrains.jpg",
+      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 €.",
       "inclus_en": [
-        "Accommodation in Santa Susanna (Costa Brava)",
+        "Accommodation at Hotel Don Angel, Santa Susanna",
+        "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 €.",
+      "inclus_fr": [
+        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Pension complète",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
+    },
+    {
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -434,7 +410,31 @@
           "prix": 380
         }
       ],
-      "cheque_ordre": "APE"
+      "complet": false,
+      "dotation": "11 060 €",
+      "description_en": "",
+      "actif": true,
+      "date_debut": "2027-10-25",
+      "description_fr": "test",
+      "organisateur": "APE",
+      "titre_en": "3rd Veterans' Grand Prix",
+      "cheque_ordre": "APE",
+      "titre_fr": "3e Grand Prix Vétérans",
+      "date_fin": "2027-10-29",
+      "id": "grand-prix-veterans-octobre-2027",
+      "image": "/assets/img/photos/concours-vue-terrains.jpg",
+      "resume_en": "5 days / 4 nights in Santa Susanna. Prize money: €11,060. Board to be confirmed.",
+      "inclus_en": [
+        "Accommodation in Santa Susanna (Costa Brava)",
+        "Petanque tournament with prize money",
+        "Friendly atmosphere and VPL spirit"
+      ],
+      "resume_fr": "5 jours / 4 nuits à Santa Susanna. Dotation : 11 060 €. Pension à confirmer.",
+      "inclus_fr": [
+        "Hébergement à Santa Susanna (Costa Brava)",
+        "Concours de pétanque et dotation",
+        "Ambiance conviviale et esprit VPL"
+      ]
     }
   ]
 }
