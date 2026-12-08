@@ -1,0 +1,76 @@
+# Configuration de l'espace admin (Decap CMS)
+locale: fr
+backend:
+  name: github
+  repo: pacinight-debug/vacancespetanqueloisirs
+  branch: main
+  base_url: https://www.vacancespetanqueloisirs.com
+  auth_endpoint: api/auth
+  commit_messages:
+    update: "Admin : mise à jour de {{path}}"
+
+media_folder: public/assets/img/uploads
+public_folder: /assets/img/uploads
+
+collections:
+  - name: contenu
+    label: "Gestion du site"
+    editor: { preview: false }
+    files:
+      - name: sejours
+        label: "Séjours"
+        file: public/data/sejours.json
+        fields:
+          - name: sejours
+            label: "Liste des séjours"
+            label_singular: "séjour"
+            widget: list
+            summary: "{{fields.titre_fr}} ({{fields.date_debut}})"
+            fields:
+              - { name: id, label: "Identifiant (dans l'adresse, sans espace ni accent, ex : mai-2027)", widget: string, pattern: ['^[a-z0-9-]+$', "Minuscules, chiffres et tirets uniquement"] }
+              - { name: actif, label: "Visible sur le site", widget: boolean, default: true }
+              - { name: complet, label: "Complet (affiche « Complet » et bloque la réservation)", widget: boolean, default: false }
+              - { name: organisateur, label: "Organisateur", widget: select, options: ["VPL", "APE", "G.O.M."], default: "VPL" }
+              - { name: titre_fr, label: "Titre (FR)", widget: string }
+              - { name: titre_en, label: "Titre (EN)", widget: string, required: false }
+              - { name: date_debut, label: "Date d'arrivée", widget: datetime, date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
+              - { name: date_fin, label: "Date de départ", widget: datetime, date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
+              - { name: image, label: "Photo", widget: image, required: false }
+              - { name: dotation, label: "Dotation (ex : 9 320 €)", widget: string, required: false }
+              - { name: cheque_ordre, label: "Chèque à l'ordre de (VPL, APE…)", widget: string, required: false }
+              - { name: resume_fr, label: "Résumé court (FR)", widget: text }
+              - { name: resume_en, label: "Résumé court (EN)", widget: text, required: false }
+              - { name: description_fr, label: "Description détaillée (FR)", widget: text }
+              - { name: description_en, label: "Description détaillée (EN)", widget: text, required: false }
+              - { name: inclus_fr, label: "Ce qui est inclus (FR)", widget: list, field: { name: item, label: "Élément", widget: string } }
+              - { name: inclus_en, label: "Ce qui est inclus (EN)", widget: list, required: false, field: { name: item, label: "Item", widget: string } }
+              - name: formules
+                label: "Formules et tarifs"
+                label_singular: "formule"
+                widget: list
+                summary: "{{fields.libelle_fr}} — {{fields.prix}} €"
+                fields:
+                  - { name: libelle_fr, label: "Intitulé (FR), ex : 4 jours / 3 nuits — Chambre double", widget: string }
+                  - { name: libelle_en, label: "Intitulé (EN)", widget: string, required: false }
+                  - { name: chambre, label: "Type de chambre", widget: select, options: [ { label: "Double", value: double }, { label: "Twin (2 lits)", value: twin }, { label: "Individuelle", value: individuelle }, { label: "Triple", value: triple } ] }
+                  - { name: nuits, label: "Nombre de nuits", widget: number, value_type: int, min: 1 }
+                  - { name: prix, label: "Prix par personne (€)", widget: number, value_type: float, min: 0 }
+                  - { name: prix_nuit_sup, label: "Nuit supplémentaire par personne (€), vide si inconnu", widget: number, value_type: float, min: 0, required: false }
+
+      - name: reglages
+        label: "Réglages"
+        file: public/data/reglages.json
+        fields:
+          - { name: email_contact, label: "E-mail de contact", widget: string }
+          - { name: telephone, label: "Téléphone (facultatif)", widget: string, required: false }
+          - { name: web3forms_cle, label: "Clé Web3Forms (envoi du formulaire)", widget: string }
+          - { name: cheque_ordre, label: "Chèque à l'ordre de", widget: string }
+          - { name: cheque_adresse, label: "Adresse d'envoi des chèques", widget: string }
+          - { name: mention_fr, label: "Message d'avertissement sous le total (FR)", widget: text, required: false }
+          - { name: mention_en, label: "Message d'avertissement sous le total (EN)", widget: text, required: false }
+          - { name: paiement_fr, label: "Conditions de paiement (FR)", widget: text, required: false }
+          - { name: paiement_en, label: "Conditions de paiement (EN)", widget: text, required: false }
+          - { name: annulation_fr, label: "Conditions d'annulation (FR)", widget: text, required: false }
+          - { name: annulation_en, label: "Conditions d'annulation (EN)", widget: text, required: false }
+          - { name: taxe_fr, label: "Taxe de séjour (FR)", widget: text, required: false }
+          - { name: taxe_en, label: "Taxe de séjour (EN)", widget: text, required: false }
