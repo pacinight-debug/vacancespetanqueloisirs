@@ -1,5 +1,11 @@
-// Petit serveur Cloudflare : sert le site et gère la connexion à l'espace admin (GitHub).
-// Secrets à définir dans Cloudflare : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
+// Petit serveur Cloudflare : sert le site et gère la connexion à l'espace admin.
+//
+// Deux modes de connexion à l'admin :
+//  1. E-mail + mot de passe (prioritaire si ces 3 secrets existent dans Cloudflare) :
+//     ADMIN_EMAILS   = adresses autorisées, séparées par des virgules
+//     ADMIN_PASSWORD = mot de passe de l'admin
+//     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
+//  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -8,11 +14,57 @@ export default {
       url.hostname = "www.vacancespetanqueloisirs.com";
       return Response.redirect(url.toString(), 301);
     }
-    if (url.pathname === "/api/auth") return auth(url, env);
+    if (url.pathname === "/api/auth") return passwordMode(env) ? loginPage("") : auth(url, env);
+    if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);
     if (url.pathname === "/api/callback") return callback(request, url, env);
     return env.ASSETS.fetch(request);
   },
 };
+
+function passwordMode(env) {
+  return Boolean(env.ADMIN_PASSWORD && env.ADMIN_EMAILS && env.GITHUB_TOKEN);
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function loginPage(error) {
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Connexion admin | VPL</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b2a5b;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0}
+form{background:#fff;color:#1b2433;padding:28px;border-radius:14px;width:min(360px,90vw);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+h1{margin:0 0 16px;font-size:1.3rem;color:#0b2a5b}label{display:block;font-weight:600;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd;border-radius:8px;font-size:16px}
+button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:999px;background:#f6c431;color:#071d40;font-weight:700;font-size:1rem;cursor:pointer}
+.err{background:#fde2e1;color:#a50e0e;padding:10px;border-radius:8px;margin-bottom:8px}img{width:70px;display:block;margin:0 auto 10px}</style></head>
+<body><form method="post" action="/api/login"><img src="/assets/img/logo.png" alt=""><h1>Espace admin VPL</h1>
+${error ? `<div class="err">${esc(error)}</div>` : ""}
+<label for="e">E-mail</label><input id="e" name="email" type="email" autocomplete="username" required>
+<label for="p">Mot de passe</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Se connecter</button></form></body></html>`;
+  return new Response(html, { status: error ? 401 : 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function sameText(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(a)), crypto.subtle.digest("SHA-256", enc.encode(b))]);
+  const u = new Uint8Array(x), v = new Uint8Array(y);
+  let diff = 0;
+  for (let i = 0; i < u.length; i++) diff |= u[i] ^ v[i];
+  return diff === 0;
+}
+
+async function login(request, env) {
+  const form = await request.formData();
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  const password = String(form.get("password") || "");
+  const allowed = String(env.ADMIN_EMAILS).split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const ok = allowed.includes(email) && (await sameText(password, String(env.ADMIN_PASSWORD)));
+  if (!ok) {
+    await new Promise((r) => setTimeout(r, 1500)); // ralentit les essais au hasard
+    return loginPage("E-mail ou mot de passe incorrect.");
+  }
+  return handshake(new URL(request.url).origin, "success", { token: env.GITHUB_TOKEN, provider: "github" });
+}
 
 function auth(url, env) {
   const state = crypto.randomUUID();
@@ -52,8 +104,11 @@ async function callback(request, url, env) {
     }
   }
 
+  return handshake(url.origin, status, content);
+}
+
+function handshake(origin, status, content) {
   const message = `authorization:github:${status}:${JSON.stringify(content)}`;
-  const origin = url.origin;
   const html = `<!doctype html><html><body><p>Connexion en cours…</p><script>
 (function () {
   function receive(e) {
@@ -62,6 +117,7 @@ async function callback(request, url, env) {
     window.removeEventListener("message", receive, false);
     setTimeout(function () { window.close(); }, 300);
   }
+  if (!window.opener) { document.body.innerHTML = "<p>Ouvrez l'espace admin depuis /admin.</p>"; return; }
   window.addEventListener("message", receive, false);
   window.opener.postMessage("authorizing:github", ${JSON.stringify(origin)});
 })();
@@ -69,6 +125,7 @@ async function callback(request, url, env) {
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
       "Set-Cookie": "vpl_oauth_state=; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
     },
   });
