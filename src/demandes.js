@@ -116,6 +116,7 @@ export async function creerDemande(request, env) {
   const seen = new Set();
   for (const r of rooms) {
     if (!r.occ.length || r.occ.length > cap(r.type) || tf.prix(r.type) == null) return bad();
+    if (r.occ.length === 1 && r.type !== "individuelle" && tf.prix("individuelle") != null) return bad(); // personne seule = individuelle
     for (const i of r.occ) { if (!Number.isInteger(i) || i < 0 || i >= n || seen.has(i)) return bad(); seen.add(i); }
   }
   if (seen.size !== n) return bad();

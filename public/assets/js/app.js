@@ -409,11 +409,15 @@
       }
       return rooms;
     }
+    // Types proposés pour une chambre : une personne seule → individuelle uniquement ; sinon assez de places
+    function allowed(r) {
+      var A = types(), k = r.occ.length;
+      if (k === 1 && A.indexOf("individuelle") >= 0) return ["individuelle"];
+      var ok = A.filter(function (x) { return capa(x) >= Math.max(k, 2) || (k === 0 && x !== "individuelle"); });
+      return ok.length ? ok : A;
+    }
     function fixRoomTypes() {
-      var A = types();
-      st.rooms.forEach(function (r) {
-        if (A.indexOf(r.t) < 0) r.t = A.find(function (x) { return capa(x) >= r.occ.length; }) || A[0];
-      });
+      st.rooms.forEach(function (r) { var a = allowed(r); if (a.indexOf(r.t) < 0) r.t = a[0]; });
     }
     function names() { return st.people.map(function (p, i) { return (p.prenom || p.nom) ? (p.prenom + " " + p.nom).trim() : t("voyageur") + " " + (i + 1); }); }
 
@@ -466,7 +470,7 @@
       $("#r-rooms", box).innerHTML = st.rooms.map(function (r, ri) {
         var over = r.occ.length > capa(r.t);
         return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em></h4>" +
-          '<div class="opts">' + A.map(function (ty) {
+          '<div class="opts">' + allowed(r).map(function (ty) {
             var p = perPerson(ty);
             return '<label class="opt"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span></label>";
           }).join("") + "</div>" +
