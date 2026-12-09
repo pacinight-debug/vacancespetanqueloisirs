@@ -11,144 +11,88 @@
       "texte_en": "Doubles, triples or rotating-team tournaments with great prize money.",
       "photos": [
         {
-          "image": "/assets/img/galeries/tournois/01-vue-generale-terrains.jpg",
-          "legende_fr": "Vue générale des terrains",
-          "legende_en": "General view of the pitches"
+          "image": "/assets/img/galeries/tournois/01-vue-generale-terrains.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/02-mesure-des-boules.jpg",
-          "legende_fr": "La mesure des boules",
-          "legende_en": "Measuring the boules"
+          "image": "/assets/img/galeries/tournois/02-mesure-des-boules.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/03-joueuse-en-action.jpg",
-          "legende_fr": "Joueuse en action",
-          "legende_en": "Player in action"
+          "image": "/assets/img/galeries/tournois/03-joueuse-en-action.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/04-amis-sur-les-terrains.jpg",
-          "legende_fr": "Entre amis sur les terrains",
-          "legende_en": "Friends on the pitches"
+          "image": "/assets/img/galeries/tournois/04-amis-sur-les-terrains.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/05-terrains-et-hotel.jpg",
-          "legende_fr": "Les terrains et l'hôtel",
-          "legende_en": "The pitches and the hotel"
+          "image": "/assets/img/galeries/tournois/05-terrains-et-hotel.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/06-terrains-vue-haute.jpg",
-          "legende_fr": "Les terrains vus d'en haut",
-          "legende_en": "The pitches from above"
+          "image": "/assets/img/galeries/tournois/06-terrains-vue-haute.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/07-terrains-vue-plongeante.jpg",
-          "legende_fr": "Vue plongeante sur les terrains",
-          "legende_en": "Looking down on the pitches"
+          "image": "/assets/img/galeries/tournois/07-terrains-vue-plongeante.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/08-joueuse-equipe-rouge.jpg",
-          "legende_fr": "Joueuse de l'équipe rouge",
-          "legende_en": "Red team player"
+          "image": "/assets/img/galeries/tournois/08-joueuse-equipe-rouge.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/09-boules-et-lancer.jpg",
-          "legende_fr": "Boules et lancer",
-          "legende_en": "Boules and throw"
+          "image": "/assets/img/galeries/tournois/09-boules-et-lancer.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/10-joueur-accroupi.jpg",
-          "legende_fr": "Joueur accroupi",
-          "legende_en": "Player crouching"
+          "image": "/assets/img/galeries/tournois/10-joueur-accroupi.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/11-boules-et-cochonnet.jpg",
-          "legende_fr": "Les boules et le cochonnet",
-          "legende_en": "Boules and jack"
+          "image": "/assets/img/galeries/tournois/11-boules-et-cochonnet.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/12-jeu-detail-boules.jpg",
-          "legende_fr": "Détail du jeu",
-          "legende_en": "Game detail"
+          "image": "/assets/img/galeries/tournois/12-jeu-detail-boules.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/13-echange-entre-joueurs.jpg",
-          "legende_fr": "Échange entre joueurs",
-          "legende_en": "Players chatting"
+          "image": "/assets/img/galeries/tournois/13-echange-entre-joueurs.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/14-groupe-feminin-vue-haute.jpg",
-          "legende_fr": "Groupe féminin vu d'en haut",
-          "legende_en": "Women's group from above"
+          "image": "/assets/img/galeries/tournois/14-groupe-feminin-vue-haute.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/15-souvenir-de-groupe.jpg",
-          "legende_fr": "Souvenir de groupe",
-          "legende_en": "Group photo"
+          "image": "/assets/img/galeries/tournois/15-souvenir-de-groupe.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/16-equipe-en-jeu.jpg",
-          "legende_fr": "Équipe en jeu",
-          "legende_en": "Team in play"
+          "image": "/assets/img/galeries/tournois/16-equipe-en-jeu.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/17-portrait-joueur.jpg",
-          "legende_fr": "Portrait de joueur",
-          "legende_en": "Player portrait"
+          "image": "/assets/img/galeries/tournois/17-portrait-joueur.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/18-partenaires-observent.jpg",
-          "legende_fr": "Les partenaires observent",
-          "legende_en": "Teammates watching"
+          "image": "/assets/img/galeries/tournois/18-partenaires-observent.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/19-joueuses-sur-terrain.jpg",
-          "legende_fr": "Joueuses sur le terrain",
-          "legende_en": "Players on the pitch"
+          "image": "/assets/img/galeries/tournois/19-joueuses-sur-terrain.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/20-mesure-collective.jpg",
-          "legende_fr": "Mesure collective",
-          "legende_en": "Measuring together"
+          "image": "/assets/img/galeries/tournois/20-mesure-collective.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/21-joueur-pret-a-lancer.jpg",
-          "legende_fr": "Joueur prêt à lancer",
-          "legende_en": "Player ready to throw"
+          "image": "/assets/img/galeries/tournois/21-joueur-pret-a-lancer.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/22-equipe-feminine.jpg",
-          "legende_fr": "Équipe féminine",
-          "legende_en": "Women's team"
+          "image": "/assets/img/galeries/tournois/22-equipe-feminine.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/23-spectateurs.jpg",
-          "legende_fr": "Les spectateurs",
-          "legende_en": "Spectators"
+          "image": "/assets/img/galeries/tournois/23-spectateurs.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/24-portrait-boules.jpg",
-          "legende_fr": "Portrait avec les boules",
-          "legende_en": "Portrait with boules"
+          "image": "/assets/img/galeries/tournois/24-portrait-boules.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/25-partie-et-mesure.jpg",
-          "legende_fr": "Partie et mesure",
-          "legende_en": "Game and measuring"
+          "image": "/assets/img/galeries/tournois/25-partie-et-mesure.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/26-trophees-groupe.jpg",
-          "legende_fr": "Remise des trophées",
-          "legende_en": "Trophy ceremony"
+          "image": "/assets/img/galeries/tournois/26-trophees-groupe.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/27-trophees-duo.jpg",
-          "legende_fr": "Duo de vainqueurs",
-          "legende_en": "Winning pair"
+          "image": "/assets/img/galeries/tournois/27-trophees-duo.jpg"
         },
         {
-          "image": "/assets/img/galeries/tournois/28-public-applaudissements.jpg",
-          "legende_fr": "Applaudissements du public",
-          "legende_en": "Applause from the crowd"
+          "image": "/assets/img/galeries/tournois/28-public-applaudissements.jpg"
         }
       ]
     },
@@ -163,44 +107,28 @@
       "texte_en": "A full-board hotel with a pool, close to the petanque pitches.",
       "photos": [
         {
-          "image": "/assets/img/galeries/hotel/01-facade-hotel.jpg",
-          "legende_fr": "La façade de l'hôtel",
-          "legende_en": "The hotel façade"
+          "image": "/assets/img/galeries/hotel/01-facade-hotel.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/02-enseigne-don-angel.jpg",
-          "legende_fr": "L'enseigne Don Angel",
-          "legende_en": "The Don Angel sign"
+          "image": "/assets/img/galeries/hotel/02-enseigne-don-angel.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/03-salle-restaurant.jpg",
-          "legende_fr": "La salle de restaurant",
-          "legende_en": "The restaurant"
+          "image": "/assets/img/galeries/hotel/03-salle-restaurant.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/04-exemple-repas.jpg",
-          "legende_fr": "Exemple de repas",
-          "legende_en": "A sample meal"
+          "image": "/assets/img/galeries/hotel/04-exemple-repas.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/05-piscine-exterieure.jpg",
-          "legende_fr": "La piscine extérieure",
-          "legende_en": "The outdoor pool"
+          "image": "/assets/img/galeries/hotel/05-piscine-exterieure.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/06-piscine-vue-mer.jpg",
-          "legende_fr": "La piscine face à la mer",
-          "legende_en": "Pool with a sea view"
+          "image": "/assets/img/galeries/hotel/06-piscine-vue-mer.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/07-terrasse-hotel.jpg",
-          "legende_fr": "La terrasse de l'hôtel",
-          "legende_en": "The hotel terrace"
+          "image": "/assets/img/galeries/hotel/07-terrasse-hotel.jpg"
         },
         {
-          "image": "/assets/img/galeries/hotel/08-hotel-depuis-plage.jpg",
-          "legende_fr": "L'hôtel vu de la plage",
-          "legende_en": "The hotel from the beach"
+          "image": "/assets/img/galeries/hotel/08-hotel-depuis-plage.jpg"
         }
       ]
     },
@@ -215,39 +143,25 @@
       "texte_en": "Beach, seafront walks and Catalan sunshine between games.",
       "photos": [
         {
-          "image": "/assets/img/galeries/santa-susanna/01-littoral.jpg",
-          "legende_fr": "Le littoral",
-          "legende_en": "The coastline"
+          "image": "/assets/img/galeries/santa-susanna/01-littoral.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/02-plage-et-mer.jpg",
-          "legende_fr": "La plage et la mer",
-          "legende_en": "Beach and sea"
+          "image": "/assets/img/galeries/santa-susanna/02-plage-et-mer.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/03-grande-plage.jpg",
-          "legende_fr": "La grande plage",
-          "legende_en": "The main beach"
+          "image": "/assets/img/galeries/santa-susanna/03-grande-plage.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/04-espace-plage.jpg",
-          "legende_fr": "Au bord de la plage",
-          "legende_en": "By the beach"
+          "image": "/assets/img/galeries/santa-susanna/04-espace-plage.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/05-allee-arboree.jpg",
-          "legende_fr": "Allée arborée",
-          "legende_en": "Tree-lined walk"
+          "image": "/assets/img/galeries/santa-susanna/05-allee-arboree.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/06-vue-collines.jpg",
-          "legende_fr": "Vue sur les collines",
-          "legende_en": "View of the hills"
+          "image": "/assets/img/galeries/santa-susanna/06-vue-collines.jpg"
         },
         {
-          "image": "/assets/img/galeries/santa-susanna/07-panorama-habitations.jpg",
-          "legende_fr": "Panorama sur les collines",
-          "legende_en": "Panorama of the hills"
+          "image": "/assets/img/galeries/santa-susanna/07-panorama-habitations.jpg"
         }
       ]
     }

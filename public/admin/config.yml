@@ -413,7 +413,7 @@ collections:
         hint: Ajoutez, supprimez ou réordonnez les photos.
         widget: list
         required: false
-        summary: '{{fields.legende_fr}}'
+        summary: '{{fields.image}}'
         fields:
         - name: image
           label: Photo

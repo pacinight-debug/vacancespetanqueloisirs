@@ -264,7 +264,7 @@
   function showBig(i) {
     if (!galPhotos.length) return;
     galIdx = (i + galPhotos.length) % galPhotos.length; var p = galPhotos[galIdx];
-    $("img", big).src = p.image; $("img", big).alt = L(p, "legende"); $(".cap", big).textContent = L(p, "legende") + "  (" + (galIdx + 1) + "/" + galPhotos.length + ")";
+    $("img", big).src = p.image; $("img", big).alt = L(p, "legende"); $(".cap", big).textContent = (L(p, "legende") ? L(p, "legende") + "  " : "") + "(" + (galIdx + 1) + "/" + galPhotos.length + ")";
     big.classList.add("open");
   }
 
