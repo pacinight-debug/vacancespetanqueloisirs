@@ -341,11 +341,11 @@
         }
       ],
       "complet": false,
-      "dotation": "9 320 € (commune aux séjours 1 et 4)",
-      "description_en": "",
+      "dotation": "9 320 € ",
+      "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nVarious competitions: Mixed, selected-partner, and rotating-partner formats\n\nPrizes: €9,320",
       "actif": true,
       "date_debut": "2027-09-06",
-      "description_fr": "test",
+      "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
       "organisateur": "VPL",
       "titre_en": "Holiday no. 4 — Rotating mixed teams",
       "cheque_ordre": "VPL",
@@ -353,16 +353,16 @@
       "date_fin": "2027-09-10",
       "id": "sejour-4-concours-divers-septembre-2027",
       "image": "/assets/img/photos/hotel-piscine.jpg",
-      "resume_en": "5 days / 4 nights or 4 days / 3 nights, full board at Hotel Don Angel.",
+      "resume_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nVarious competitions: Mixed, selected-partner, and rotating-partner formats\n\nPrizes: €9,320",
       "inclus_en": [
         "Accommodation at Hotel Don Angel, Santa Susanna",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
-      "resume_fr": "Formule 5 jours / 4 nuits ou 4 jours / 3 nuits, en pension complète à l'hôtel Don Angel.",
+      "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
       "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
