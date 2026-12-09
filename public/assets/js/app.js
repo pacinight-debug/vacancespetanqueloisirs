@@ -652,27 +652,11 @@
       var btn = $("[type=submit]", f), label = btn.innerHTML;
       btn.disabled = true; btn.innerHTML = t("sending");
       var tt = totals(), p0 = st.people[0], mail = $("#r-mail", box).value.trim();
-      var payload = {
-        access_key: cfg.web3forms_cle,
-        subject: "Nouvelle demande " + dossier + " — " + st.s.titre_fr + " (" + n() + " pers.)",
-        from_name: "Site Vacances Pétanque Loisirs", replyto: mail,
-        "N° dossier": dossier, "Séjour": st.s.titre_fr, "Contact": p0.prenom + " " + p0.nom.toUpperCase(),
-        "Email": mail, "Téléphone": p0.tel, "Total estimé": tt.total + " €" + (tt.unk ? " + nuits sup. à confirmer" : ""),
-        "Langue du visiteur": lang.toUpperCase(), "Récapitulatif complet": recap()
-      };
       function fail() {
         msg("err", t("err") + '<a style="color:#fff" href="mailto:' + esc(mailContact) + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + esc(mailContact) + "</a>");
         btn.disabled = false; btn.innerHTML = label;
       }
       function done(num) { if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier)); btn.innerHTML = "✔"; }
-      function viaWeb3Forms(onFail) { // secours si la base ou l'envoi d'e-mail ne répond pas
-        onFail = typeof onFail === "function" ? onFail : fail;
-        if (!cfg.web3forms_cle || cfg.web3forms_cle === "A_REMPLACER") return onFail();
-        fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
-          .then(function (r) { return r.json(); })
-          .then(function (j) { if (!j.success) throw new Error(j.message); done(); })
-          .catch(function () { onFail(); });
-      }
       var demande = {
         dossier: dossier, sejour: st.s.id, arrivee: st.arr, depart: st.dep,
         voyageurs: st.people.map(function (p) { return { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; }),
@@ -682,15 +666,14 @@
       };
       fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) })
         .then(function (r) {
-          if (r.status === 503 || r.status === 404 || r.status >= 500) return viaWeb3Forms();
+          if (r.status >= 500 || r.status === 404) return fail();
           return r.json().then(function (j) {
-            if (j.ok && j.mail === false) { dossier = j.dossier; payload["N° dossier"] = dossier; payload.subject = payload.subject.replace(/VPL-\d{4}-[A-Z0-9]{5}/, dossier); payload["Récapitulatif complet"] = recap(); return viaWeb3Forms(function () { done(); }); }
             if (j.ok) return done(j.dossier);
             if (j.error === "champs") { msg("err", t("err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
             fail();
           });
         })
-        .catch(viaWeb3Forms);
+        .catch(fail);
     });
 
     if (locked) setSejour(locked); else renderTicket();

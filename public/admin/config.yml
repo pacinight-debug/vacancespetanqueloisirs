@@ -534,9 +534,6 @@ collections:
       label: Taxe de séjour (anglais)
       widget: text
       required: false
-    - name: web3forms_cle
-      label: Clé Web3Forms (envoi de secours, ne pas modifier)
-      widget: string
     - name: brevo_expiration
       label: Date d'expiration de la clé Brevo
       hint: Date choisie à la création de la clé (1 an max). Rappel affiché dans la page Demandes 30 jours avant.
@@ -548,7 +545,7 @@ collections:
       required: false
     - name: envoi_brevo
       label: Envoyer les e-mails avec Brevo
-      hint: 'À cocher seulement quand le domaine est authentifié dans Brevo. Décoché : les demandes partent par Web3Forms.'
+      hint: 'Laisser coché. Décoché : les demandes sont enregistrées dans la page Demandes mais aucun e-mail n''est envoyé.'
       widget: boolean
       default: false
       required: false

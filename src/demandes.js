@@ -167,11 +167,11 @@ export async function creerDemande(request, env) {
   // E-mails (une erreur d'envoi ne fait pas perdre la demande)
   const ctx = { d, voy, detail, s, cfg, origin };
   const to = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
-  // Brevo n'envoie que si « envoi_brevo » est coché dans Réglages (sinon : secours Web3Forms côté navigateur)
+  // Brevo n'envoie que si « envoi_brevo » est coché dans Réglages (sinon la demande est seulement enregistrée)
   const viaBrevo = cfg.envoi_brevo === true;
   const [okAdmin, okClient] = !viaBrevo ? [false, false] : await Promise.all([
-    sendMail(env, { to, replyTo: email, subject: `Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, html: mailAdmin(ctx) }),
-    sendMail(env, { to: email, replyTo: to, subject: langue === "en" ? `Your booking request ${dossier} — Vacances Pétanque Loisirs` : `Votre demande ${dossier} — Vacances Pétanque Loisirs`, html: mailClient(ctx) }),
+    sendMail(env, { to, replyTo: email, subject: `Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, ...mailAdmin(ctx) }),
+    sendMail(env, { to: email, replyTo: to, subject: langue === "en" ? `Your booking request ${dossier} — Vacances Pétanque Loisirs` : `Votre demande ${dossier} — Vacances Pétanque Loisirs`, ...mailClient(ctx) }),
   ]);
   await env.DB.prepare("UPDATE demandes SET mail_admin = ?, mail_client = ? WHERE dossier = ?").bind(okAdmin ? 1 : 0, okClient ? 1 : 0, dossier).run();
 
@@ -196,14 +196,14 @@ export async function brevoKeepAlive(env) {
   return res;
 }
 
-async function sendMail(env, { to, replyTo, subject, html }) {
+async function sendMail(env, { to, replyTo, subject, html, text }) {
   if (!env.BREVO_API_KEY) return false;
   const from = env.MAIL_FROM || "contact@vacancespetanqueloisirs.com";
   try {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: [{ email: to }], replyTo: { email: replyTo }, subject, htmlContent: html }),
+      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: [{ email: to }], replyTo: { email: replyTo }, subject, htmlContent: html, textContent: text }),
     });
     if (!r.ok) console.log("Brevo", r.status, (await r.text()).slice(0, 300));
     return r.ok;
@@ -222,58 +222,94 @@ export function resume(row, en = false) {
   return { voy, det, voyageurs, chambres, equipes };
 }
 
-function rows(list) {
-  return list.map(([k, v]) => `<tr><td style="padding:6px 10px;color:#5b6575;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 10px;color:#1b2433"><b>${v}</b></td></tr>`).join("");
-}
-function shell(title, inner, origin) {
-  return `<!doctype html><html><body style="margin:0;background:#f7f1e5;font-family:Arial,sans-serif">
-<div style="max-width:620px;margin:0 auto;background:#fff">
-<div style="background:#0b2a5b;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px">
-<img src="${origin}/assets/img/logo.png" width="48" height="48" alt="" style="vertical-align:middle"> <b style="font-size:18px;margin-left:10px">Vacances Pétanque Loisirs</b></div>
-<div style="padding:20px"><h2 style="color:#0b2a5b;margin:0 0 12px">${title}</h2>${inner}</div></div></body></html>`;
-}
-function detailsTable(c, en) {
+/* ---------- E-mails : HTML en tableaux (compatible Outlook) + version texte ---------- */
+const NAVY = "#0b2a5b", YEL = "#f6c431", MUTED = "#5b6575";
+const FONT = "font-family:Arial,Helvetica,sans-serif;";
+
+function lignes(c, en) {
   const { d, s } = c;
   const R = resume(d, en);
-  const L = en
-    ? ["Booking no.", "Holiday", "Dates", "Package", "Travellers", "Rooms", "Teams", "Email", "Message", "Estimated total"]
-    : ["N° de dossier", "Séjour", "Dates", "Formule", "Voyageurs", "Chambres", "Équipes", "E-mail", "Message", "Total estimé"];
   const det = R.det || {};
-  const formule = dureeTxt(det.duree || 0, en) + (det.nuits_avant || det.nuits_apres ? ` + ${(det.nuits_avant || 0) + (det.nuits_apres || 0)} ${en ? "extra night(s)" : "nuit(s) en plus"}` : "");
-  return `<table style="border-collapse:collapse;width:100%;font-size:14px">${rows([
-    [L[0], esc(d.dossier)],
-    [L[1], esc(en ? s.titre_en || d.sejour_titre : d.sejour_titre) + ` <span style="font-weight:normal">(${esc(d.organisateur)})</span>`],
-    [L[2], `${esc(jour(d.arrivee, en ? "en" : "fr"))} → ${esc(jour(d.depart, en ? "en" : "fr"))} (${nights(d.arrivee, d.depart)} ${en ? "nights" : "nuits"})`],
-    [L[3], esc(formule)],
-    [L[4], R.voyageurs.map(esc).join("<br>")],
-    [L[5], R.chambres.map(esc).join("<br>")],
-    ...(R.equipes.length ? [[L[6], R.equipes.map(esc).join("<br>")]] : []),
-    [L[7], esc(d.email)],
-    ...(d.message ? [[L[8], esc(d.message).replace(/\n/g, "<br>")]] : []),
-    [L[9], eur(d.total) + (d.total_note ? ` + ${esc(en ? "extra nights to be confirmed" : d.total_note)}` : "")],
-  ])}</table>`;
+  const extra = (det.nuits_avant || 0) + (det.nuits_apres || 0);
+  const formule = dureeTxt(det.duree || 0, en) + (extra ? ` + ${extra} ${en ? "extra night(s)" : "nuit(s) en plus"}` : "");
+  const L = en
+    ? ["Booking no.", "Holiday", "Arrival", "Departure", "Package", "Travellers", "Rooms", "Teams", "Contact email", "Message", "Estimated total"]
+    : ["N° de dossier", "Séjour", "Arrivée", "Départ", "Formule", "Voyageurs", "Chambres", "Équipes", "E-mail de contact", "Message", "Total estimé"];
+  const lg = en ? "en" : "fr";
+  return [
+    [L[0], [d.dossier], true],
+    [L[1], [`${en ? s.titre_en || d.sejour_titre : d.sejour_titre} (${d.organisateur})`]],
+    [L[2], [jour(d.arrivee, lg)]],
+    [L[3], [`${jour(d.depart, lg)} (${nights(d.arrivee, d.depart)} ${en ? "nights" : "nuits"})`]],
+    [L[4], [formule]],
+    [L[5], R.voy.map((p) => `${p.prenom} ${String(p.nom || "").toUpperCase()}\n` + [p.tel, p.email, p.adresse].filter(Boolean).join(" · "))],
+    [L[6], R.chambres.map((x) => x.replace(/^(Chambre|Room) /, "").replace(/^(\d+) /, (m, n) => `${en ? "Room" : "Chambre"} ${n} `))],
+    ...(R.equipes.length ? [[L[7], R.equipes]] : []),
+    [L[8], [d.email]],
+    ...(d.message ? [[L[9], [d.message]]] : []),
+    [L[10], [eur(d.total) + (d.total_note ? ` + ${en ? "extra nights to be confirmed" : d.total_note}` : "")], true],
+  ];
 }
+function tableHTML(list) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${FONT}font-size:14px;">` +
+    list.map(([k, vals, strong], i) => `<tr><td valign="top" width="34%" style="padding:9px 10px;border-bottom:1px solid #ece6d8;color:${MUTED};${i % 2 ? "" : "background:#fbf8f1;"}">${esc(k)}</td>` +
+      `<td valign="top" style="padding:9px 10px;border-bottom:1px solid #ece6d8;color:#1b2433;${strong ? "font-weight:bold;" : ""}${i % 2 ? "" : "background:#fbf8f1;"}">${vals.map((v) => { const [a, ...r] = String(v).split("\n"); return `<div style="margin:0 0 ${vals.length > 1 ? 8 : 0}px;">${r.length ? `<b>${esc(a)}</b><br><span style="color:${MUTED};font-size:13px;">${r.map(esc).join("<br>")}</span>` : esc(a)}</div>`; }).join("")}</td></tr>`).join("") +
+    `</table>`;
+}
+function tableText(list) {
+  return list.map(([k, vals]) => vals.length > 1 ? `${k} :\n${vals.map((v) => "  - " + String(v).replace(/\n/g, "\n    ")).join("\n")}` : `${k} : ${vals[0] || ""}`).join("\n");
+}
+function shellHTML(title, inner) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#f7f1e5;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7f1e5;"><tr><td align="center" style="padding:20px 10px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-collapse:collapse;">
+<tr><td style="background:${NAVY};padding:18px 24px;${FONT}color:#ffffff;font-size:20px;font-weight:bold;">Vacances Pétanque Loisirs</td></tr>
+<tr><td style="background:${YEL};height:5px;line-height:5px;font-size:0;">&nbsp;</td></tr>
+<tr><td style="padding:22px 24px;${FONT}color:#1b2433;font-size:14px;line-height:1.5;">
+<h1 style="margin:0 0 14px;${FONT}font-size:20px;color:${NAVY};">${esc(title)}</h1>
+${inner}
+</td></tr>
+<tr><td style="background:${NAVY};padding:12px 24px;${FONT}color:#c8d3ea;font-size:12px;">Vacances Pétanque Loisirs · contact@vacancespetanqueloisirs.com · www.vacancespetanqueloisirs.com</td></tr>
+</table></td></tr></table></body></html>`;
+}
+const P = (t, style = "") => `<p style="margin:0 0 12px;${FONT}font-size:14px;color:#1b2433;${style}">${t}</p>`;
+
 function mailAdmin(c) {
-  return shell("Nouvelle demande de réservation", detailsTable(c, false) +
-    `<p style="margin-top:16px">Chèque à l'ordre de <b>${esc(c.d.cheque_ordre)}</b>. Répondez à cet e-mail pour écrire directement au client.</p>
-<p><a href="${c.origin}/admin/demandes" style="background:#f6c431;color:#071d40;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:bold">Voir toutes les demandes</a></p>`, c.origin);
+  const list = lignes(c, false);
+  const html = shellHTML("Nouvelle demande de réservation",
+    tableHTML(list) +
+    P(`Chèque à l'ordre de <b>${esc(c.d.cheque_ordre)}</b>. Répondez à cet e-mail pour écrire directement au client.`, "margin-top:16px;") +
+    P(`Toutes les demandes : ${c.origin}/admin/demandes`, `color:${MUTED};`));
+  const text = `NOUVELLE DEMANDE DE RÉSERVATION\n\n${tableText(list)}\n\nChèque à l'ordre de ${c.d.cheque_ordre}.\nRépondez à cet e-mail pour écrire directement au client.\nToutes les demandes : ${c.origin}/admin/demandes\n`;
+  return { html, text };
 }
 function mailClient(c) {
   const en = c.d.langue === "en";
   const cfg = c.cfg;
-  const adr = cfg.cheque_adresse ? esc(cfg.cheque_adresse) : "";
+  const list = lignes(c, en);
+  const adr = cfg.cheque_adresse || "";
   const steps = en
-    ? [`Print your booking form (button on the website) or write your booking number on a sheet.`, `Enclose a cheque payable to <b>${esc(c.d.cheque_ordre)}</b>.`, `Write the <b>booking number ${esc(c.d.dossier)}</b> on the back of the cheque.`, adr ? `Send it to: <b>${adr}</b>.` : ""]
-    : [`Imprimez votre bulletin (bouton sur le site) ou notez votre numéro de dossier sur une feuille.`, `Joignez un chèque à l'ordre de <b>${esc(c.d.cheque_ordre)}</b>.`, `Inscrivez le <b>numéro de dossier ${esc(c.d.dossier)}</b> au dos du chèque.`, adr ? `Envoyez-le à : <b>${adr}</b>.` : ""];
+    ? ["Print your booking form (button on the website) or write your booking number on a sheet of paper.", `Enclose a cheque payable to ${c.d.cheque_ordre}.`, `Write the booking number ${c.d.dossier} on the back of the cheque.`, adr ? `Send it to: ${adr}.` : ""]
+    : ["Imprimez votre bulletin (bouton sur le site) ou notez votre numéro de dossier sur une feuille.", `Joignez un chèque à l'ordre de ${c.d.cheque_ordre}.`, `Inscrivez le numéro de dossier ${c.d.dossier} au dos du chèque.`, adr ? `Envoyez-le à : ${adr}.` : ""];
+  const st = steps.filter(Boolean);
   const mention = (en ? cfg.mention_en : cfg.mention_fr) || "";
-  const intro = en
-    ? `<p>Hello ${esc(c.voy[0].prenom)},</p><p>Thank you! We have received your booking request. Here is your summary:</p>`
-    : `<p>Bonjour ${esc(c.voy[0].prenom)},</p><p>Merci ! Nous avons bien reçu votre demande de réservation. Voici votre récapitulatif :</p>`;
-  return shell(en ? "Your booking request" : "Votre demande de réservation", intro + detailsTable(c, en) +
-    `<p style="color:#5b6575;font-size:13px">${en ? "Extra nights are subject to availability." : "Les nuits supplémentaires sont sous réserve de disponibilité."}</p>` +
-    `<h3 style="color:#0b2a5b">${en ? "Pay by cheque" : "Payer par chèque"}</h3><ol>${steps.filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ol>` +
-    (mention ? `<p style="color:#8a5a00">⚠️ ${esc(mention)}</p>` : "") +
-    `<p>${en ? "Questions? Simply reply to this email." : "Une question ? Répondez simplement à cet e-mail."}</p><p>Vacances Pétanque Loisirs</p>`, c.origin);
+  const hello = en ? `Hello ${c.voy[0].prenom},` : `Bonjour ${c.voy[0].prenom},`;
+  const intro = en ? "Thank you! We have received your booking request. Here is your summary:" : "Merci ! Nous avons bien reçu votre demande de réservation. Voici votre récapitulatif :";
+  const det = c.detail || {};
+  const dispo = (det.nuits_avant || det.nuits_apres) ? (en ? "Extra nights are subject to availability." : "Les nuits supplémentaires sont sous réserve de disponibilité.") : "";
+  const payTitle = en ? "Pay by cheque" : "Payer par chèque";
+  const q = en ? "Any question? Simply reply to this email." : "Une question ? Répondez simplement à cet e-mail.";
+  const stepsHTML = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${FONT}font-size:14px;">` +
+    st.map((x, i) => `<tr><td valign="top" width="28" style="padding:4px 0;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:${NAVY};color:${YEL};font-weight:bold;font-size:12px;">${i + 1}</span></td><td valign="top" style="padding:5px 0 5px 6px;color:#1b2433;">${esc(x)}</td></tr>`).join("") + `</table>`;
+  const html = shellHTML(en ? "Your booking request" : "Votre demande de réservation",
+    P(esc(hello)) + P(esc(intro)) + tableHTML(list) +
+    (dispo ? P(esc(dispo), `margin-top:10px;font-size:12px;color:${MUTED};`) : "") +
+    `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${payTitle}</h2>` + stepsHTML +
+    (mention ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="background:#fff4d1;padding:10px 12px;${FONT}font-size:13px;color:#6b4a00;">${esc(mention)}</td></tr></table>` : "") +
+    P(esc(q), "margin-top:16px;") + P("Vacances Pétanque Loisirs", "font-weight:bold;"));
+  const text = `${hello}\n\n${intro}\n\n${tableText(list)}\n\n${dispo ? dispo + "\n\n" : ""}${payTitle.toUpperCase()}\n${st.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${mention ? mention + "\n\n" : ""}${q}\n\nVacances Pétanque Loisirs\nwww.vacancespetanqueloisirs.com\n`;
+  return { html, text };
 }
 
 /* ---------- Session admin (cookie signé) ---------- */
@@ -338,7 +374,7 @@ function loginForm(error) {
 async function brevoBandeau(env, url) {
   let cfg = {};
   try { cfg = (await (await env.ASSETS.fetch(new Request(url.origin + "/data/reglages.json"))).json()) || {}; } catch { /* rien */ }
-  if (!env.BREVO_API_KEY || cfg.envoi_brevo !== true) return `<div class="card muted">✉️ Envoi des e-mails par Brevo : pas encore activé (les demandes partent par Web3Forms).${env.BREVO_API_KEY ? " La clé Brevo est en place." : ""}</div>`;
+  if (!env.BREVO_API_KEY || cfg.envoi_brevo !== true) return `<div class="card muted">✉️ Envoi des e-mails par Brevo : désactivé dans Réglages (les demandes sont enregistrées ici, sans e-mail).${env.BREVO_API_KEY ? " La clé Brevo est en place." : ""}</div>`;
   const exp = cfg.brevo_expiration || "";
   const ping = await etat(env, "brevo_ping");
   const jours = exp ? Math.ceil((new Date(exp + "T12:00:00Z") - Date.now()) / 864e5) : null;
