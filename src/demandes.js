@@ -105,7 +105,7 @@ export async function creerDemande(request, env) {
   }));
   const n = voy.length;
   const bad = () => json({ ok: false, error: "champs" }, 400);
-  if (!s || !tf || !n || !EMAIL_RE.test(email) || !b.consentement || voy.some((p) => !p.nom || !p.prenom || !p.tel || (p.email && !EMAIL_RE.test(p.email)))) return bad();
+  if (!s || !tf || !n || !EMAIL_RE.test(email) || !b.consentement || voy.some((p) => !p.nom || !p.prenom || !p.tel || !EMAIL_RE.test(p.email))) return bad();
 
   // Chambres : chaque voyageur dans une seule chambre, capacité respectée, prix connu
   const cap = (code) => Number((TYPES.find((x) => x.code === code) || {}).capacite) || 0;

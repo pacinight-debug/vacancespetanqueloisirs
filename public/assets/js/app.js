@@ -23,11 +23,11 @@
       lock_hint: "Pour choisir un autre séjour, revenez à l'accueil.", choose: "— Choisissez un séjour —", sejour_label: "Séjour souhaité *",
       dates_hint: "Seules les dates possibles pour ce séjour sont proposées.", arrival: "Arrivée *", departure: "Départ *",
       arr_normal: "Arrivée normale", dep_normal: "Départ normal", n_more: function (n) { return n + " nuit" + (n > 1 ? "s" : "") + " en plus*"; },
-      formule: "Formule", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
+      formule: "Formule", choose_dur: "Formule (durée du séjour) *", from_pp: "à partir de", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
       nb_people: "Nombre de voyageurs *", voyageur: "Voyageur", main_contact: "contact principal",
-      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail (facultatif)", addr_opt: "Adresse postale (facultatif)",
+      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_room: "− Retirer la dernière",
       too_many: "Trop de personnes pour cette chambre.", empty_room: "Chambre vide : retirez-la ou placez quelqu'un.",
@@ -70,11 +70,11 @@
       lock_hint: "To choose another holiday, go back to the home page.", choose: "— Choose a holiday —", sejour_label: "Holiday *",
       dates_hint: "Only the dates available for this holiday are shown.", arrival: "Arrival *", departure: "Departure *",
       arr_normal: "Normal arrival", dep_normal: "Normal departure", n_more: function (n) { return n + " extra night" + (n > 1 ? "s" : "") + "*"; },
-      formule: "Package", no_after: "No extra night is possible after this holiday.",
+      formule: "Package", choose_dur: "Package (length of stay) *", from_pp: "from", no_after: "No extra night is possible after this holiday.",
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
       nb_people: "Number of travellers *", voyageur: "Traveller", main_contact: "main contact",
-      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email (optional)", addr_opt: "Postal address (optional)",
+      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_room: "− Remove the last one",
       too_many: "Too many people for this room.", empty_room: "Empty room: remove it or put someone in it.",
@@ -352,6 +352,7 @@
       "</section>" +
       '<div id="r-steps" hidden>' +
       '<section class="step"><h3><span class="n">2</span>' + t("s_dates") + '</h3><p class="hint">' + t("dates_hint") + "</p>" +
+      '<div id="r-durw"><label class="l">' + t("choose_dur") + '</label><div class="opts" id="r-dur"></div></div>' +
       '<label class="l">' + t("arrival") + '</label><div class="opts" id="r-arr"></div>' +
       '<label class="l">' + t("departure") + '</label><div class="opts" id="r-dep"></div><div id="r-dnote"></div></section>' +
       '<section class="step"><h3><span class="n">3</span>' + t("s_prices") + '</h3><p class="hint">' + t("prices_hint") + "</p>" +
@@ -419,20 +420,26 @@
     /* --- séjour --- */
     function setSejour(s) {
       st.s = s; $("#r-steps", box).hidden = !s; if (!s) { renderTicket(); return; }
-      st.arr = s.date_debut; st.dep = endDate(); st.teams = {};
+      st.dur = maxN(); st.arr = s.date_debut; st.dep = endDate(); st.teams = {};
       renderDates(); syncPeople(); st.rooms = autoRooms(); render();
     }
     function renderDates() {
       var s = st.s, d1 = s.date_debut, end = endDate(), arr = [], dep = [];
       var avant = Math.max(0, Math.min(4, Number(s.nuits_avant) || 0)), apres = Math.max(0, Math.min(4, Number(s.nuits_apres) || 0));
       for (var i = avant; i >= 0; i--) arr.push([addDays(d1, -i), i ? t("n_more")(i) : t("arr_normal")]);
-      durs().forEach(function (nn) { var dd = addDays(d1, nn); dep.push([dd, dd === end ? t("dep_normal") : t("formule") + " " + t("days_nights")(nn)]); });
-      for (var j = 1; j <= apres; j++) dep.push([addDays(end, j), t("n_more")(j)]);
+      // Plusieurs durées : le client choisit sa formule, puis son départ
+      var ds = durs(); $("#r-durw", box).hidden = ds.length < 2;
+      $("#r-dur", box).innerHTML = ds.slice().reverse().map(function (nn) {
+        var pb = prixBase(st.s).find(function (x) { return x.n === nn; });
+        return '<label class="opt"><input type="radio" name="r-dur" value="' + nn + '"' + (st.dur === nn ? " checked" : "") + "><b>" + esc(t("days_nights")(nn)) + "</b><span>" + (pb ? t("from_pp") + " " + money(pb.prix) + " / pers." : "") + "</span></label>";
+      }).join("");
+      dep.push([addDays(d1, st.dur), t("dep_normal")]);
+      if (st.dur === maxN()) for (var j = 1; j <= apres; j++) dep.push([addDays(end, j), t("n_more")(j)]);
       function radios(el, list, key) {
         el.innerHTML = list.map(function (o) { return '<label class="opt"><input type="radio" name="r-' + key + '" value="' + o[0] + '"' + (st[key] === o[0] ? " checked" : "") + "><b>" + esc(cap1(dayLabel(o[0]))) + "</b><span>" + esc(o[1]) + "</span></label>"; }).join("");
       }
       radios($("#r-arr", box), arr, "arr"); radios($("#r-dep", box), dep, "dep");
-      var notes = []; if (!apres) notes.push(t("no_after")); if (L(s, "alerte")) notes.push(L(s, "alerte"));
+      var notes = []; if (!apres || st.dur !== maxN()) notes.push(t("no_after")); if (L(s, "alerte")) notes.push(L(s, "alerte"));
       $("#r-dnote", box).innerHTML = notes.map(function (x) { return '<p class="hint" style="margin-top:10px">ℹ️ ' + esc(x) + "</p>"; }).join("");
     }
 
@@ -545,10 +552,13 @@
     /* --- événements --- */
     if (!locked) $("#r-sej", box).onchange = function (e) { setSejour(open.find(function (s) { return s.id === e.target.value; }) || null); };
     $("#r-arr", box).onchange = function (e) { st.arr = e.target.value; render(); };
+    $("#r-dur", box).onchange = function (e) { st.dur = Number(e.target.value); st.dep = addDays(st.s.date_debut, st.dur); renderDates(); render(); };
     $("#r-dep", box).onchange = function (e) { st.dep = e.target.value; render(); };
     $("#r-nb", box).oninput = function () { var before = n(); syncPeople(); if (n() !== before) { st.rooms = autoRooms(); } render(); };
+    $("#r-mail", box).oninput = function () { delete this.dataset.auto; };
     $("#r-people", box).oninput = function (e) {
       var b = e.target.closest(".box"); if (!b) return; st.people[+b.dataset.i][e.target.dataset.k] = e.target.value; e.target.classList.remove("bad");
+      if (b.dataset.i === "0" && e.target.dataset.k === "email") { var cm = $("#r-mail", box); if (!cm.value || cm.dataset.auto) { cm.value = e.target.value; cm.dataset.auto = "1"; } }
       renderRooms(); renderTeams(); renderTicket();
     };
     $("#r-rooms", box).onchange = function (e) {
@@ -583,7 +593,7 @@
       var ok = true;
       box.querySelectorAll("#r-people input").forEach(function (i) {
         var k = i.dataset.k, v = i.value.trim();
-        var bad = (["nom", "prenom", "tel"].indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+        var bad = (["nom", "prenom", "tel", "email"].indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
         i.classList.toggle("bad", !!bad); if (bad) ok = false;
       });
       var m = $("#r-mail", box), badM = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim()); m.classList.toggle("bad", badM); if (badM) ok = false;
