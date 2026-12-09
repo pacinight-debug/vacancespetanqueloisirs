@@ -422,15 +422,30 @@
           "libelle_en": "5 days / 4 nights — Double room",
           "chambre": "double",
           "nuits": 4,
-          "prix": 380
+          "prix": 380,
+          "prix_nuit_sup": 55
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle ",
+          "chambre": "individuelle",
+          "nuits": 5,
+          "prix": 480,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
+          "chambre": "triple",
+          "nuits": 5,
+          "prix": 360,
+          "prix_nuit_sup": 55
         }
       ],
       "complet": false,
       "dotation": "12 110€",
-      "description_en": "",
+      "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nMen’s Triples tournament (ages 55+) / Women’s Doubles tournament (ages 50+)\n\nTotal prize pool: €12,110",
       "actif": true,
       "date_debut": "2027-10-25",
-      "description_fr": "test",
+      "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans \nConcours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
       "organisateur": "APE",
       "titre_en": "3rd Veterans' Grand Prix",
       "cheque_ordre": "APE",
@@ -438,17 +453,19 @@
       "date_fin": "2027-10-29",
       "id": "grand-prix-veterans-octobre-2027",
       "image": "/assets/img/photos/concours-vue-terrains.jpg",
-      "resume_en": "5 days / 4 nights in Santa Susanna. Prize money: €11,060. Board to be confirmed.",
+      "resume_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nMen’s Triples tournament (ages 55+) / Women’s Doubles tournament (ages 50+)\n\nTotal prize pool: €12,110",
       "inclus_en": [
         "Accommodation in Santa Susanna (Costa Brava)",
         "Petanque tournament with prize money",
-        "Friendly atmosphere and VPL spirit"
+        "Friendly atmosphere and VPL spirit",
+        "Full board"
       ],
-      "resume_fr": "5 jours / 4 nuits à Santa Susanna. Dotation : 11 060 €. Pension à confirmer.",
+      "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans \nConcours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
       "inclus_fr": [
         "Hébergement à Santa Susanna (Costa Brava)",
         "Concours de pétanque et dotation",
-        "Ambiance conviviale et esprit VPL"
+        "Ambiance conviviale et esprit VPL",
+        "Pension complète Repas sous forme de buffet"
       ]
     }
   ]
