@@ -25,6 +25,11 @@ export default {
         return Boolean(env.ADMIN_PASSWORD) && allowed.includes(email) && (await sameText(password, String(env.ADMIN_PASSWORD)));
       });
     }
+    // Diagnostic : indique seulement quels réglages secrets sont présents (jamais leur valeur)
+    if (url.pathname === "/api/etat") {
+      const noms = ["ADMIN_EMAILS", "ADMIN_PASSWORD", "GITHUB_TOKEN", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "BREVO_API_KEY"];
+      return new Response(JSON.stringify(Object.fromEntries(noms.map((n) => [n, Boolean(env[n])])), null, 1), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/auth") return passwordMode(env) ? loginPage("") : auth(url, env);
     if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);
     if (url.pathname === "/api/callback") return callback(request, url, env);
