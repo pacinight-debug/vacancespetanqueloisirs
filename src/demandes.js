@@ -18,30 +18,71 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS demandes (
   email TEXT, telephone TEXT, club TEXT, message TEXT,
   total REAL, total_note TEXT, langue TEXT,
   statut TEXT NOT NULL DEFAULT 'nouvelle', note TEXT,
-  ip_hash TEXT, mail_admin INTEGER DEFAULT 0, mail_client INTEGER DEFAULT 0
+  ip_hash TEXT, mail_admin INTEGER DEFAULT 0, mail_client INTEGER DEFAULT 0,
+  detail TEXT
 )`;
 
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const clean = (v, max = 200) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const cleanText = (v, max = 2000) => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max);
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 function addDays(iso, n) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function nights(a, b) { return Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5); }
 function fr(iso) { return iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : ""; }
+const JOURS = { fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
+const MOIS = { fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+function jour(iso, l = "fr") { if (!iso) return ""; const d = new Date(iso + "T12:00:00Z"); return `${JOURS[l][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[l][d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
 function eur(n) { return Number(n || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; }
+const dureeTxt = (n, en) => en ? `${n + 1} days / ${n} nights` : `${n + 1} jours / ${n} nuits`;
 
 async function sha256(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function ensureSchema(env) { await env.DB.prepare(SCHEMA).run(); }
+let schemaOk = false;
+async function ensureSchema(env) {
+  if (schemaOk) return;
+  await env.DB.prepare(SCHEMA).run();
+  try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN detail TEXT").run(); } catch { /* colonne déjà présente */ }
+  schemaOk = true;
+}
 
 async function loadData(env, origin) {
   const get = async (p) => (await env.ASSETS.fetch(new Request(origin + p))).json();
-  const [s, r] = await Promise.all([get("/data/sejours.json"), get("/data/reglages.json").catch(() => ({}))]);
-  return { sejours: s.sejours || [], cfg: r || {} };
+  const [s, r, c] = await Promise.all([get("/data/sejours.json"), get("/data/reglages.json").catch(() => ({})), get("/data/chambres.json").catch(() => ({}))]);
+  return { sejours: s.sejours || [], cfg: r || {}, types: (c && c.types) || [] };
+}
+
+const TYPES_DEFAUT = [
+  { code: "individuelle", nom_fr: "Individuelle", nom_en: "Single", capacite: 1 }, { code: "double", nom_fr: "Double", nom_en: "Double", capacite: 2 },
+  { code: "twin", nom_fr: "Twin (2 lits)", nom_en: "Twin (2 beds)", capacite: 2 }, { code: "triple", nom_fr: "Triple", nom_en: "Triple", capacite: 3 },
+];
+const TABLEAUX = {
+  doublette: [["d", "Doublettes", "Doubles", 2]],
+  triplette: [["t", "Triplettes", "Triples", 3]],
+  veterans: [["tm", "Triplettes masculines", "Men's triples", 3], ["df", "Doublettes féminines", "Women's doubles", 2]],
+};
+
+/* Calcul du prix : mêmes règles que le formulaire du site (public/assets/js/app.js) */
+export function tarif(s, arr, dep) {
+  const durs = [...new Set((s.formules || []).map((f) => Number(f.nuits)).filter((n) => n > 0))].sort((a, b) => a - b);
+  if (!durs.length) return null;
+  const d1 = s.date_debut, max = durs[durs.length - 1], end = addDays(d1, max);
+  const avant = Math.max(0, Math.min(4, Number(s.nuits_avant) || 0)), apres = Math.max(0, Math.min(4, Number(s.nuits_apres) || 0));
+  const arrOk = []; for (let i = avant; i >= 0; i--) arrOk.push(addDays(d1, -i));
+  const depOk = durs.map((n) => addDays(d1, n)); for (let j = 1; j <= apres; j++) depOk.push(addDays(end, j));
+  if (!arrOk.includes(arr) || !depOk.includes(dep)) return null;
+  const before = nights(arr, d1);
+  let dur, after = 0;
+  if (dep <= end) dur = nights(d1, dep); else { dur = max; after = nights(end, dep); }
+  const extra = before + after;
+  const fo = (type) => (s.formules || []).find((f) => Number(f.nuits) === dur && f.chambre === type);
+  const prix = (type) => { const f = fo(type); return f ? Number(f.prix) + extra * (Number(f.prix_nuit_sup) || 0) : null; };
+  const inconnu = (type) => { const f = fo(type); return extra > 0 && !!f && !Number(f.prix_nuit_sup); };
+  return { dur, before, after, extra, fo, prix, inconnu };
 }
 
 /* ---------- POST /api/demande ---------- */
@@ -52,20 +93,46 @@ export async function creerDemande(request, env) {
   if (b.botcheck) return json({ ok: true, dossier: "VPL-0000-00000" }); // robot : on fait semblant
 
   const origin = new URL(request.url).origin;
-  const { sejours, cfg } = await loadData(env, origin);
+  const { sejours, cfg, types } = await loadData(env, origin);
+  const TYPES = types.length ? types : TYPES_DEFAUT;
   const today = new Date().toISOString().slice(0, 10);
   const s = sejours.find((x) => x.id === b.sejour && x.actif !== false && !x.complet && (!x.date_fin || x.date_fin >= today));
-  const fo = s && (s.formules || [])[Number(b.formule)];
-  const n = Math.max(1, Math.min(40, parseInt(b.personnes, 10) || 0));
-  const chambres = Math.max(1, Math.min(20, parseInt(b.chambres, 10) || 0));
-  const early = [0, 1, 2].includes(Number(b.anticipee)) ? Number(b.anticipee) : 0;
+  const tf = s && tarif(s, String(b.arrivee || ""), String(b.depart || ""));
   const email = clean(b.email, 120).toLowerCase();
-  const parts = (Array.isArray(b.participants) ? b.participants : []).slice(0, n).map((p) => ({
+  const voy = (Array.isArray(b.voyageurs) ? b.voyageurs : []).slice(0, 20).map((p) => ({
     nom: clean(p && p.nom, 80), prenom: clean(p && p.prenom, 80), tel: clean(p && p.tel, 30),
+    email: clean(p && p.email, 120).toLowerCase(), adresse: clean(p && p.adresse, 200),
   }));
-  if (!s || !fo || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || parts.length !== n || !parts[0].tel ||
-      parts.some((p) => !p.nom || !p.prenom) || !b.consentement) {
-    return json({ ok: false, error: "champs" }, 400);
+  const n = voy.length;
+  const bad = () => json({ ok: false, error: "champs" }, 400);
+  if (!s || !tf || !n || !EMAIL_RE.test(email) || !b.consentement || voy.some((p) => !p.nom || !p.prenom || !p.tel || (p.email && !EMAIL_RE.test(p.email)))) return bad();
+
+  // Chambres : chaque voyageur dans une seule chambre, capacité respectée, prix connu
+  const cap = (code) => Number((TYPES.find((x) => x.code === code) || {}).capacite) || 0;
+  const nom = (code, en) => { const x = TYPES.find((y) => y.code === code) || {}; return (en && x.nom_en) || x.nom_fr || code; };
+  const rooms = (Array.isArray(b.chambres) ? b.chambres : []).slice(0, 20).map((r) => ({
+    type: clean(r && r.type, 30), occ: (Array.isArray(r && r.occ) ? r.occ : []).map(Number),
+  }));
+  const seen = new Set();
+  for (const r of rooms) {
+    if (!r.occ.length || r.occ.length > cap(r.type) || tf.prix(r.type) == null) return bad();
+    for (const i of r.occ) { if (!Number.isInteger(i) || i < 0 || i >= n || seen.has(i)) return bad(); seen.add(i); }
+  }
+  if (seen.size !== n) return bad();
+
+  // Équipes (facultatives)
+  const tabs = TABLEAUX[s.equipes] || [];
+  const used = new Set();
+  const equipes = [];
+  for (const e of (Array.isArray(b.equipes) ? b.equipes : []).slice(0, 40)) {
+    const tb = tabs.find((x) => x[0] === (e && e.tableau));
+    if (!tb) continue;
+    const joueurs = (Array.isArray(e.joueurs) ? e.joueurs : []).map(Number).slice(0, tb[3]);
+    const remp = s.remplacant && e.remplacant != null && e.remplacant !== "" ? Number(e.remplacant) : null;
+    const all = remp == null ? joueurs : [...joueurs, remp];
+    if (all.some((i) => !Number.isInteger(i) || i < 0 || i >= n || used.has(i))) return bad();
+    all.forEach((i) => used.add(i));
+    if (all.length) equipes.push({ tableau: tb[0], libelle: tb[1], libelle_en: tb[2], joueurs, remplacant: remp });
   }
 
   await ensureSchema(env);
@@ -74,13 +141,9 @@ export async function creerDemande(request, env) {
     .bind(ipHash, new Date(Date.now() - 3600e3).toISOString()).first();
   if (recent && recent.c >= 5) return json({ ok: false, error: "trop" }, 429);
 
-  const arr = addDays(s.date_debut, -early);
-  const dep = fo.nuits ? addDays(s.date_debut, Number(fo.nuits)) : s.date_fin;
-  const nightPrice = Number(fo.prix_nuit_sup) || 0;
-  const base = (Number(fo.prix) || 0) * n;
-  const extra = early * nightPrice * n;
-  const total = base + extra;
-  const totalNote = early > 0 && !nightPrice ? "nuits supplémentaires à confirmer" : "";
+  const chambres = rooms.map((r) => ({ type: r.type, nom: nom(r.type), nom_en: nom(r.type, true), occ: r.occ, prix: tf.prix(r.type), inconnu: tf.inconnu(r.type) }));
+  const total = chambres.reduce((a, r) => a + r.prix * r.occ.length, 0);
+  const totalNote = chambres.some((r) => r.inconnu) ? "nuits supplémentaires à confirmer" : "";
   const ordre = s.cheque_ordre || cfg.cheque_ordre || "VPL";
   const langue = b.langue === "en" ? "en" : "fr";
 
@@ -90,17 +153,18 @@ export async function creerDemande(request, env) {
     dossier = "VPL-" + new Date().getFullYear() + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map((x) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
   }
 
+  const detail = { chambres, equipes, nuits_avant: tf.before, nuits_apres: tf.after, duree: tf.dur };
   const d = {
     dossier, cree_le: new Date().toISOString(), sejour_id: s.id, sejour_titre: s.titre_fr, organisateur: s.organisateur || "VPL",
-    cheque_ordre: ordre, formule: `${fo.libelle_fr} (${eur(fo.prix)} / pers.)`, anticipee: early, arrivee: arr, depart: dep,
-    personnes: n, chambres, participants: JSON.stringify(parts), email, telephone: parts[0].tel,
-    club: clean(b.club, 120), message: cleanText(b.message), total, total_note: totalNote, langue, ip_hash: ipHash,
+    cheque_ordre: ordre, formule: dureeTxt(tf.dur) + (tf.extra ? ` + ${tf.extra} nuit(s) en plus` : ""), anticipee: tf.before,
+    arrivee: b.arrivee, depart: b.depart, personnes: n, chambres: rooms.length, participants: JSON.stringify(voy), email, telephone: voy[0].tel,
+    club: "", message: cleanText(b.message), total, total_note: totalNote, langue, ip_hash: ipHash, detail: JSON.stringify(detail),
   };
   const cols = Object.keys(d);
   await env.DB.prepare(`INSERT INTO demandes (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...cols.map((k) => d[k])).run();
 
   // E-mails (une erreur d'envoi ne fait pas perdre la demande)
-  const ctx = { d, parts, s, fo, n, base, extra, nightPrice, cfg, origin };
+  const ctx = { d, voy, detail, s, cfg, origin };
   const to = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
   const [okAdmin, okClient] = await Promise.all([
     sendMail(env, { to, replyTo: email, subject: `Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, html: mailAdmin(ctx) }),
@@ -108,7 +172,7 @@ export async function creerDemande(request, env) {
   ]);
   await env.DB.prepare("UPDATE demandes SET mail_admin = ?, mail_client = ? WHERE dossier = ?").bind(okAdmin ? 1 : 0, okClient ? 1 : 0, dossier).run();
 
-  return json({ ok: true, dossier, mail: okAdmin });
+  return json({ ok: true, dossier, mail: okAdmin, total });
 }
 
 async function sendMail(env, { to, replyTo, subject, html }) {
@@ -125,6 +189,18 @@ async function sendMail(env, { to, replyTo, subject, html }) {
   } catch (e) { console.log("Brevo erreur", String(e)); return false; }
 }
 
+/* Texte lisible d'une demande (e-mails et page admin) */
+export function resume(row, en = false) {
+  const voy = JSON.parse(row.participants || "[]");
+  const det = JSON.parse(row.detail || "null");
+  const who = (i) => { const p = voy[i] || {}; return `${p.prenom || ""} ${(p.nom || "").toUpperCase()}`.trim(); };
+  const voyageurs = voy.map((p, i) => `${en ? "Traveller" : "Voyageur"} ${i + 1} : ${p.prenom} ${String(p.nom || "").toUpperCase()}${p.tel ? " — " + p.tel : ""}${p.email ? " — " + p.email : ""}${p.adresse ? " — " + p.adresse : ""}`);
+  const chambres = det ? det.chambres.map((r, i) => `${en ? "Room" : "Chambre"} ${i + 1} (${en ? r.nom_en || r.nom : r.nom}, ${eur(r.prix)} / pers.${r.inconnu ? (en ? " + extra nights tbc" : " + nuits à confirmer") : ""}) : ${r.occ.map(who).join(", ")}`) : [];
+  const cnt = {};
+  const equipes = det ? det.equipes.map((e) => { cnt[e.tableau] = (cnt[e.tableau] || 0) + 1; return `${en ? e.libelle_en : e.libelle} — ${en ? "team" : "équipe"} ${cnt[e.tableau]} : ${e.joueurs.map(who).join(", ")}${e.remplacant != null ? ` (${en ? "substitute" : "remplaçant"} : ${who(e.remplacant)})` : ""}`; }) : [];
+  return { voy, det, voyageurs, chambres, equipes };
+}
+
 function rows(list) {
   return list.map(([k, v]) => `<tr><td style="padding:6px 10px;color:#5b6575;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 10px;color:#1b2433"><b>${v}</b></td></tr>`).join("");
 }
@@ -136,23 +212,24 @@ function shell(title, inner, origin) {
 <div style="padding:20px"><h2 style="color:#0b2a5b;margin:0 0 12px">${title}</h2>${inner}</div></div></body></html>`;
 }
 function detailsTable(c, en) {
-  const { d, parts, base, extra, nightPrice, n } = c;
+  const { d, s } = c;
+  const R = resume(d, en);
   const L = en
-    ? ["Booking no.", "Holiday", "Package", "Early arrival", "Dates", "People / rooms", "Participants", "Email", "Club", "Message", "Estimated total"]
-    : ["N° de dossier", "Séjour", "Formule", "Arrivée anticipée", "Dates", "Personnes / chambres", "Participants", "E-mail", "Club / licence", "Message", "Total estimé"];
-  const totalTxt = eur(d.total) + (extra ? ` <span style="font-weight:normal">(séjour ${eur(base)} + ${d.anticipee} nuit(s) × ${eur(nightPrice)} × ${n})</span>` : "") + (d.total_note ? ` + ${esc(d.total_note)}` : "");
+    ? ["Booking no.", "Holiday", "Dates", "Package", "Travellers", "Rooms", "Teams", "Email", "Message", "Estimated total"]
+    : ["N° de dossier", "Séjour", "Dates", "Formule", "Voyageurs", "Chambres", "Équipes", "E-mail", "Message", "Total estimé"];
+  const det = R.det || {};
+  const formule = dureeTxt(det.duree || 0, en) + (det.nuits_avant || det.nuits_apres ? ` + ${(det.nuits_avant || 0) + (det.nuits_apres || 0)} ${en ? "extra night(s)" : "nuit(s) en plus"}` : "");
   return `<table style="border-collapse:collapse;width:100%;font-size:14px">${rows([
     [L[0], esc(d.dossier)],
-    [L[1], esc(en ? c.s.titre_en || d.sejour_titre : d.sejour_titre) + ` <span style="font-weight:normal">(${esc(d.organisateur)})</span>`],
-    [L[2], esc(en ? `${c.fo.libelle_en || c.fo.libelle_fr} (${eur(c.fo.prix)} / person)` : d.formule)],
-    [L[3], d.anticipee ? `${d.anticipee} ${en ? "day(s)" : "jour(s)"}` : en ? "No" : "Non"],
-    [L[4], `${fr(d.arrivee)} → ${fr(d.depart)} (${nights(d.arrivee, d.depart)} ${en ? "nights" : "nuits"})`],
-    [L[5], `${d.personnes} / ${d.chambres}`],
-    [L[6], parts.map((p) => esc(`${p.prenom} ${p.nom.toUpperCase()}${p.tel ? " — " + p.tel : ""}`)).join("<br>")],
+    [L[1], esc(en ? s.titre_en || d.sejour_titre : d.sejour_titre) + ` <span style="font-weight:normal">(${esc(d.organisateur)})</span>`],
+    [L[2], `${esc(jour(d.arrivee, en ? "en" : "fr"))} → ${esc(jour(d.depart, en ? "en" : "fr"))} (${nights(d.arrivee, d.depart)} ${en ? "nights" : "nuits"})`],
+    [L[3], esc(formule)],
+    [L[4], R.voyageurs.map(esc).join("<br>")],
+    [L[5], R.chambres.map(esc).join("<br>")],
+    ...(R.equipes.length ? [[L[6], R.equipes.map(esc).join("<br>")]] : []),
     [L[7], esc(d.email)],
-    ...(d.club ? [[L[8], esc(d.club)]] : []),
-    ...(d.message ? [[L[9], esc(d.message).replace(/\n/g, "<br>")]] : []),
-    [L[10], totalTxt],
+    ...(d.message ? [[L[8], esc(d.message).replace(/\n/g, "<br>")]] : []),
+    [L[9], eur(d.total) + (d.total_note ? ` + ${esc(en ? "extra nights to be confirmed" : d.total_note)}` : "")],
   ])}</table>`;
 }
 function mailAdmin(c) {
@@ -169,9 +246,10 @@ function mailClient(c) {
     : [`Imprimez votre bulletin (bouton sur le site) ou notez votre numéro de dossier sur une feuille.`, `Joignez un chèque à l'ordre de <b>${esc(c.d.cheque_ordre)}</b>.`, `Inscrivez le <b>numéro de dossier ${esc(c.d.dossier)}</b> au dos du chèque.`, adr ? `Envoyez-le à : <b>${adr}</b>.` : ""];
   const mention = (en ? cfg.mention_en : cfg.mention_fr) || "";
   const intro = en
-    ? `<p>Hello ${esc(c.parts[0].prenom)},</p><p>Thank you! We have received your booking request. Here is your summary:</p>`
-    : `<p>Bonjour ${esc(c.parts[0].prenom)},</p><p>Merci ! Nous avons bien reçu votre demande de réservation. Voici votre récapitulatif :</p>`;
+    ? `<p>Hello ${esc(c.voy[0].prenom)},</p><p>Thank you! We have received your booking request. Here is your summary:</p>`
+    : `<p>Bonjour ${esc(c.voy[0].prenom)},</p><p>Merci ! Nous avons bien reçu votre demande de réservation. Voici votre récapitulatif :</p>`;
   return shell(en ? "Your booking request" : "Votre demande de réservation", intro + detailsTable(c, en) +
+    `<p style="color:#5b6575;font-size:13px">${en ? "Extra nights are subject to availability." : "Les nuits supplémentaires sont sous réserve de disponibilité."}</p>` +
     `<h3 style="color:#0b2a5b">${en ? "Pay by cheque" : "Payer par chèque"}</h3><ol>${steps.filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ol>` +
     (mention ? `<p style="color:#8a5a00">⚠️ ${esc(mention)}</p>` : "") +
     `<p>${en ? "Questions? Simply reply to this email." : "Une question ? Répondez simplement à cet e-mail."}</p><p>Vacances Pétanque Loisirs</p>`, c.origin);
@@ -269,9 +347,9 @@ export async function adminDemandes(request, env, url, checkPassword) {
 
   if (path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
     const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC").all();
-    const head = ["Dossier", "Date demande", "Statut", "Séjour", "Organisateur", "Formule", "Arrivée", "Départ", "Personnes", "Chambres", "Participants", "E-mail", "Téléphone", "Club", "Message", "Total estimé", "Chèque à l'ordre de", "Note"];
+    const head = ["Dossier", "Date demande", "Statut", "Séjour", "Organisateur", "Formule", "Arrivée", "Départ", "Voyageurs (nb)", "Chambres (nb)", "Voyageurs", "Détail chambres", "Équipes", "E-mail", "Téléphone", "Message", "Total estimé", "Chèque à l'ordre de", "Note"];
     const lines = results.map((r) => [r.dossier, r.cree_le.slice(0, 16).replace("T", " "), r.statut, r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
-      JSON.parse(r.participants || "[]").map((p) => `${p.prenom} ${p.nom} ${p.tel}`.trim()).join(" | "), r.email, r.telephone, r.club, r.message, String(r.total).replace(".", ","), r.cheque_ordre, r.note]
+      JSON.parse(r.participants || "[]").map((p) => [`${p.prenom} ${p.nom}`, p.tel, p.email, p.adresse].filter(Boolean).join(" ")).join(" | "), resume(r).chambres.join(" | "), resume(r).equipes.join(" | "), r.email, r.telephone, r.message, String(r.total).replace(".", ","), r.cheque_ordre, r.note]
       .map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(";"));
     return new Response("﻿" + [head.join(";"), ...lines].join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="demandes-vpl-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
   }
@@ -290,15 +368,17 @@ export async function adminDemandes(request, env, url, checkPassword) {
 
   const cards = results.map((r) => {
     const parts = JSON.parse(r.participants || "[]");
+    const R = resume(r);
     const lib = (STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1];
     const mailWarn = !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return `<div class="card"><div class="top"><span class="tag ${esc(r.statut)}">${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
 <span>${esc(r.sejour_titre)}</span><span>${r.personnes} pers. · ${eur(r.total)}</span><span class="muted">${esc(r.dossier)} · reçue le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
-<tr><td class="muted">Dates</td><td>${fr(r.arrivee)} → ${fr(r.depart)}${r.anticipee ? ` (arrivée ${r.anticipee} jour(s) en avance)` : ""}</td></tr>
-<tr><td class="muted">Chambres</td><td>${r.chambres}</td></tr>
-<tr><td class="muted">Participants</td><td>${parts.map((p) => esc(`${p.prenom} ${p.nom.toUpperCase()}${p.tel ? " — " + p.tel : ""}`)).join("<br>")}</td></tr>
+<tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
+<tr><td class="muted">Voyageurs</td><td>${R.voyageurs.map(esc).join("<br>")}</td></tr>
+<tr><td class="muted">Chambres</td><td>${R.chambres.length ? R.chambres.map(esc).join("<br>") : r.chambres}</td></tr>
+${R.equipes.length ? `<tr><td class="muted">Équipes</td><td>${R.equipes.map(esc).join("<br>")}</td></tr>` : ""}
 <tr><td class="muted">E-mail</td><td><a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Votre demande " + r.dossier)}">${esc(r.email)}</a></td></tr>
 <tr><td class="muted">Téléphone</td><td><a href="tel:${esc(r.telephone)}">${esc(r.telephone)}</a></td></tr>
 ${r.club ? `<tr><td class="muted">Club</td><td>${esc(r.club)}</td></tr>` : ""}

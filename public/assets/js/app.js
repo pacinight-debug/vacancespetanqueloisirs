@@ -1,4 +1,4 @@
-/* Vacances Pétanque Loisirs — script principal (FR / EN, séjours, formulaire) */
+/* Vacances Pétanque Loisirs — script principal (FR / EN, accueil, séjours, formulaire de réservation) */
 (function () {
   "use strict";
 
@@ -6,73 +6,98 @@
   var T = {
     fr: {
       nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver",
-      tagline: "Séjours • Tournois • Convivialité",
-      from: "à partir de", per_person: "/ pers.", see: "Voir le séjour", full: "Complet",
-      no_sejour: "Aucun séjour n'est ouvert à la réservation pour le moment. Revenez bientôt !",
+      tagline: "Séjours pétanque • Concours • Convivialité",
+      per_pers: "€/pers.", base_double: "base chambre double", see: "Voir le séjour", full: "Complet",
+      no_sejour: "Aucun séjour pétanque n'est ouvert à la réservation pour le moment. Revenez bientôt !",
       from_to: function (a, b) { return "Du " + a + " au " + b; },
-      back: "← Tous les séjours", included: "Ce qui est inclus", prices: "Tarifs", per_person_long: "par personne",
-      extra_night: "Nuit supplémentaire (arrivée anticipée), par personne",
-      not_found: "Ce séjour est introuvable.",
-      f_title: "Réserver votre séjour", f_sub: "Remplissez le formulaire, nous vous répondons rapidement.",
-      f_sejour: "Séjour souhaité *", f_choose: "— Choisissez un séjour —", f_formule: "Formule *",
-      f_early: "Arrivée anticipée", f_early_0: "Non", f_early_1: "1 jour avant", f_early_2: "2 jours avant",
-      f_arrival: "Arrivée", f_departure: "Départ", f_nights: "nuits",
-      f_people: "Nombre de personnes *", f_rooms: "Nombre de chambres *",
-      f_participant: "Participant", f_last: "Nom *", f_first: "Prénom *", f_phone: "Téléphone *",
-      f_email: "Adresse e-mail *", f_club: "Club / licence (facultatif)",
-      f_msg: "Message (facultatif)", f_msg_ph: "Ex : une chambre double + une individuelle, chambre côté piscine, régime alimentaire…",
-      f_consent: "J'accepte que mes informations soient utilisées pour traiter ma demande de réservation.",
-      f_total: "Total estimé", f_stay: "Séjour", f_extra: "Nuits supplémentaires",
-      f_send: "Envoyer ma demande", f_print: "Imprimer (réservation par chèque)", f_copy: "Copier le récap",
-      f_sending: "Envoi en cours…",
-      f_ok: function (n) { return "Merci ! Votre demande n° " + n + " a bien été envoyée. Nous revenons vers vous très vite. Un récapitulatif vous est envoyé par e-mail (pensez à vérifier vos spams)."; },
-      f_err: "L'envoi a échoué. Réessayez ou écrivez-nous directement à ",
-      f_err_fields: "Merci de remplir tous les champs obligatoires (*).",
-      f_copied: "Récapitulatif copié !",
-      f_dossier: "N° de dossier",
-      cheque_title: "Payer par chèque",
+      days_nights: function (n) { return (n + 1) + " jours / " + n + " nuit" + (n > 1 ? "s" : ""); },
+      back: "← Tous les séjours", included: "Ce qui est inclus", prices: "Formules et tarifs",
+      not_found: "Ce séjour est introuvable.", org: "Organisé par", dotation: "Dotation",
+      formule_col: "Formule", price_col: "Prix / pers.", night_col: "Nuit sup. / pers.*", to_confirm: "à confirmer",
+      dispo: "*Sous réserve de disponibilité.",
+      conditions: "Conditions", c_pay: "Paiement", c_cancel: "Annulation", c_tax: "Taxe de séjour",
+      gallery: "Voir les photos", close: "Fermer ✕", no_photos: "Les photos arrivent bientôt !",
+      /* formulaire */
+      s_sejour: "Séjour", s_dates: "Dates d'arrivée et de départ", s_prices: "Formules pour ces dates", s_people: "Voyageurs",
+      s_rooms: "Chambres", s_teams: "Composition des équipes", s_contact: "Contact et message",
+      lock_hint: "Pour choisir un autre séjour, revenez à l'accueil.", choose: "— Choisissez un séjour —", sejour_label: "Séjour souhaité *",
+      dates_hint: "Seules les dates possibles pour ce séjour sont proposées.", arrival: "Arrivée *", departure: "Départ *",
+      arr_normal: "Arrivée normale", dep_normal: "Départ normal", n_more: function (n) { return n + " nuit" + (n > 1 ? "s" : "") + " en plus*"; },
+      formule: "Formule", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
+      prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
+      room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
+      nb_people: "Nombre de voyageurs *", voyageur: "Voyageur", main_contact: "contact principal",
+      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail (facultatif)", addr_opt: "Adresse postale (facultatif)",
+      rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
+      room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_room: "− Retirer la dernière",
+      too_many: "Trop de personnes pour cette chambre.", empty_room: "Chambre vide : retirez-la ou placez quelqu'un.",
+      not_placed: "Pas encore placé(s) : ", all_placed: "✔ Tout le monde a une chambre.",
+      teams_hint: "Facultatif. Formez vos équipes avec les voyageurs inscrits. Une équipe incomplète sera complétée par l'organisation.",
+      team: "Équipe", player: "Joueur", sub: "Remplaçant (facultatif)", pick: "— Choisir —", add_team: "+ Ajouter une équipe", del_team: "− Retirer",
+      t_doublette: "Doublettes", t_triplette: "Triplettes", t_tm: "Triplettes masculines", t_df: "Doublettes féminines",
+      email: "Adresse e-mail de contact *", email_hint: "Le récapitulatif et notre réponse seront envoyés à cette adresse.",
+      msg: "Message (facultatif)", msg_ph: "Ex : chambre côté piscine, arrivée tardive…",
+      consent: "J'accepte que ces informations servent à traiter ma demande de réservation. *",
+      send: "➤ Envoyer ma demande", print: "🖨 Imprimer le bulletin (chèque)", sending: "Envoi en cours…",
+      total: "Total estimé", nights: "nuits", n_voy: "voyageur(s)", n_rooms: "chambre(s)", unplaced: "voyageur(s) sans chambre",
+      extra_tc: "nuits en plus : prix à confirmer", ch: "ch.",
+      ok: function (n) { return "Merci ! Votre demande n° <b>" + n + "</b> a bien été envoyée. Nous revenons vers vous très vite. Un récapitulatif vous est envoyé par e-mail (pensez à vérifier vos spams)."; },
+      err: "L'envoi a échoué. Réessayez ou écrivez-nous directement à ",
+      err_fields: "Merci de compléter les champs obligatoires (*) et de placer chaque voyageur dans une chambre.",
+      dossier: "N° de dossier", cheque_title: "Payer par chèque",
       cheque_steps: function (ordre, adr) {
         return ["Imprimez le bulletin.", "Joignez un chèque à l'ordre de <b>" + ordre + "</b>.",
           "Inscrivez le <b>numéro de dossier</b> au dos du chèque.", "Envoyez à : <b>" + adr + "</b>."];
       },
-      room_double: "Double", room_individuelle: "Individuelle", room_twin: "Twin (2 lits)", room_type: "Type de chambre",
-      org: "Organisé par", dotation: "Dotation", formule_col: "Formule", price_col: "Prix / pers.", night_col: "Nuit sup. / pers.", to_confirm: "à confirmer",
-      conditions: "Conditions", c_pay: "Paiement", c_cancel: "Annulation", c_tax: "Taxe de séjour"
+      full_msg: "Ce séjour est complet. Écrivez-nous pour être sur liste d'attente : ",
+      bulletin: "Bulletin de réservation", signature: "Signature :"
     },
     en: {
       nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book",
-      tagline: "Holidays • Tournaments • Friendship",
-      from: "from", per_person: "/ person", see: "View holiday", full: "Fully booked",
-      no_sejour: "No holiday is open for booking at the moment. Check back soon!",
+      tagline: "Petanque holidays • Tournaments • Friendship",
+      per_pers: "€/person", base_double: "based on a double room", see: "View holiday", full: "Fully booked",
+      no_sejour: "No petanque holiday is open for booking at the moment. Check back soon!",
       from_to: function (a, b) { return a + " to " + b; },
-      back: "← All holidays", included: "What's included", prices: "Prices", per_person_long: "per person",
-      extra_night: "Extra night (early arrival), per person",
-      not_found: "This holiday could not be found.",
-      f_title: "Book your holiday", f_sub: "Fill in the form and we will get back to you quickly.",
-      f_sejour: "Holiday *", f_choose: "— Choose a holiday —", f_formule: "Package *",
-      f_early: "Early arrival", f_early_0: "No", f_early_1: "1 day earlier", f_early_2: "2 days earlier",
-      f_arrival: "Arrival", f_departure: "Departure", f_nights: "nights",
-      f_people: "Number of people *", f_rooms: "Number of rooms *",
-      f_participant: "Participant", f_last: "Last name *", f_first: "First name *", f_phone: "Phone *",
-      f_email: "Email address *", f_club: "Club / licence (optional)",
-      f_msg: "Message (optional)", f_msg_ph: "E.g. one double + one single room, pool-side room, dietary needs…",
-      f_consent: "I agree that my details may be used to process my booking request.",
-      f_total: "Estimated total", f_stay: "Holiday", f_extra: "Extra nights",
-      f_send: "Send my request", f_print: "Print (pay by cheque)", f_copy: "Copy summary",
-      f_sending: "Sending…",
-      f_ok: function (n) { return "Thank you! Your request no. " + n + " has been sent. We will get back to you very soon. A summary is on its way to your inbox (please check your spam folder)."; },
-      f_err: "Sending failed. Please try again or email us at ",
-      f_err_fields: "Please fill in all required fields (*).",
-      f_copied: "Summary copied!",
-      f_dossier: "Booking no.",
-      cheque_title: "Pay by cheque",
+      days_nights: function (n) { return (n + 1) + " days / " + n + " night" + (n > 1 ? "s" : ""); },
+      back: "← All holidays", included: "What's included", prices: "Packages and prices",
+      not_found: "This holiday could not be found.", org: "Organised by", dotation: "Prize money",
+      formule_col: "Package", price_col: "Price / person", night_col: "Extra night / person*", to_confirm: "to be confirmed",
+      dispo: "*Subject to availability.",
+      conditions: "Terms", c_pay: "Payment", c_cancel: "Cancellation", c_tax: "Tourist tax",
+      gallery: "See the photos", close: "Close ✕", no_photos: "Photos coming soon!",
+      s_sejour: "Holiday", s_dates: "Arrival and departure dates", s_prices: "Packages for these dates", s_people: "Travellers",
+      s_rooms: "Rooms", s_teams: "Teams", s_contact: "Contact and message",
+      lock_hint: "To choose another holiday, go back to the home page.", choose: "— Choose a holiday —", sejour_label: "Holiday *",
+      dates_hint: "Only the dates available for this holiday are shown.", arrival: "Arrival *", departure: "Departure *",
+      arr_normal: "Normal arrival", dep_normal: "Normal departure", n_more: function (n) { return n + " extra night" + (n > 1 ? "s" : "") + "*"; },
+      formule: "Package", no_after: "No extra night is possible after this holiday.",
+      prices_hint: "Price per person for the chosen dates, extra nights included.",
+      room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
+      nb_people: "Number of travellers *", voyageur: "Traveller", main_contact: "main contact",
+      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email (optional)", addr_opt: "Postal address (optional)",
+      rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
+      room: "Room", places: "place(s)", add_room: "+ Add a room", del_room: "− Remove the last one",
+      too_many: "Too many people for this room.", empty_room: "Empty room: remove it or put someone in it.",
+      not_placed: "Not placed yet: ", all_placed: "✔ Everyone has a room.",
+      teams_hint: "Optional. Build your teams with the registered travellers. Incomplete teams will be completed by the organisers.",
+      team: "Team", player: "Player", sub: "Substitute (optional)", pick: "— Choose —", add_team: "+ Add a team", del_team: "− Remove",
+      t_doublette: "Doubles", t_triplette: "Triples", t_tm: "Men's triples", t_df: "Women's doubles",
+      email: "Contact email address *", email_hint: "Your summary and our reply will be sent to this address.",
+      msg: "Message (optional)", msg_ph: "E.g. pool-side room, late arrival…",
+      consent: "I agree that these details may be used to process my booking request. *",
+      send: "➤ Send my request", print: "🖨 Print the booking form (cheque)", sending: "Sending…",
+      total: "Estimated total", nights: "nights", n_voy: "traveller(s)", n_rooms: "room(s)", unplaced: "traveller(s) without a room",
+      extra_tc: "extra nights: price to be confirmed", ch: "rm",
+      ok: function (n) { return "Thank you! Your request no. <b>" + n + "</b> has been sent. We will get back to you very soon. A summary is on its way to your inbox (please check your spam folder)."; },
+      err: "Sending failed. Please try again or email us at ",
+      err_fields: "Please fill in the required fields (*) and put every traveller in a room.",
+      dossier: "Booking no.", cheque_title: "Pay by cheque",
       cheque_steps: function (ordre, adr) {
-        return ["Print the form.", "Enclose a cheque payable to <b>" + ordre + "</b>.",
+        return ["Print the booking form.", "Enclose a cheque payable to <b>" + ordre + "</b>.",
           "Write the <b>booking number</b> on the back of the cheque.", "Send it to: <b>" + adr + "</b>."];
       },
-      room_double: "Double", room_individuelle: "Single", room_twin: "Twin (2 beds)", room_type: "Room type",
-      org: "Organised by", dotation: "Prize money", formule_col: "Package", price_col: "Price / person", night_col: "Extra night / person", to_confirm: "to be confirmed",
-      conditions: "Terms", c_pay: "Payment", c_cancel: "Cancellation", c_tax: "Tourist tax"
+      full_msg: "This holiday is fully booked. Email us to join the waiting list: ",
+      bulletin: "Booking form", signature: "Signature:"
     }
   };
 
@@ -82,7 +107,7 @@
   if (lang !== "en") lang = "fr";
   if (params.get("lang")) localStorage.setItem("vpl_lang", lang);
   function t(k) { return T[lang][k]; }
-  function L(obj, field) { return obj[field + "_" + lang] || obj[field + "_fr"] || ""; }
+  function L(obj, field) { return (obj && (obj[field + "_" + lang] || obj[field + "_fr"])) || ""; }
   function setLang(l) { localStorage.setItem("vpl_lang", l); var u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString(); }
   document.documentElement.lang = lang;
 
@@ -97,21 +122,54 @@
     });
     var mt = document.querySelector(".menu-toggle");
     if (mt) mt.onclick = function () { document.querySelector(".nav").classList.toggle("open"); };
+    document.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", function () { document.querySelector(".nav").classList.remove("open"); }); });
   }
 
   /* ---------- Utilitaires ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function fmtDate(iso, long) {
-    if (!iso) return "";
-    var d = new Date(iso + "T12:00:00");
-    return d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", long ? { day: "numeric", month: "long", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" });
-  }
-  function addDays(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-  function nights(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5); }
-  function money(n) { return Number(n || 0).toLocaleString(lang === "en" ? "en-GB" : "fr-FR", { style: "currency", currency: "EUR" }); }
-  function paras(txt) { return String(txt || "").split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
-  function minPrice(s) { var p = (s.formules || []).map(function (f) { return Number(f.prix) || 0; }).filter(Boolean); return p.length ? Math.min.apply(null, p) : null; }
+  var LOC = function () { return lang === "en" ? "en-GB" : "fr-FR"; };
+  function dt(iso) { return new Date(iso + "T12:00:00"); }
+  function fmtDate(iso) { return iso ? dt(iso).toLocaleDateString(LOC(), { day: "2-digit", month: "2-digit", year: "numeric" }) : ""; }
+  // « lundi 14 mai » / « lundi 14 mai 2027 »
+  function dayLabel(iso, year) { return iso ? String(dt(iso).toLocaleDateString(LOC(), year ? { weekday: "long", day: "numeric", month: "long", year: "numeric" } : { weekday: "long", day: "numeric", month: "long" })).replace(",", "") : ""; }
+  function cap1(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function range(a, b) { var sameYear = a && b && a.slice(0, 4) === b.slice(0, 4); return t("from_to")(dayLabel(a, !sameYear), dayLabel(b, true)); }
+  function addDays(iso, n) { var d = dt(iso); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function nights(a, b) { return Math.round((dt(b) - dt(a)) / 864e5); }
+  function money(n) { return Number(n || 0).toLocaleString(LOC(), { style: "currency", currency: "EUR", minimumFractionDigits: Number(n) % 1 ? 2 : 0 }); }
   function getJSON(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
+  function safeUrl(u) { u = String(u || ""); return /^(https?:\/\/|\/|mailto:|tel:)/i.test(u) ? u : "#"; }
+
+  // Met en valeur le mot « pétanque » dans un texte HTML (hors balises)
+  function pet(html) {
+    return String(html).replace(/(^|>)([^<]+)/g, function (m, a, txt) {
+      return a + txt.replace(/(p[ée]tanque)/gi, '<span class="pet">$1</span>');
+    });
+  }
+  // Petit Markdown : paragraphes, sauts de ligne, **gras**, *italique*, listes, titres, liens
+  function inline(s) {
+    return esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|\W)_(?!\s)(.+?)_(?=\W|$)/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, txt, url) { return '<a href="' + esc(safeUrl(url.replace(/&amp;/g, "&"))) + '">' + txt + "</a>"; });
+  }
+  function md(src) {
+    var lines = String(src || "").replace(/\r/g, "").replace(/\\\n/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\\$/gm, "").split("\n");
+    var out = [], para = [], list = null;
+    function flushP() { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } }
+    function flushL() { if (list) { out.push("<" + list.tag + ">" + list.items.map(function (i) { return "<li>" + inline(i) + "</li>"; }).join("") + "</" + list.tag + ">"); list = null; } }
+    lines.forEach(function (ln) {
+      var m;
+      if (!ln.trim()) { flushP(); flushL(); return; }
+      if ((m = ln.match(/^\s*[-*+•]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ul") { flushL(); list = { tag: "ul", items: [] }; } list.items.push(m[1]); return; }
+      if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ol") { flushL(); list = { tag: "ol", items: [] }; } list.items.push(m[1]); return; }
+      if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) { flushP(); flushL(); out.push("<h" + (m[1].length < 3 ? 3 : 4) + ">" + inline(m[2]) + "</h" + (m[1].length < 3 ? 3 : 4) + ">"); return; }
+      flushL(); para.push(ln.trim());
+    });
+    flushP(); flushL();
+    return pet(out.join(""));
+  }
 
   function visibleSejours(list) {
     var today = new Date().toISOString().slice(0, 10);
@@ -119,19 +177,109 @@
       .sort(function (a, b) { return (a.date_debut || "").localeCompare(b.date_debut || ""); });
   }
 
+  /* ---------- Règles de prix (identiques côté serveur) ---------- */
+  function durees(s) { var d = []; (s.formules || []).forEach(function (f) { var n = Number(f.nuits); if (n > 0 && d.indexOf(n) < 0) d.push(n); }); return d.sort(function (a, b) { return a - b; }); }
+  // Prix « base chambre double » pour chaque durée (de la plus longue à la plus courte)
+  function prixBase(s) {
+    return durees(s).reverse().map(function (n) {
+      var fs = (s.formules || []).filter(function (f) { return Number(f.nuits) === n && Number(f.prix) > 0; });
+      var f = fs.find(function (x) { return x.chambre === "double"; });
+      return f ? { n: n, prix: Number(f.prix), base: true } : fs.length ? { n: n, prix: Math.min.apply(null, fs.map(function (x) { return Number(x.prix); })), base: false } : null;
+    }).filter(Boolean);
+  }
+  function prixBaseHTML(s, cls) {
+    var p = prixBase(s); if (!p.length) return "";
+    var allDouble = p.every(function (x) { return x.base; });
+    var txt = p.length === 1
+      ? "<b>" + money(p[0].prix).replace(/\s?€/, "") + " " + t("per_pers") + "</b>"
+      : p.map(function (x) { return t("days_nights")(x.n) + " : <b>" + money(x.prix).replace(/\s?€/, "") + " " + t("per_pers") + "</b>"; }).join("<br>");
+    return '<div class="' + cls + '">' + txt + (allDouble ? "<small>" + t("base_double") + "</small>" : "") + "</div>";
+  }
+
+  /* ---------- Accueil ---------- */
+  function renderHome(acc, rub, inf) {
+    if (acc && acc.bandeau) {
+      var b = acc.bandeau;
+      if (b.image) { $("#hero-img").src = b.image; }
+      if (L(b, "titre")) $("#hero-t1").innerHTML = pet(esc(L(b, "titre")));
+      if (L(b, "titre_script")) $("#hero-t2").textContent = L(b, "titre_script");
+      if (L(b, "texte")) $("#hero-text").innerHTML = md(L(b, "texte"));
+      if (L(b, "bouton")) $("#hero-btn").textContent = L(b, "bouton");
+    }
+    if (acc && acc.association) {
+      var a = acc.association;
+      $("#asso-chiffre").textContent = a.chiffre || "";
+      $("#asso-label").textContent = L(a, "chiffre");
+      $("#asso-titre").innerHTML = pet(esc(L(a, "titre")));
+      $("#asso-texte").innerHTML = md(L(a, "texte"));
+      if (!a.chiffre && !L(a, "titre")) $("#association").style.display = "none";
+    }
+    if (acc) {
+      if (L(acc, "titre_sejours")) $("#titre-sejours").textContent = L(acc, "titre_sejours");
+      $("#points").innerHTML = (acc.points || []).map(function (p) { return "<li>" + pet(esc(p[lang] || p.fr || "")) + "</li>"; }).join("");
+    }
+    var rubs = (rub && rub.rubriques) || [];
+    $("#rubriques").innerHTML = rubs.map(function (r, i) {
+      return '<button type="button" class="photo-card" data-g="' + i + '" aria-label="' + esc(L(r, "titre") + " : " + t("gallery")) + '">' +
+        '<img src="' + esc(r.image || "/assets/img/plage.jpg") + '" alt="" loading="lazy">' +
+        '<div class="label"><strong>' + esc((r.icone ? r.icone + " " : "") + L(r, "titre")) + "</strong><span>" + esc(L(r, "sous_titre")) + '</span><br><span class="more">📷 ' + t("gallery") + " ›</span></div></button>";
+    }).join("");
+    $("#rubriques").onclick = function (e) { var c = e.target.closest(".photo-card"); if (c) openGallery(rubs[+c.dataset.g]); };
+    if (inf) {
+      if (L(inf, "titre")) $("#infos-titre").textContent = L(inf, "titre");
+      $("#infos-grid").innerHTML = (inf.infos || []).map(function (x) { return '<div class="info-card"><h3>' + esc(L(x, "titre")) + '</h3><div class="md">' + md(L(x, "texte")) + "</div></div>"; }).join("");
+    }
+  }
+
+  /* ---------- Galerie photos ---------- */
+  var gal, big, galPhotos = [], galIdx = 0;
+  function openGallery(r) {
+    if (!r) return;
+    if (!gal) {
+      gal = document.createElement("div"); gal.className = "gal"; gal.setAttribute("role", "dialog"); gal.setAttribute("aria-modal", "true");
+      big = document.createElement("div"); big.className = "gal-big";
+      big.innerHTML = '<img alt=""><div class="cap"></div><button class="prev" aria-label="Précédente">‹</button><button class="next" aria-label="Suivante">›</button><button class="close" aria-label="Fermer">✕</button>';
+      document.body.appendChild(gal); document.body.appendChild(big);
+      gal.addEventListener("click", function (e) {
+        if (e.target === gal || e.target.closest(".gal-x")) return closeGallery();
+        var b = e.target.closest("[data-i]"); if (b) showBig(+b.dataset.i);
+      });
+      big.addEventListener("click", function (e) {
+        if (e.target.closest(".prev")) showBig(galIdx - 1); else if (e.target.closest(".next")) showBig(galIdx + 1);
+        else if (e.target.closest(".close") || e.target === big) big.classList.remove("open");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (big.classList.contains("open")) { if (e.key === "Escape") big.classList.remove("open"); if (e.key === "ArrowLeft") showBig(galIdx - 1); if (e.key === "ArrowRight") showBig(galIdx + 1); }
+        else if (gal.classList.contains("open") && e.key === "Escape") closeGallery();
+      });
+    }
+    galPhotos = (r.photos || []).filter(function (p) { return p && p.image; });
+    gal.innerHTML = '<div class="gal-in"><div class="gal-top"><div><h2>' + esc((r.icone ? r.icone + " " : "") + L(r, "titre")) + "</h2>" + (L(r, "texte") ? '<div class="md">' + md(L(r, "texte")) + "</div>" : "") + "</div>" +
+      '<button class="gal-x" type="button">' + t("close") + "</button></div>" +
+      (galPhotos.length ? '<div class="gal-grid">' + galPhotos.map(function (p, i) { return '<button type="button" data-i="' + i + '"><img src="' + esc(p.image) + '" alt="' + esc(L(p, "legende")) + '" loading="lazy">' + (L(p, "legende") ? "<span>" + esc(L(p, "legende")) + "</span>" : "") + "</button>"; }).join("") + "</div>"
+        : '<div class="gal-empty">📷 ' + t("no_photos") + "</div>") + "</div>";
+    gal.classList.add("open"); document.body.style.overflow = "hidden"; $(".gal-x", gal).focus();
+  }
+  function closeGallery() { gal.classList.remove("open"); document.body.style.overflow = ""; }
+  function showBig(i) {
+    if (!galPhotos.length) return;
+    galIdx = (i + galPhotos.length) % galPhotos.length; var p = galPhotos[galIdx];
+    $("img", big).src = p.image; $("img", big).alt = L(p, "legende"); $(".cap", big).textContent = L(p, "legende") + "  (" + (galIdx + 1) + "/" + galPhotos.length + ")";
+    big.classList.add("open");
+  }
+
   /* ---------- Liste des séjours (accueil) ---------- */
   function renderList(el, sejours) {
     if (!sejours.length) { el.innerHTML = '<div class="empty">' + t("no_sejour") + "</div>"; return; }
     el.innerHTML = sejours.map(function (s) {
-      var p = minPrice(s);
       return '<a class="sejour-card" href="/sejour?id=' + encodeURIComponent(s.id) + '">' +
         '<img src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="" loading="lazy">' +
         '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
         (s.organisateur ? '<span class="org">' + t("org") + " " + esc(s.organisateur) + "</span>" : "") +
-        "<h3>" + esc(L(s, "titre")) + "</h3>" +
-        '<span class="dates">📅 ' + t("from_to")(fmtDate(s.date_debut, true), fmtDate(s.date_fin, true)) + "</span>" +
-        "<p>" + esc(L(s, "resume")) + "</p>" +
-        (p ? '<div class="price-from">' + t("from") + " <b>" + money(p) + "</b> " + t("per_person") + "</div>" : "") +
+        "<h3>" + pet(esc(L(s, "titre"))) + "</h3>" +
+        '<span class="dates">📅 ' + range(s.date_debut, s.date_fin) + "</span>" +
+        '<div class="md">' + md(L(s, "resume")) + "</div>" +
+        prixBaseHTML(s, "price-from") +
         '<span class="btn btn-navy" style="align-self:flex-start;margin-top:8px">' + t("see") + " →</span>" +
         "</div></a>";
     }).join("");
@@ -145,198 +293,364 @@
       return "<li><b>" + t(x[0]) + " :</b> " + esc(L(cfg, x[1])) + "</li>";
     }).join("") + "</ul>";
   }
-
   function renderDetail(el, s, cfg) {
-    if (!s) { el.innerHTML = '<div class="empty">' + t("not_found") + ' <a href="/">' + t("back") + "</a></div>"; return; }
-    document.title = L(s, "titre") + " | Vacances Pétanque Loisirs";
+    if (!s) { el.innerHTML = '<div class="body"><div class="empty">' + t("not_found") + ' <a href="/">' + t("back") + "</a></div></div>"; return; }
+    document.title = L(s, "titre") + " | Séjour pétanque | Vacances Pétanque Loisirs";
     var inclus = s["inclus_" + lang] || s.inclus_fr || [];
     var rows = (s.formules || []).map(function (f) {
-      return "<tr><td>" + esc(L(f, "libelle")) + "</td><td>" + money(f.prix) + "</td><td>" + (f.prix_nuit_sup ? money(f.prix_nuit_sup) : t("to_confirm")) + "</td></tr>";
+      return "<tr><td>" + esc(L(f, "libelle")) + "</td><td>" + money(f.prix) + "</td><td>" + (f.prix_nuit_sup ? money(f.prix_nuit_sup) + "*" : t("to_confirm")) + "</td></tr>";
     }).join("");
     if (rows) rows = "<thead><tr><th>" + t("formule_col") + "</th><th>" + t("price_col") + "</th><th>" + t("night_col") + "</th></tr></thead><tbody>" + rows + "</tbody>";
-    el.innerHTML = '<img src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
+    var rubs = (s.rubriques || []).filter(function (r) { return L(r, "titre") || L(r, "texte"); }).map(function (r) {
+      return '<div class="rubrique">' + (L(r, "titre") ? "<h2>" + pet(esc(L(r, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(r, "texte")) + "</div></div>";
+    }).join("");
+    el.innerHTML = '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
       '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
-      "<h1>" + esc(L(s, "titre")) + "</h1>" +
-      '<p class="dates">📅 ' + t("from_to")(fmtDate(s.date_debut, true), fmtDate(s.date_fin, true)) + "</p>" +
+      "<h1>" + pet(esc(L(s, "titre"))) + "</h1>" +
+      '<p class="dates">📅 ' + range(s.date_debut, s.date_fin) + "</p>" +
       '<p class="meta">' + (s.organisateur ? "<span>" + t("org") + " <b>" + esc(s.organisateur) + "</b></span>" : "") +
       (s.dotation ? "<span>🏆 " + t("dotation") + " : <b>" + esc(s.dotation) + "</b></span>" : "") + "</p>" +
-      '<div class="desc">' + paras(L(s, "description")) + "</div>" +
-      (inclus.length ? "<h2>" + t("included") + '</h2><ul class="checks">' + inclus.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" : "") +
-      (rows ? "<h2>" + t("prices") + '</h2><div class="table-wrap"><table class="tarifs">' + rows + "</table></div>" : "") +
+      prixBaseHTML(s, "prix-base") +
+      (L(s, "alerte") ? '<p class="alerte">⚠️ ' + esc(L(s, "alerte")) + "</p>" : "") +
+      '<div class="detail-cols"><div>' +
+      '<div class="desc md">' + md(L(s, "description")) + "</div>" +
+      (inclus.length ? "<h2>" + t("included") + '</h2><ul class="checks">' + inclus.map(function (i) { return "<li>" + pet(esc(i)) + "</li>"; }).join("") + "</ul>" : "") +
+      rubs + "</div><div>" +
+      (rows ? "<h2>" + t("prices") + '</h2><div class="table-wrap"><table class="tarifs">' + rows + '</table></div><p class="tarif-note">' + t("dispo") + "</p>" : "") +
       conditionsHTML(cfg || {}) +
-      "</div>";
+      "</div></div></div>";
   }
 
   /* ---------- Formulaire de réservation ---------- */
-  function buildForm(box, sejours, cfg, preselect) {
+  function buildForm(box, sejours, cfg, chambres, preselect) {
     var dossier = "VPL-" + new Date().getFullYear() + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-    var opts = sejours.filter(function (s) { return !s.complet; }).map(function (s) {
-      return '<option value="' + esc(s.id) + '"' + (s.id === preselect ? " selected" : "") + ">" + esc(L(s, "titre")) + "</option>";
-    }).join("");
+    var mailContact = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
+    var TYPES = (chambres && chambres.types && chambres.types.length) ? chambres.types : [
+      { code: "individuelle", nom_fr: "Individuelle", nom_en: "Single", capacite: 1 }, { code: "double", nom_fr: "Double", nom_en: "Double", capacite: 2 },
+      { code: "twin", nom_fr: "Twin (2 lits)", nom_en: "Twin (2 beds)", capacite: 2 }, { code: "triple", nom_fr: "Triple", nom_en: "Triple", capacite: 3 }];
+    function tinfo(code) { return TYPES.find(function (x) { return x.code === code; }) || { code: code, nom_fr: code, capacite: 2 }; }
+    function tname(code) { return L(tinfo(code), "nom") || code; }
+    function capa(code) { return Number(tinfo(code).capacite) || 2; }
 
-    box.innerHTML =
-      '<h2>✉️ <span>' + t("f_title") + "</span></h2>" +
-      '<p class="sub">' + t("f_sub") + "</p>" +
-      '<form id="resa" novalidate>' +
+    var open = sejours.filter(function (s) { return !s.complet; });
+    var locked = preselect ? sejours.find(function (s) { return s.id === preselect; }) : null;
+    if (locked && locked.complet) {
+      box.innerHTML = '<div class="empty">' + t("full_msg") + '<a href="mailto:' + esc(mailContact) + '">' + esc(mailContact) + "</a></div>"; return;
+    }
+    if (preselect && !locked) { box.innerHTML = ""; return; }
+    if (!open.length) { box.innerHTML = '<div class="empty">' + t("no_sejour") + "</div>"; return; }
+
+    var st = { s: null, arr: "", dep: "", people: [], rooms: [], teams: {} };
+    function n() { return st.people.length; }
+
+    box.innerHTML = '<div class="resa"><form id="resa" novalidate>' +
       '<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">' +
-      "<label>" + t("f_sejour") + '</label><select name="sejour" required><option value="">' + t("f_choose") + "</option>" + opts + "</select>" +
-      "<label>" + t("f_formule") + '</label><select name="formule" required></select>' +
-      "<label>" + t("f_early") + '</label><div class="choices">' +
-      [0, 1, 2].map(function (n) { return '<label><input type="radio" name="anticipee" value="' + n + '"' + (n === 0 ? " checked" : "") + "> " + t("f_early_" + n) + "</label>"; }).join("") +
-      "</div>" +
-      '<p id="dates-info" style="margin:8px 0 0;color:#dbe4f7"></p>' +
-      '<div class="row2"><div><label>' + t("f_people") + '</label><input type="number" name="personnes" min="1" max="40" value="2" required></div>' +
-      "<div><label>" + t("f_rooms") + '</label><input type="number" name="chambres" min="1" max="20" value="1" required></div></div>' +
-      '<div id="participants"></div>' +
-      "<label>" + t("f_email") + '</label><input type="email" name="email" required autocomplete="email">' +
-      "<label>" + t("f_club") + '</label><input type="text" name="club">' +
-      "<label>" + t("f_msg") + '</label><textarea name="message" placeholder="' + esc(t("f_msg_ph")) + '"></textarea>' +
-      '<div id="total" style="background:rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;margin-top:14px"></div>' +
-      (cfg["mention_" + lang] ? '<p style="font-size:.92rem;color:#ffe59a">⚠️ ' + esc(cfg["mention_" + lang]) + "</p>" : "") +
-      '<label class="consent"><input type="checkbox" name="consentement" required> ' + t("f_consent") + "</label>" +
-      '<button type="submit" class="btn btn-yellow">➤ ' + t("f_send") + "</button>" +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-      '<button type="button" id="btn-print" class="btn" style="background:#fff;color:var(--navy);flex:1;margin:0;padding:10px 14px;font-size:.95rem">🖨 ' + t("f_print") + "</button>" +
-      '<button type="button" id="btn-copy" class="btn" style="background:#fff;color:var(--navy);margin:0;padding:10px 14px;font-size:.95rem">📋 ' + t("f_copy") + "</button></div>" +
-      '<div class="form-msg" id="form-msg"></div>' +
-      "</form>" +
-      '<div id="cheque-box"></div>';
+      '<section class="step"><h3><span class="n">1</span>' + t("s_sejour") + "</h3>" +
+      (locked ? '<div class="lock">🔒 <div>' + esc(L(locked, "titre")) + "<small>" + esc(range(locked.date_debut, locked.date_fin)) + " · " + t("lock_hint") + "</small></div></div>"
+        : '<label class="l" for="r-sej">' + t("sejour_label") + '</label><select id="r-sej"><option value="">' + t("choose") + "</option>" +
+          open.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(L(s, "titre")) + " (" + fmtDate(s.date_debut) + ")</option>"; }).join("") + "</select>") +
+      "</section>" +
+      '<div id="r-steps" hidden>' +
+      '<section class="step"><h3><span class="n">2</span>' + t("s_dates") + '</h3><p class="hint">' + t("dates_hint") + "</p>" +
+      '<label class="l">' + t("arrival") + '</label><div class="opts" id="r-arr"></div>' +
+      '<label class="l">' + t("departure") + '</label><div class="opts" id="r-dep"></div><div id="r-dnote"></div></section>' +
+      '<section class="step"><h3><span class="n">3</span>' + t("s_prices") + '</h3><p class="hint">' + t("prices_hint") + "</p>" +
+      '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("dispo") + "</p></section>" +
+      '<section class="step"><h3><span class="n">4</span>' + t("s_people") + "</h3>" +
+      '<label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"><div id="r-people"></div></section>' +
+      '<section class="step"><h3><span class="n">5</span>' + t("s_rooms") + '</h3><p class="hint">' + t("rooms_hint") + '</p><div id="r-rooms"></div>' +
+      '<div class="btns"><button type="button" class="b2" id="r-add">' + t("add_room") + '</button><button type="button" class="b2" id="r-del">' + t("del_room") + '</button></div><div id="r-rmsg"></div></section>' +
+      '<section class="step" id="r-tstep"><h3><span class="n">6</span>' + t("s_teams") + '</h3><p class="hint">' + t("teams_hint") + '</p><div id="r-teams"></div></section>' +
+      '<section class="step"><h3><span class="n" id="r-lastn">7</span>' + t("s_contact") + "</h3>" +
+      '<label class="l" for="r-mail">' + t("email") + '</label><input id="r-mail" type="email" autocomplete="email" placeholder="exemple@mail.fr"><p class="hint">' + t("email_hint") + "</p>" +
+      '<label class="l" for="r-msg">' + t("msg") + '</label><textarea id="r-msg" rows="3" placeholder="' + esc(t("msg_ph")) + '"></textarea>' +
+      '<label class="l consent"><input type="checkbox" id="r-ok"> ' + t("consent") + "</label>" +
+      '<div class="btns"><button class="b1" type="submit">' + t("send") + '</button><button class="b2" type="button" id="r-print">' + t("print") + "</button></div>" +
+      '<div class="form-msg" id="r-fmsg"></div><div id="r-cheque"></div></section>' +
+      "</div></form>" +
+      '<aside class="ticket" aria-live="polite"><h3>' + t("total") + '</h3><div class="tot" id="r-tot">—</div><div class="sum" id="r-sum"></div><ul id="r-lines"></ul>' +
+      (L(cfg, "mention") ? '<p class="mention">⚠️ ' + esc(L(cfg, "mention")) + "</p>" : "") + "</aside></div>";
 
-    var f = box.querySelector("#resa");
-    var selS = f.sejour, selF = f.formule;
+    var f = $("#resa", box);
 
-    function ordre() { var s = cur(); return (s && s.cheque_ordre) || cfg.cheque_ordre || "VPL"; }
-    function chequeSteps() { return t("cheque_steps")(esc(ordre()), esc(cfg.cheque_adresse)).map(function (x) { return "<li>" + x + "</li>"; }).join(""); }
-    function renderCheque() {
-      var cb = box.querySelector("#cheque-box"); if (!cfg.cheque_adresse) { cb.innerHTML = ""; return; }
-      cb.innerHTML = '<div style="margin-top:18px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 16px"><strong>💶 ' + t("cheque_title") + "</strong><ol style='margin:8px 0 0;padding-left:20px'>" + chequeSteps() + "</ol></div>";
+    /* --- calculs --- */
+    function durs() { return durees(st.s); }
+    function maxN() { var d = durs(); return d[d.length - 1] || 0; }
+    function endDate() { return addDays(st.s.date_debut, maxN()); }
+    function calc() {
+      var s = st.s, d1 = s.date_debut, end = endDate();
+      var before = Math.max(0, nights(st.arr, d1)), dur, after = 0;
+      if (st.dep <= end) dur = nights(d1, st.dep); else { dur = maxN(); after = nights(end, st.dep); }
+      return { before: before, after: after, extra: before + after, dur: dur };
     }
-    function cur() { return sejours.find(function (s) { return s.id === selS.value; }); }
-    function fillFormules() {
-      var s = cur();
-      selF.innerHTML = s ? (s.formules || []).map(function (fo, i) {
-        return '<option value="' + i + '">' + esc(L(fo, "libelle")) + " — " + money(fo.prix) + " " + t("per_person") + "</option>";
-      }).join("") : "";
-      selF.disabled = !s;
+    function fo(type) { var c = calc(); return (st.s.formules || []).find(function (x) { return Number(x.nuits) === c.dur && x.chambre === type; }); }
+    function types() {
+      var c = calc(), codes = [];
+      (st.s.formules || []).forEach(function (x) { if (Number(x.nuits) === c.dur && codes.indexOf(x.chambre) < 0) codes.push(x.chambre); });
+      var order = TYPES.map(function (x) { return x.code; });
+      return codes.sort(function (a, b) { return (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99; });
     }
-    function syncParticipants() {
-      var n = Math.max(1, Math.min(40, parseInt(f.personnes.value, 10) || 1));
-      var wrap = box.querySelector("#participants");
-      var old = Array.prototype.map.call(wrap.querySelectorAll(".pp"), function (d) {
-        return Array.prototype.map.call(d.querySelectorAll("input"), function (i) { return i.value; });
+    function perPerson(type) { var x = fo(type), c = calc(); if (!x) return null; return Number(x.prix) + c.extra * (Number(x.prix_nuit_sup) || 0); }
+    function extraUnknown(type) { var x = fo(type); return calc().extra > 0 && x && !Number(x.prix_nuit_sup); }
+
+    function autoRooms() {
+      var A = types(), has = function (x) { return A.indexOf(x) >= 0; }, rooms = [], rem = n(), idx = 0;
+      function push(ty, k) { var occ = []; for (var i = 0; i < k; i++) occ.push(idx++); rooms.push({ t: ty, occ: occ }); rem -= k; }
+      if (!A.length) return [];
+      if (rem === 1) push(has("individuelle") ? "individuelle" : A[0], 1);
+      while (rem > 0) {
+        if (rem === 3 && has("triple")) push("triple", 3);
+        else if (rem >= 2 && has("double")) push("double", 2);
+        else if (rem >= 2 && has("twin")) push("twin", 2);
+        else if (rem >= 3 && has("triple")) push("triple", 3);
+        else if (has("individuelle")) push("individuelle", 1);
+        else push(A[0], Math.min(rem, capa(A[0])));
+      }
+      return rooms;
+    }
+    function fixRoomTypes() {
+      var A = types();
+      st.rooms.forEach(function (r) {
+        if (A.indexOf(r.t) < 0) r.t = A.find(function (x) { return capa(x) >= r.occ.length; }) || A[0];
       });
-      var h = "";
-      for (var i = 0; i < n; i++) {
-        var v = old[i] || ["", "", ""];
-        h += '<div class="pp" style="border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:4px 12px 12px;margin-top:12px">' +
-          "<label>👤 " + t("f_participant") + " " + (i + 1) + "</label>" +
-          '<div class="row2"><input name="p' + i + '_nom" placeholder="' + esc(t("f_last")) + '" required value="' + esc(v[0]) + '" autocomplete="' + (i ? "off" : "family-name") + '">' +
-          '<input name="p' + i + '_prenom" placeholder="' + esc(t("f_first")) + '" required value="' + esc(v[1]) + '" autocomplete="' + (i ? "off" : "given-name") + '"></div>' +
-          '<input name="p' + i + '_tel" type="tel" style="margin-top:8px" placeholder="' + esc(i === 0 ? t("f_phone") : t("f_phone").replace(" *", "")) + '" ' + (i === 0 ? "required" : "") + ' value="' + esc(v[2]) + '" autocomplete="' + (i ? "off" : "tel") + '"></div>';
-      }
-      wrap.innerHTML = h;
     }
-    function compute() {
-      var s = cur(); var fo = s && (s.formules || [])[selF.value];
-      var early = parseInt((f.querySelector("[name=anticipee]:checked") || {}).value || "0", 10);
-      var n = Math.max(1, parseInt(f.personnes.value, 10) || 1);
-      var info = box.querySelector("#dates-info"), tot = box.querySelector("#total");
-      if (!s || !fo) { info.textContent = ""; tot.innerHTML = "<strong>" + t("f_total") + " : —</strong>"; return null; }
-      renderCheque();
-      var arr = addDays(s.date_debut, -early), dep = fo.nuits ? addDays(s.date_debut, Number(fo.nuits)) : s.date_fin;
-      var nightPrice = Number(fo.prix_nuit_sup) || 0;
-      info.textContent = "📅 " + t("f_arrival") + " : " + fmtDate(arr) + " — " + t("f_departure") + " : " + fmtDate(dep) + " (" + nights(arr, dep) + " " + t("f_nights") + ")";
-      var base = (Number(fo.prix) || 0) * n, extra = early * nightPrice * n, total = base + extra;
-      var extraUnknown = early > 0 && !nightPrice;
-      tot.innerHTML = '<strong style="font-size:1.25rem">' + t("f_total") + " : " + money(total) + "</strong><br><small>" +
-        t("f_stay") + " : " + money(fo.prix) + " × " + n + " = " + money(base) +
-        (extra ? "<br>" + t("f_extra") + " : " + early + " × " + money(nightPrice) + " × " + n + " = " + money(extra) : "") +
-        (extraUnknown ? "<br>" + t("f_extra") + " : " + t("to_confirm") : "") +
-        "</small><br><small>" + t("f_dossier") + " : <b>" + dossier + "</b></small>";
-      return { s: s, fo: fo, early: early, n: n, arr: arr, dep: dep, base: base, extra: extra, total: total, extraUnknown: extraUnknown };
+    function names() { return st.people.map(function (p, i) { return (p.prenom || p.nom) ? (p.prenom + " " + p.nom).trim() : t("voyageur") + " " + (i + 1); }); }
+
+    /* --- séjour --- */
+    function setSejour(s) {
+      st.s = s; $("#r-steps", box).hidden = !s; if (!s) { renderTicket(); return; }
+      st.arr = s.date_debut; st.dep = endDate(); st.teams = {};
+      renderDates(); syncPeople(); st.rooms = autoRooms(); render();
     }
-    function recap() {
-      var c = compute(); if (!c) return "";
-      var lines = [
-        t("f_dossier") + " : " + dossier,
-        t("f_sejour").replace(" *", "") + " : " + L(c.s, "titre"),
-        t("f_formule").replace(" *", "") + " : " + L(c.fo, "libelle") + " (" + money(c.fo.prix) + " " + t("per_person") + ")",
-        t("f_early") + " : " + t("f_early_" + c.early),
-        t("f_arrival") + " : " + fmtDate(c.arr) + " — " + t("f_departure") + " : " + fmtDate(c.dep) + " (" + nights(c.arr, c.dep) + " " + t("f_nights") + ")",
-        t("f_people").replace(" *", "") + " : " + c.n + " — " + t("f_rooms").replace(" *", "") + " : " + f.chambres.value,
-        ""
-      ];
-      for (var i = 0; i < c.n; i++) {
-        var nm = f["p" + i + "_nom"], pr = f["p" + i + "_prenom"], te = f["p" + i + "_tel"];
-        lines.push(t("f_participant") + " " + (i + 1) + " : " + (pr ? pr.value : "") + " " + (nm ? nm.value.toUpperCase() : "") + (te && te.value ? " — " + te.value : ""));
+    function renderDates() {
+      var s = st.s, d1 = s.date_debut, end = endDate(), arr = [], dep = [];
+      var avant = Math.max(0, Math.min(4, Number(s.nuits_avant) || 0)), apres = Math.max(0, Math.min(4, Number(s.nuits_apres) || 0));
+      for (var i = avant; i >= 0; i--) arr.push([addDays(d1, -i), i ? t("n_more")(i) : t("arr_normal")]);
+      durs().forEach(function (nn) { var dd = addDays(d1, nn); dep.push([dd, dd === end ? t("dep_normal") : t("formule") + " " + t("days_nights")(nn)]); });
+      for (var j = 1; j <= apres; j++) dep.push([addDays(end, j), t("n_more")(j)]);
+      function radios(el, list, key) {
+        el.innerHTML = list.map(function (o) { return '<label class="opt"><input type="radio" name="r-' + key + '" value="' + o[0] + '"' + (st[key] === o[0] ? " checked" : "") + "><b>" + esc(cap1(dayLabel(o[0]))) + "</b><span>" + esc(o[1]) + "</span></label>"; }).join("");
       }
-      lines.push("", "E-mail : " + f.email.value);
-      if (f.club.value) lines.push(t("f_club").replace(" (facultatif)", "").replace(" (optional)", "") + " : " + f.club.value);
-      if (f.message.value) lines.push("Message : " + f.message.value);
-      lines.push("", t("f_total") + " : " + money(c.total) + (c.extra ? " (" + t("f_stay") + " " + money(c.base) + " + " + t("f_extra") + " " + money(c.extra) + ")" : "") + (c.extraUnknown ? " + " + t("f_extra") + " " + t("to_confirm") : ""));
-      lines.push(t("org") + " : " + (c.s.organisateur || "VPL") + " — " + t("cheque_title") + " : " + ordre());
-      return lines.join("\n");
+      radios($("#r-arr", box), arr, "arr"); radios($("#r-dep", box), dep, "dep");
+      var notes = []; if (!apres) notes.push(t("no_after")); if (L(s, "alerte")) notes.push(L(s, "alerte"));
+      $("#r-dnote", box).innerHTML = notes.map(function (x) { return '<p class="hint" style="margin-top:10px">ℹ️ ' + esc(x) + "</p>"; }).join("");
+    }
+
+    /* --- voyageurs --- */
+    function syncPeople() {
+      var k = Math.max(1, Math.min(20, parseInt($("#r-nb", box).value, 10) || 1));
+      while (st.people.length < k) st.people.push({ nom: "", prenom: "", tel: "", email: "", adresse: "" });
+      st.people.length = k;
+      $("#r-people", box).innerHTML = st.people.map(function (p, i) {
+        var ac = function (v) { return i ? "off" : v; };
+        return '<div class="box" data-i="' + i + '"><h4>👤 ' + t("voyageur") + " " + (i + 1) + (i === 0 ? " <em>" + t("main_contact") + "</em>" : "") + "</h4>" +
+          '<div class="grid2"><div><label class="l">' + t("last") + '</label><input data-k="nom" value="' + esc(p.nom) + '" autocomplete="' + ac("family-name") + '"></div>' +
+          '<div><label class="l">' + t("first") + '</label><input data-k="prenom" value="' + esc(p.prenom) + '" autocomplete="' + ac("given-name") + '"></div></div>' +
+          '<div class="grid2"><div><label class="l">' + t("phone") + '</label><input data-k="tel" type="tel" value="' + esc(p.tel) + '" autocomplete="' + ac("tel") + '"></div>' +
+          '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="email" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
+          '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse" value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '"></div>';
+      }).join("");
+    }
+
+    /* --- chambres --- */
+    function renderRooms() {
+      var N = names(), placed = {}, A = types();
+      st.rooms.forEach(function (r, ri) { r.occ.forEach(function (i) { placed[i] = ri; }); });
+      $("#r-rooms", box).innerHTML = st.rooms.map(function (r, ri) {
+        var over = r.occ.length > capa(r.t);
+        return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em></h4>" +
+          '<div class="opts">' + A.map(function (ty) {
+            var p = perPerson(ty);
+            return '<label class="opt"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span></label>";
+          }).join("") + "</div>" +
+          '<div class="who">' + N.map(function (nm, i) {
+            return '<label class="chip"><input type="checkbox" value="' + i + '"' + (r.occ.indexOf(i) >= 0 ? " checked" : "") + (placed[i] !== undefined && placed[i] !== ri ? " disabled" : "") + "> " + esc(nm) + "</label>";
+          }).join("") + "</div>" +
+          (over ? '<div class="warn">' + t("too_many") + "</div>" : "") + (!r.occ.length ? '<div class="warn">' + t("empty_room") + "</div>" : "") + "</div>";
+      }).join("");
+      var free = N.filter(function (_, i) { return placed[i] === undefined; });
+      $("#r-rmsg", box).innerHTML = free.length ? '<div class="warn">' + t("not_placed") + free.map(esc).join(", ") + "</div>" : '<div class="okm">' + t("all_placed") + "</div>";
+    }
+
+    /* --- équipes --- */
+    function tables() {
+      var e = st.s.equipes;
+      if (e === "doublette") return [{ k: "d", label: t("t_doublette"), size: 2 }];
+      if (e === "triplette") return [{ k: "t", label: t("t_triplette"), size: 3 }];
+      if (e === "veterans") return [{ k: "tm", label: t("t_tm"), size: 3 }, { k: "df", label: t("t_df"), size: 2 }];
+      return [];
+    }
+    function renderTeams() {
+      var tbs = tables(), sub = !!st.s.remplacant, N = names();
+      $("#r-tstep", box).hidden = !tbs.length;
+      $("#r-lastn", box).textContent = tbs.length ? "7" : "6";
+      if (!tbs.length) { st.teams = {}; return; }
+      tbs.forEach(function (tb) {
+        if (!st.teams[tb.k]) { st.teams[tb.k] = []; var k = tbs.length > 1 ? 1 : Math.max(1, Math.ceil(n() / tb.size)); for (var i = 0; i < k; i++) st.teams[tb.k].push({ j: [], r: "" }); }
+        st.teams[tb.k].forEach(function (row) {
+          row.j = row.j.slice(0, tb.size); while (row.j.length < tb.size) row.j.push("");
+          row.j = row.j.map(function (v) { return v !== "" && +v < n() ? v : ""; }); if (row.r !== "" && +row.r >= n()) row.r = "";
+        });
+      });
+      var used = []; Object.keys(st.teams).forEach(function (k) { st.teams[k].forEach(function (row) { row.j.concat([row.r]).forEach(function (v) { if (v !== "") used.push(v); }); }); });
+      function sel(tk, ri, slot, v) {
+        return '<select data-t="' + tk + '" data-row="' + ri + '" data-slot="' + slot + '"><option value="">' + t("pick") + "</option>" + N.map(function (nm, i) {
+          var si = String(i); return '<option value="' + i + '"' + (si === v ? " selected" : "") + (used.indexOf(si) >= 0 && si !== v ? " disabled" : "") + ">" + esc(nm) + "</option>";
+        }).join("") + "</select>";
+      }
+      $("#r-teams", box).innerHTML = tbs.map(function (tb) {
+        var head = "<tr><th>" + t("team") + "</th>" + Array.apply(null, { length: tb.size }).map(function (_, k) { return "<th>" + t("player") + " " + (k + 1) + "</th>"; }).join("") + (sub ? "<th>" + t("sub") + "</th>" : "") + "</tr>";
+        return (tbs.length > 1 ? "<h4 style=\"margin:14px 0 0;font-family:'Barlow Condensed';font-size:1.25rem;color:var(--navy)\">" + esc(tb.label) + "</h4>" : "") +
+          '<div class="table-wrap"><table style="margin-top:8px"><thead>' + head + "</thead><tbody>" +
+          st.teams[tb.k].map(function (row, ri) {
+            return "<tr><td><b>" + t("team") + " " + (ri + 1) + "</b></td>" + row.j.map(function (v, k) { return "<td>" + sel(tb.k, ri, k, v) + "</td>"; }).join("") + (sub ? "<td>" + sel(tb.k, ri, "r", row.r) + "</td>" : "") + "</tr>";
+          }).join("") + "</tbody></table></div>" +
+          '<div class="btns"><button type="button" class="b2" data-addt="' + tb.k + '">' + t("add_team") + "</button>" + (st.teams[tb.k].length > 1 ? '<button type="button" class="b2" data-delt="' + tb.k + '">' + t("del_team") + "</button>" : "") + "</div>";
+      }).join("");
+    }
+
+    /* --- tarifs + ticket --- */
+    function renderPrices() {
+      var c = calc();
+      $("#r-prices", box).innerHTML = types().map(function (ty) {
+        var x = fo(ty), unk = extraUnknown(ty);
+        return "<tr><td>" + esc(tname(ty)) + '</td><td class="r">' + money(x.prix) + '</td><td class="r">' + (c.extra ? c.extra + " × " + (unk ? t("to_confirm") : money(x.prix_nuit_sup)) : "—") + '</td><td class="r"><b>' + money(perPerson(ty)) + (unk ? " +" : "") + "</b></td></tr>";
+      }).join("");
+    }
+    function totals() {
+      var N = names(), total = 0, lines = [], unk = false;
+      st.rooms.forEach(function (r, ri) { r.occ.forEach(function (i) { var p = perPerson(r.t) || 0; total += p; if (extraUnknown(r.t)) unk = true; lines.push({ name: N[i], room: ri + 1, type: r.t, prix: p }); }); });
+      return { total: total, lines: lines, unk: unk };
+    }
+    function renderTicket() {
+      if (!st.s) { $("#r-tot", box).textContent = "—"; $("#r-sum", box).innerHTML = ""; $("#r-lines", box).innerHTML = ""; return; }
+      var c = calc(), tt = totals(), unplaced = n() - tt.lines.length;
+      $("#r-tot", box).textContent = money(tt.total);
+      $("#r-sum", box).innerHTML = esc(L(st.s, "titre")) + "<br>" + esc(cap1(dayLabel(st.arr))) + " → " + esc(dayLabel(st.dep)) + "<br>" +
+        t("days_nights")(c.dur) + (c.extra ? " + " + t("n_more")(c.extra).replace("*", "") + " (" + nights(st.arr, st.dep) + " " + t("nights") + ")" : "") + "<br>" +
+        n() + " " + t("n_voy") + " · " + st.rooms.length + " " + t("n_rooms") +
+        (unplaced ? '<br><span style="color:var(--yellow)">' + unplaced + " " + t("unplaced") + "</span>" : "") +
+        (tt.unk ? '<br><span style="color:var(--yellow)">+ ' + t("extra_tc") + "</span>" : "") +
+        "<br><small>" + t("dossier") + " : <b>" + dossier + "</b></small>";
+      $("#r-lines", box).innerHTML = tt.lines.map(function (l) { return "<li><span>" + esc(l.name) + " · " + t("ch") + " " + l.room + " " + esc(tname(l.type).toLowerCase()) + "</span><b>" + money(l.prix) + "</b></li>"; }).join("");
+    }
+    function renderCheque() {
+      var cb = $("#r-cheque", box); if (!cfg.cheque_adresse || !st.s) { cb.innerHTML = ""; return; }
+      cb.innerHTML = '<div class="cheque"><strong>💶 ' + t("cheque_title") + '</strong><ol style="margin:8px 0 0;padding-left:20px">' + chequeSteps() + "</ol></div>";
+    }
+    function ordre() { return (st.s && st.s.cheque_ordre) || cfg.cheque_ordre || "VPL"; }
+    function chequeSteps() { return t("cheque_steps")(esc(ordre()), esc(cfg.cheque_adresse)).map(function (x) { return "<li>" + x + "</li>"; }).join(""); }
+    function render() { fixRoomTypes(); renderPrices(); renderRooms(); renderTeams(); renderTicket(); renderCheque(); }
+
+    /* --- événements --- */
+    if (!locked) $("#r-sej", box).onchange = function (e) { setSejour(open.find(function (s) { return s.id === e.target.value; }) || null); };
+    $("#r-arr", box).onchange = function (e) { st.arr = e.target.value; render(); };
+    $("#r-dep", box).onchange = function (e) { st.dep = e.target.value; render(); };
+    $("#r-nb", box).oninput = function () { var before = n(); syncPeople(); if (n() !== before) { st.rooms = autoRooms(); } render(); };
+    $("#r-people", box).oninput = function (e) {
+      var b = e.target.closest(".box"); if (!b) return; st.people[+b.dataset.i][e.target.dataset.k] = e.target.value; e.target.classList.remove("bad");
+      renderRooms(); renderTeams(); renderTicket();
+    };
+    $("#r-rooms", box).onchange = function (e) {
+      var b = e.target.closest(".box"); var r = st.rooms[+b.dataset.r];
+      if (e.target.type === "radio") r.t = e.target.value; else { var i = +e.target.value; r.occ = e.target.checked ? r.occ.concat([i]) : r.occ.filter(function (x) { return x !== i; }); }
+      render();
+    };
+    $("#r-add", box).onclick = function () { var A = types(); st.rooms.push({ t: A.indexOf("double") >= 0 ? "double" : A[0], occ: [] }); render(); };
+    $("#r-del", box).onclick = function () { if (st.rooms.length > 1) st.rooms.pop(); render(); };
+    $("#r-teams", box).onchange = function (e) {
+      var s = e.target; if (!s.dataset.t) return; var row = st.teams[s.dataset.t][+s.dataset.row];
+      if (s.dataset.slot === "r") row.r = s.value; else row.j[+s.dataset.slot] = s.value; renderTeams();
+    };
+    $("#r-teams", box).onclick = function (e) {
+      var a = e.target.closest("[data-addt]"), d = e.target.closest("[data-delt]");
+      if (a) { st.teams[a.dataset.addt].push({ j: [], r: "" }); renderTeams(); }
+      if (d) { st.teams[d.dataset.delt].pop(); renderTeams(); }
+    };
+
+    /* --- validation, récap, envoi --- */
+    function teamsOut() {
+      var out = [];
+      tables().forEach(function (tb) {
+        (st.teams[tb.k] || []).forEach(function (row) {
+          var j = row.j.filter(function (v) { return v !== ""; }).map(Number);
+          if (j.length || row.r !== "") out.push({ tableau: tb.k, joueurs: j, remplacant: row.r === "" ? null : Number(row.r) });
+        });
+      });
+      return out;
     }
     function validate() {
       var ok = true;
-      f.querySelectorAll("[required]").forEach(function (i) {
-        var bad = i.type === "checkbox" ? !i.checked : !String(i.value).trim() || (i.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value));
-        i.style.outline = bad ? "3px solid #ff6b6b" : ""; if (bad) ok = false;
+      box.querySelectorAll("#r-people input").forEach(function (i) {
+        var k = i.dataset.k, v = i.value.trim();
+        var bad = (["nom", "prenom", "tel"].indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+        i.classList.toggle("bad", !!bad); if (bad) ok = false;
       });
+      var m = $("#r-mail", box), badM = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim()); m.classList.toggle("bad", badM); if (badM) ok = false;
+      var c = $("#r-ok", box); c.parentNode.classList.toggle("bad", !c.checked); if (!c.checked) ok = false;
+      var tt = totals(); if (tt.lines.length !== n()) ok = false;
+      if (st.rooms.some(function (r) { return !r.occ.length || r.occ.length > capa(r.t); })) ok = false;
       return ok;
     }
-    function msg(cls, html) { var m = box.querySelector("#form-msg"); m.className = "form-msg " + cls; m.innerHTML = html; }
+    function recap() {
+      var c = calc(), tt = totals(), N = names(), lines = [
+        t("dossier") + " : " + dossier,
+        t("s_sejour") + " : " + L(st.s, "titre") + " (" + (st.s.organisateur || "VPL") + ")",
+        t("arrival").replace(" *", "") + " : " + cap1(dayLabel(st.arr, true)) + " — " + t("departure").replace(" *", "") + " : " + dayLabel(st.dep, true) + " (" + nights(st.arr, st.dep) + " " + t("nights") + ")",
+        t("formule") + " : " + t("days_nights")(c.dur) + (c.extra ? " + " + t("n_more")(c.extra).replace("*", "") : ""), ""];
+      st.people.forEach(function (p, i) {
+        lines.push(t("voyageur") + " " + (i + 1) + " : " + p.prenom + " " + p.nom.toUpperCase() + " — " + p.tel + (p.email ? " — " + p.email : "") + (p.adresse ? " — " + p.adresse : ""));
+      });
+      lines.push("");
+      st.rooms.forEach(function (r, ri) { lines.push(t("room") + " " + (ri + 1) + " (" + tname(r.t) + ", " + money(perPerson(r.t)) + " / pers.) : " + r.occ.map(function (i) { return N[i]; }).join(", ")); });
+      var te = teamsOut();
+      if (te.length) {
+        lines.push("");
+        var lbl = {}; tables().forEach(function (tb) { lbl[tb.k] = tb.label; });
+        var cnt = {};
+        te.forEach(function (x) { cnt[x.tableau] = (cnt[x.tableau] || 0) + 1; lines.push(lbl[x.tableau] + " — " + t("team") + " " + cnt[x.tableau] + " : " + x.joueurs.map(function (i) { return N[i]; }).join(", ") + (x.remplacant != null ? " (" + t("sub").replace(/ \(.*\)/, "") + " : " + N[x.remplacant] + ")" : "")); });
+      }
+      lines.push("", "E-mail : " + $("#r-mail", box).value.trim());
+      if ($("#r-msg", box).value.trim()) lines.push("Message : " + $("#r-msg", box).value.trim());
+      lines.push("", t("total") + " : " + money(tt.total) + (tt.unk ? " + " + t("extra_tc") : ""));
+      lines.push(t("cheque_title") + " : " + ordre());
+      return lines.join("\n");
+    }
+    function msg(cls, html) { var m = $("#r-fmsg", box); m.className = "form-msg " + cls; m.innerHTML = html; }
 
-    selS.onchange = function () { fillFormules(); compute(); };
-    f.addEventListener("input", function (e) { if (e.target.name === "personnes") syncParticipants(); compute(); });
-    f.addEventListener("change", compute);
-
-    box.querySelector("#btn-copy").onclick = function () {
-      var txt = recap(); if (!txt) return;
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { msg("ok", t("f_copied")); }, function () { window.prompt("", txt); });
-    };
-    box.querySelector("#btn-print").onclick = function () {
-      if (!validate()) { msg("err", t("f_err_fields")); return; }
-      var w = window.open("", "_blank");
+    $("#r-print", box).onclick = function () {
+      if (!st.s) return;
+      if (!validate()) { msg("err", t("err_fields")); return; }
+      var w = window.open("", "_blank"); if (!w) return;
       w.document.write('<html><head><meta charset="utf-8"><title>' + dossier + "</title>" +
-        "<style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#0b2a5b}pre{font-size:15px;white-space:pre-wrap;font-family:inherit;line-height:1.6}img{width:90px;float:right}</style></head><body>" +
-        '<img src="' + location.origin + '/assets/img/logo.png"><h1>Vacances Pétanque Loisirs</h1><h2>' + t("f_title") + "</h2><pre>" + esc(recap()) + "</pre>" +
+        "<style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#0b2a5b}pre{font-size:14px;white-space:pre-wrap;font-family:inherit;line-height:1.6}img{width:90px;float:right}</style></head><body>" +
+        '<img src="' + location.origin + '/assets/img/logo.png"><h1>Vacances Pétanque Loisirs</h1><h2>' + t("bulletin") + "</h2><pre>" + esc(recap()) + "</pre>" +
         (cfg.cheque_adresse ? "<hr><h3>" + t("cheque_title") + "</h3><ol>" + chequeSteps() + "</ol>" : "") +
-        "<p style='margin-top:40px'>Signature :</p><script>window.onload=function(){window.print()}<\/script></body></html>");
+        "<p style='margin-top:40px'>" + t("signature") + "</p><script>window.onload=function(){window.print()}<\/script></body></html>");
       w.document.close();
     };
 
     f.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (!st.s) { $("#r-sej", box) && $("#r-sej", box).classList.add("bad"); return; }
       if (f.botcheck.checked) return;
-      if (!validate()) { msg("err", t("f_err_fields")); return; }
-      var c = compute(); var btn = f.querySelector("[type=submit]"); var label = btn.innerHTML;
-      btn.disabled = true; btn.innerHTML = t("f_sending");
-      var first = f.p0_prenom.value + " " + f.p0_nom.value.toUpperCase();
+      if (!validate()) { msg("err", t("err_fields")); return; }
+      var btn = $("[type=submit]", f), label = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = t("sending");
+      var tt = totals(), p0 = st.people[0], mail = $("#r-mail", box).value.trim();
       var payload = {
         access_key: cfg.web3forms_cle,
-        subject: "Nouvelle demande " + dossier + " — " + L(c.s, "titre") + " (" + c.n + " pers.)",
-        from_name: "Site Vacances Pétanque Loisirs",
-        replyto: f.email.value,
-        "N° dossier": dossier,
-        "Séjour": c.s.titre_fr + " (" + fmtDate(c.s.date_debut) + ")",
-        "Organisateur": c.s.organisateur || "VPL",
-        "Chèque à l'ordre de": ordre(),
-        "Formule": c.fo.libelle_fr + " — " + c.fo.prix + " € / pers.",
-        "Arrivée anticipée": c.early ? c.early + " jour(s)" : "Non",
-        "Arrivée": fmtDate(c.arr), "Départ": fmtDate(c.dep),
-        "Nombre de personnes": c.n, "Nombre de chambres": f.chambres.value,
-        "Contact": first, "Email": f.email.value, "Téléphone": f.p0_tel.value,
-        "Total estimé": c.total + " €" + (c.extraUnknown ? " + nuits sup. à confirmer" : ""),
-        "Langue du visiteur": lang.toUpperCase(),
-        "Récapitulatif complet": recap()
+        subject: "Nouvelle demande " + dossier + " — " + st.s.titre_fr + " (" + n() + " pers.)",
+        from_name: "Site Vacances Pétanque Loisirs", replyto: mail,
+        "N° dossier": dossier, "Séjour": st.s.titre_fr, "Contact": p0.prenom + " " + p0.nom.toUpperCase(),
+        "Email": mail, "Téléphone": p0.tel, "Total estimé": tt.total + " €" + (tt.unk ? " + nuits sup. à confirmer" : ""),
+        "Langue du visiteur": lang.toUpperCase(), "Récapitulatif complet": recap()
       };
       function fail() {
-        var mail = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
-        msg("err", t("f_err") + '<a style="color:#fff" href="mailto:' + mail + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + mail + "</a>");
+        msg("err", t("err") + '<a style="color:#fff" href="mailto:' + esc(mailContact) + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + esc(mailContact) + "</a>");
         btn.disabled = false; btn.innerHTML = label;
       }
-      function done(num) { if (num) dossier = num; compute(); msg("ok", t("f_ok")(dossier)); btn.innerHTML = "✔"; }
+      function done(num) { if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier)); btn.innerHTML = "✔"; }
       function viaWeb3Forms(onFail) { // secours si la base ou l'envoi d'e-mail ne répond pas
         onFail = typeof onFail === "function" ? onFail : fail;
         if (!cfg.web3forms_cle || cfg.web3forms_cle === "A_REMPLACER") return onFail();
@@ -346,48 +660,52 @@
           .catch(function () { onFail(); });
       }
       var demande = {
-        dossier: dossier, sejour: c.s.id, formule: selF.value, anticipee: c.early, personnes: c.n, chambres: f.chambres.value,
-        participants: Array.prototype.map.call(box.querySelectorAll(".pp"), function (d, i) {
-          return { nom: f["p" + i + "_nom"].value, prenom: f["p" + i + "_prenom"].value, tel: f["p" + i + "_tel"].value };
-        }),
-        email: f.email.value, club: f.club.value, message: f.message.value, consentement: f.consentement.checked, langue: lang, botcheck: f.botcheck.checked
+        dossier: dossier, sejour: st.s.id, arrivee: st.arr, depart: st.dep,
+        voyageurs: st.people.map(function (p) { return { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; }),
+        chambres: st.rooms.map(function (r) { return { type: r.t, occ: r.occ.slice().sort(function (a, b) { return a - b; }) }; }),
+        equipes: teamsOut(), email: mail, message: $("#r-msg", box).value, consentement: $("#r-ok", box).checked, langue: lang, botcheck: f.botcheck.checked,
+        total_affiche: tt.total
       };
       fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) })
         .then(function (r) {
           if (r.status === 503 || r.status === 404 || r.status >= 500) return viaWeb3Forms();
           return r.json().then(function (j) {
-            if (j.ok && j.mail === false) { dossier = j.dossier; payload["N° dossier"] = dossier; payload.subject = payload.subject.replace(/VPL-\d{4}-[A-Z0-9]{5}/, dossier); return viaWeb3Forms(function () { done(); }); }
+            if (j.ok && j.mail === false) { dossier = j.dossier; payload["N° dossier"] = dossier; payload.subject = payload.subject.replace(/VPL-\d{4}-[A-Z0-9]{5}/, dossier); payload["Récapitulatif complet"] = recap(); return viaWeb3Forms(function () { done(); }); }
             if (j.ok) return done(j.dossier);
-            if (j.error === "champs") { msg("err", t("f_err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
+            if (j.error === "champs") { msg("err", t("err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
             fail();
           });
         })
         .catch(viaWeb3Forms);
     });
 
-    fillFormules(); syncParticipants(); compute();
+    if (locked) setSejour(locked); else renderTicket();
   }
 
   /* ---------- Démarrage ---------- */
   applyStatic();
-  var cta = document.querySelector(".mobile-cta"), fb = document.getElementById("form-box");
+  var cta = document.querySelector(".mobile-cta"), fb = document.getElementById("reserver");
   if (cta && fb && "IntersectionObserver" in window) {
     new IntersectionObserver(function (e) { cta.style.display = e[0].isIntersecting ? "none" : ""; }).observe(fb);
   }
   var listEl = document.getElementById("sejours-list");
   var detailEl = document.getElementById("sejour-detail");
   var formEl = document.getElementById("form-box");
+  var isHome = !!document.getElementById("rubriques");
   if (!listEl && !detailEl && !formEl) return;
+  function opt(u) { return getJSON(u).catch(function () { return null; }); }
 
-  Promise.all([getJSON("/data/sejours.json"), getJSON("/data/reglages.json").catch(function () { return {}; })])
+  Promise.all([getJSON("/data/sejours.json"), opt("/data/reglages.json"), opt("/data/chambres.json"),
+    isHome ? opt("/data/accueil.json") : null, isHome ? opt("/data/rubriques.json") : null, isHome ? opt("/data/infos.json") : null])
     .then(function (res) {
-      var all = visibleSejours(res[0].sejours), cfg = res[1];
+      var all = visibleSejours(res[0].sejours), cfg = res[1] || {};
       var id = params.get("id");
+      if (isHome) renderHome(res[3], res[4], res[5]);
       if (listEl) renderList(listEl, all);
       if (detailEl) renderDetail(detailEl, all.find(function (s) { return s.id === id; }), cfg);
       var condEl = document.getElementById("conditions");
-      if (condEl) condEl.innerHTML = conditionsHTML(cfg);
-      if (formEl) buildForm(formEl, all, cfg, id);
+      if (condEl) { condEl.innerHTML = conditionsHTML(cfg); if (!condEl.innerHTML) condEl.style.display = "none"; }
+      if (formEl) buildForm(formEl, all, cfg, res[2], detailEl ? (id || "__none__") : null);
     })
     .catch(function (e) { console.error(e); if (listEl) listEl.innerHTML = '<div class="empty">Erreur de chargement.</div>'; });
 })();

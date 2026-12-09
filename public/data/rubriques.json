@@ -1,0 +1,48 @@
+{
+  "rubriques": [
+    {
+      "icone": "🏆",
+      "titre_fr": "Tournois de pétanque",
+      "titre_en": "Petanque tournaments",
+      "sous_titre_fr": "Compétition et convivialité",
+      "sous_titre_en": "Competition and friendship",
+      "image": "/assets/img/photos/concours-action.jpg",
+      "texte_fr": "Concours en doublettes, triplettes ou mêlée tournante, avec de belles dotations.",
+      "texte_en": "Doubles, triples or rotating-team tournaments with great prize money.",
+      "photos": [
+        { "image": "/assets/img/photos/concours-action.jpg", "legende_fr": "En plein concours", "legende_en": "During a tournament" },
+        { "image": "/assets/img/photos/concours-boules.jpg", "legende_fr": "Les boules et le cochonnet", "legende_en": "Boules and jack" },
+        { "image": "/assets/img/photos/concours-vue-terrains.jpg", "legende_fr": "Les terrains du concours", "legende_en": "The tournament pitches" }
+      ]
+    },
+    {
+      "icone": "🛏️",
+      "titre_fr": "Hôtel Don Angel",
+      "titre_en": "Hotel Don Angel",
+      "sous_titre_fr": "Confort et détente",
+      "sous_titre_en": "Comfort and relaxation",
+      "image": "/assets/img/photos/hotel-piscine.jpg",
+      "texte_fr": "Un hôtel en pension complète, avec piscine, à deux pas des terrains de pétanque.",
+      "texte_en": "A full-board hotel with a pool, close to the petanque pitches.",
+      "photos": [
+        { "image": "/assets/img/photos/hotel-piscine.jpg", "legende_fr": "La piscine", "legende_en": "The pool" },
+        { "image": "/assets/img/photos/hotel-reception.jpg", "legende_fr": "La réception", "legende_en": "Reception" },
+        { "image": "/assets/img/photos/hotel-enseigne.jpg", "legende_fr": "L'hôtel Don Angel", "legende_en": "Hotel Don Angel" }
+      ]
+    },
+    {
+      "icone": "📍",
+      "titre_fr": "Santa Susanna",
+      "titre_en": "Santa Susanna",
+      "sous_titre_fr": "Sur la Costa Brava, près de la plage",
+      "sous_titre_en": "On the Costa Brava, near the beach",
+      "image": "/assets/img/photos/hotel-enseigne.jpg",
+      "texte_fr": "Plage, promenade et soleil catalan entre deux parties.",
+      "texte_en": "Beach, seafront walks and Catalan sunshine between games.",
+      "photos": [
+        { "image": "/assets/img/plage.jpg", "legende_fr": "La plage", "legende_en": "The beach" },
+        { "image": "/assets/img/promenade.jpg", "legende_fr": "La promenade", "legende_en": "The seafront" }
+      ]
+    }
+  ]
+}

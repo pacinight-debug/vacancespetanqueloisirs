@@ -1,0 +1,9 @@
+{
+  "titre_fr": "Infos pratiques",
+  "titre_en": "Practical info",
+  "infos": [
+    { "titre_fr": "📍 Le lieu", "titre_en": "📍 Location", "texte_fr": "Hôtel Don Angel, Santa Susanna, sur la Costa Brava (Catalogne), près de la plage.", "texte_en": "Hotel Don Angel, Santa Susanna, on the Costa Brava (Catalonia), near the beach." },
+    { "titre_fr": "🚗 Le trajet", "titre_en": "🚗 Getting there", "texte_fr": "Accès en voiture, en train (gare de Santa Susanna) ou en avion via Barcelone ou Gérone.", "texte_en": "By car, by train (Santa Susanna station) or by plane via Barcelona or Girona." },
+    { "titre_fr": "📝 La réservation", "titre_en": "📝 Booking", "texte_fr": "Envoyez votre demande avec le formulaire. L'inscription est confirmée à réception du paiement.", "texte_en": "Send your request with the form. Your booking is confirmed once payment is received." }
+  ]
+}

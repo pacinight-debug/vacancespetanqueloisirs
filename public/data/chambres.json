@@ -1,0 +1,8 @@
+{
+  "types": [
+    { "code": "individuelle", "nom_fr": "Individuelle", "nom_en": "Single", "capacite": 1 },
+    { "code": "double", "nom_fr": "Double", "nom_en": "Double", "capacite": 2 },
+    { "code": "twin", "nom_fr": "Twin (2 lits)", "nom_en": "Twin (2 beds)", "capacite": 2 },
+    { "code": "triple", "nom_fr": "Triple", "nom_en": "Triple", "capacite": 3 }
+  ]
+}

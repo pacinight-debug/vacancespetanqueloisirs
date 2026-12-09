@@ -1,0 +1,30 @@
+{
+  "bandeau": {
+    "image": "/assets/img/photos/concours-vue-terrains.jpg",
+    "titre_fr": "Vos vacances pétanque,",
+    "titre_script_fr": "en Espagne !",
+    "titre_en": "Your petanque holidays,",
+    "titre_script_en": "in Spain!",
+    "texte_fr": "Des séjours **pétanque** dans une ambiance conviviale : concours, détente et soleil de la Costa Brava, à l'hôtel Don Angel de Santa Susanna.",
+    "texte_en": "**Petanque** holidays in a friendly atmosphere: tournaments, relaxation and Costa Brava sunshine, at Hotel Don Angel in Santa Susanna.",
+    "bouton_fr": "Découvrir nos séjours pétanque",
+    "bouton_en": "Discover our petanque holidays"
+  },
+  "association": {
+    "chiffre": "18",
+    "chiffre_fr": "ans de passion pétanque",
+    "chiffre_en": "years of petanque passion",
+    "titre_fr": "Une association au cœur du monde de la pétanque",
+    "titre_en": "An association at the heart of the petanque world",
+    "texte_fr": "Depuis **18 ans**, Vacances Pétanque Loisirs organise des séjours et des concours de pétanque. Notre expérience des terrains, des concours et de l'accueil des joueurs vous garantit un séjour bien organisé, du premier tir au dernier point.",
+    "texte_en": "For **18 years**, Vacances Pétanque Loisirs has organised petanque holidays and tournaments. Our experience of pitches, competitions and welcoming players means a well-run holiday, from the first throw to the last point."
+  },
+  "titre_sejours_fr": "Séjours Pétanque 2027",
+  "titre_sejours_en": "Petanque Holidays 2027",
+  "points": [
+    { "fr": "Pension complète", "en": "Full board" },
+    { "fr": "Concours de pétanque et animations", "en": "Petanque tournaments and entertainment" },
+    { "fr": "Hébergement à l'hôtel Don Angel, Santa Susanna", "en": "Accommodation at Hotel Don Angel, Santa Susanna" },
+    { "fr": "Ambiance conviviale et esprit VPL", "en": "Friendly atmosphere and VPL spirit" }
+  ]
+}

@@ -173,3 +173,115 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
   .mobile-cta{display:flex;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.3)}
   .form-box{scroll-margin-top:90px}
 }
+
+/* ===== v3 : pétanque mise en avant, rubriques, galeries, nouveau formulaire ===== */
+.pet{font-weight:700;color:inherit;background:linear-gradient(transparent 60%,rgba(246,196,49,.6) 60%);padding:0 .08em;border-radius:2px}
+.hero .pet,.asso .pet,.form-msg .pet{background:none;color:var(--yellow)}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 14px 4px 6px;font-weight:700;letter-spacing:.3px;margin:0 0 12px;font-size:.95rem!important}
+.kicker img{width:22px;height:22px}
+.hero-text p{font-size:1.15rem;max-width:520px;color:#e8eefc;margin:0 0 18px}
+.hero-text strong{color:var(--yellow)}
+.hero-boules{width:190px;margin-top:22px;opacity:.95}
+.t-ico{width:34px;height:34px}
+.feature .ico img{width:34px;height:34px}
+
+.photo-card{cursor:pointer;border:0;padding:0;font:inherit;text-align:left;background:none;display:block;width:100%}
+.photo-card img{transition:transform .4s}
+.photo-card:hover img,.photo-card:focus-visible img{transform:scale(1.05)}
+.photo-card:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+.photo-card .more{display:inline-block;margin-top:4px;color:var(--yellow);font-weight:700;font-size:.9rem}
+
+.asso{background:linear-gradient(110deg,var(--navy-dark),var(--navy));color:#fff;padding:40px 0;position:relative;overflow:hidden}
+.asso::after{content:"";position:absolute;right:-40px;bottom:-40px;width:220px;height:220px;background:url(/assets/img/boule.svg) center/contain no-repeat;opacity:.12}
+.asso .container{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;position:relative;z-index:1}
+.asso h2{color:#fff;font-size:clamp(1.7rem,3vw,2.3rem)}
+.asso p{color:#e8eefc;margin:0 0 .6em;font-size:1.08rem}
+.asso strong{color:var(--yellow)}
+.asso-num{text-align:center;background:var(--yellow);color:var(--navy-dark);border-radius:50%;width:170px;height:170px;display:grid;place-content:center;box-shadow:0 0 0 8px rgba(246,196,49,.25)}
+.asso-num b{font-family:"Barlow Condensed";font-size:4.2rem;line-height:1}
+.asso-num span{font-weight:700;font-size:.95rem;line-height:1.15;padding:0 18px}
+@media (max-width:700px){.asso .container{grid-template-columns:1fr;justify-items:center;text-align:center}.asso-num{width:140px;height:140px}.asso-num b{font-size:3.4rem}}
+
+.sejour-card .price-from{font-size:.98rem}
+.sejour-card .price-from small,.prix-base small{display:block;font-weight:600;color:var(--muted);font-size:.85rem}
+.prix-base{background:var(--cream);border-radius:12px;padding:12px 16px;margin:0 0 16px;color:var(--navy);font-weight:700}
+.prix-base b{font-size:1.5rem;color:var(--blue)}
+.md p{margin:0 0 .8em}.md ul,.md ol{margin:0 0 .8em;padding-left:22px}.md li{margin:3px 0}.md h3,.md h4{margin:.8em 0 .3em}
+.sejour-card .md p{margin:0 0 .4em}
+.rubrique{border-top:1px solid #eee;padding-top:14px;margin-top:18px}
+.alerte{background:#fff4d1;color:#6b4a00;border-radius:10px;padding:10px 14px;font-weight:600}
+.tarif-note{font-size:.88rem;color:var(--muted);margin:0 0 14px}
+.detail-main{max-width:none}
+.detail-main img.cover{width:100%;aspect-ratio:16/7;object-fit:cover}
+.detail-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+@media (max-width:900px){.detail-cols{grid-template-columns:1fr}}
+
+/* Galerie */
+.gal{position:fixed;inset:0;z-index:100;background:rgba(4,14,34,.92);display:none;overflow:auto;padding:20px}
+.gal.open{display:block}
+.gal-in{max-width:1100px;margin:0 auto;color:#fff}
+.gal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.gal h2{color:#fff;font-size:2rem;margin:0}
+.gal p{color:#dbe4f7;margin:4px 0 0}
+.gal-x{background:var(--yellow);color:var(--navy-dark);border:0;border-radius:999px;font-weight:800;font-size:1.1rem;padding:10px 18px;cursor:pointer;flex:none}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gal-grid button{border:0;padding:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden;position:relative}
+.gal-grid img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal-grid span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:.9rem;padding:16px 10px 6px;text-align:left}
+.gal-empty{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.3);border-radius:12px;padding:40px;text-align:center}
+.gal-big{position:fixed;inset:0;z-index:110;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column}
+.gal-big.open{display:flex}
+.gal-big img{max-width:96vw;max-height:84vh;object-fit:contain}
+.gal-big .cap{color:#fff;margin-top:10px;text-align:center;padding:0 60px}
+.gal-big button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:52px;height:52px;font-size:1.6rem;cursor:pointer}
+.gal-big .prev{left:10px;top:50%}.gal-big .next{right:10px;top:50%}.gal-big .close{right:10px;top:10px}
+
+/* ===== Formulaire de réservation (étapes) ===== */
+.resa{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media(max-width:900px){.resa{grid-template-columns:minmax(0,1fr)}}
+.resa *{min-width:0}
+.resa .step{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 4px 18px rgba(7,29,64,.08);border:1px solid #e3dccd}
+.resa .step h3{font-size:1.5rem;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.resa .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-size:1.1rem}
+.resa .hint{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.resa label.l{display:block;font-weight:600;font-size:.95rem;margin:10px 0 4px}
+.resa input,.resa select,.resa textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #d6cfbf;background:#fff;color:var(--text);min-height:44px}
+.resa textarea{min-height:90px;resize:vertical}
+.resa input:focus,.resa select:focus,.resa textarea:focus,.resa button:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+.resa .bad{outline:3px solid #e05a4f!important}
+.resa .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.resa .grid2{grid-template-columns:minmax(0,1fr)}}
+.resa .lock{display:flex;gap:10px;align-items:center;background:var(--cream);border-radius:10px;padding:12px 14px;font-weight:700;color:var(--navy)}
+.resa .lock small{display:block;font-weight:400;color:var(--muted)}
+.resa .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.resa .opt{position:relative;border:2px solid #e3dccd;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;margin:0}
+.resa .opt input{position:absolute;opacity:0;pointer-events:none}
+.resa .opt b{display:block;font-size:1.02rem;color:var(--navy)}.resa .opt span{color:var(--muted);font-size:.88rem}
+.resa .opt:has(input:checked){border-color:var(--yellow);background:#fffaf0;box-shadow:0 0 0 2px var(--yellow)}
+.resa .opt.on{border-color:var(--yellow);background:#fffaf0;box-shadow:0 0 0 2px var(--yellow)}
+.resa .box{border:1px solid #e3dccd;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fbf8f1}
+.resa .box h4{font-family:"Barlow Condensed";font-size:1.25rem;color:var(--navy);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
+.resa .box h4 em{font:600 .88rem Barlow;color:var(--muted);font-style:normal}
+.resa .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.resa .chip{display:flex;align-items:center;gap:6px;border:1px solid #d6cfbf;border-radius:99px;padding:6px 12px;cursor:pointer;background:#fff;font-weight:500;min-height:40px;margin:0}
+.resa .chip input{width:auto;min-height:0}
+.resa .chip:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.resa .chip:has(input:disabled){opacity:.45;cursor:not-allowed}
+.resa .warn{color:#b3261e;font-weight:600;font-size:.92rem;margin-top:6px}
+.resa .okm{color:#1e7a3a;font-weight:600;font-size:.92rem;margin-top:6px}
+.resa .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.resa button.b1,.resa button.b2{font:700 1rem Barlow;border:0;border-radius:99px;padding:12px 20px;min-height:44px;cursor:pointer}
+.resa .b1{background:var(--yellow);color:var(--navy-dark)}.resa .b2{background:var(--cream);color:var(--navy);border:1px solid #d6cfbf!important}
+.resa table{width:100%;border-collapse:collapse;font-size:.95rem}.resa td,.resa th{padding:8px 6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.resa .r{text-align:right;white-space:nowrap}
+.resa .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.92rem}
+.resa .consent input{width:auto;min-height:0;margin-top:5px}
+.ticket{position:sticky;top:90px;background:linear-gradient(160deg,var(--navy-dark),var(--navy));color:#fff;border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.ticket h3{font-size:1.4rem;color:var(--yellow);margin:0}.ticket .tot{font:700 clamp(2rem,4vw,2.5rem) "Barlow Condensed";margin:6px 0}
+.ticket .sum{font-size:.9rem;color:#d6def0}
+.ticket ul{list-style:none;padding:0;margin:8px 0 0;font-size:.88rem;color:#d6def0}.ticket li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.15)}
+.ticket li b{white-space:nowrap;color:#fff}
+.ticket .mention{color:#ffe59a;font-size:.85rem;margin:10px 0 0}
+@media(max-width:900px){.ticket{position:static;order:-1}}
+.resa .form-msg{color:#fff}
+.resa .cheque{margin-top:14px;background:var(--cream);border-radius:10px;padding:12px 16px}

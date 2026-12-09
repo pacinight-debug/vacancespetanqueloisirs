@@ -1,4 +1,4 @@
-# Configuration de l'espace admin (Decap CMS)
+# Configuration de l'espace admin (Decap CMS) — fichier généré, les textes « markdown » gardent la mise en forme.
 locale: fr
 backend:
   name: github
@@ -7,70 +7,565 @@ backend:
   base_url: https://www.vacancespetanqueloisirs.com
   auth_endpoint: api/auth
   commit_messages:
-    update: "Admin : mise à jour de {{path}}"
-
+    update: 'Admin : mise à jour de {{path}}'
+site_url: https://www.vacancespetanqueloisirs.com
+display_url: https://www.vacancespetanqueloisirs.com
+logo_url: https://www.vacancespetanqueloisirs.com/assets/img/logo.png
 media_folder: public/assets/img/uploads
 public_folder: /assets/img/uploads
-
 collections:
-  - name: contenu
-    label: "Gestion du site"
-    editor: { preview: false }
-    files:
-      - name: sejours
-        label: "Séjours"
-        file: public/data/sejours.json
+- name: sejours
+  label: 📅 Séjours
+  description: Les séjours affichés sur l'accueil, leur fiche, les tarifs et les réglages du formulaire de réservation.
+  editor:
+    preview: false
+  files:
+  - name: sejours
+    label: Tous les séjours
+    file: public/data/sejours.json
+    fields:
+    - name: sejours
+      label: Liste des séjours
+      label_singular: séjour
+      widget: list
+      collapsed: true
+      summary: '{{fields.titre_fr}} — arrivée le {{fields.date_debut}}'
+      hint: Cliquez sur un séjour pour l'ouvrir. Glissez-déposez pour changer l'ordre (sur le site, les séjours sont classés par date).
+      fields:
+      - name: titre_fr
+        label: Titre du séjour
+        widget: string
+      - name: titre_en
+        label: Titre en anglais
+        widget: string
+        required: false
+      - name: actif
+        label: Visible sur le site
+        widget: boolean
+        default: true
+      - name: complet
+        label: Complet
+        hint: Affiche « Complet » et bloque la réservation.
+        widget: boolean
+        default: false
+      - name: date_debut
+        label: Date d'arrivée (début normal du séjour)
+        widget: datetime
+        date_format: DD/MM/YYYY
+        time_format: false
+        format: YYYY-MM-DD
+        picker_utc: true
+      - name: date_fin
+        label: Date de départ (fin normale du séjour)
+        widget: datetime
+        date_format: DD/MM/YYYY
+        time_format: false
+        format: YYYY-MM-DD
+        picker_utc: true
+      - name: image
+        label: Photo principale
+        widget: image
+        required: false
+      - name: organisateur
+        label: Organisateur
+        widget: select
+        options:
+        - VPL
+        - APE
+        - G.O.M.
+        default: VPL
+      - name: cheque_ordre
+        label: Chèque à l'ordre de
+        hint: VPL, APE… (vide = celui des Réglages)
+        widget: string
+        required: false
+      - name: dotation
+        label: Dotation
+        hint: 'Ex : 9 320 €'
+        widget: string
+        required: false
+      - widget: markdown
+        required: true
+        buttons: &id001
+        - bold
+        - italic
+        - bulleted-list
+        - numbered-list
+        - link
+        editor_components: &id002 []
+        modes: &id003
+        - rich_text
+        - raw
+        name: resume_fr
+        label: Résumé (carte sur l'accueil)
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: resume_en
+        label: Résumé en anglais
+      - widget: markdown
+        required: true
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: description_fr
+        label: Description détaillée (fiche du séjour)
+        hint: La mise en forme (gras, listes, sauts de ligne) est reprise telle quelle sur le site.
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: description_en
+        label: Description en anglais
+      - name: inclus_fr
+        label: Ce qui est inclus
+        widget: list
+        field:
+          name: item
+          label: Élément
+          widget: string
+        summary: '{{fields.item}}'
+        collapsed: true
+      - name: inclus_en
+        label: Ce qui est inclus (anglais)
+        widget: list
+        required: false
+        field:
+          name: item
+          label: Item
+          widget: string
+        summary: '{{fields.item}}'
+        collapsed: true
+      - name: rubriques
+        label: Rubriques en plus sur la fiche
+        label_singular: rubrique
+        hint: 'Ajoutez, supprimez ou réordonnez librement (glisser-déposer). Exemples : Programme, Règlement, À savoir…'
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.titre_fr}}'
         fields:
-          - name: sejours
-            label: "Liste des séjours"
-            label_singular: "séjour"
-            widget: list
-            summary: "{{fields.titre_fr}} ({{fields.date_debut}})"
-            fields:
-              - { name: id, label: "Identifiant (dans l'adresse, sans espace ni accent, ex : mai-2027)", widget: string, pattern: ['^[a-z0-9-]+$', "Minuscules, chiffres et tirets uniquement"] }
-              - { name: actif, label: "Visible sur le site", widget: boolean, default: true }
-              - { name: complet, label: "Complet (affiche « Complet » et bloque la réservation)", widget: boolean, default: false }
-              - { name: organisateur, label: "Organisateur", widget: select, options: ["VPL", "APE", "G.O.M."], default: "VPL" }
-              - { name: titre_fr, label: "Titre (FR)", widget: string }
-              - { name: titre_en, label: "Titre (EN)", widget: string, required: false }
-              - { name: date_debut, label: "Date d'arrivée", widget: datetime, date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
-              - { name: date_fin, label: "Date de départ", widget: datetime, date_format: "DD/MM/YYYY", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
-              - { name: image, label: "Photo", widget: image, required: false }
-              - { name: dotation, label: "Dotation (ex : 9 320 €)", widget: string, required: false }
-              - { name: cheque_ordre, label: "Chèque à l'ordre de (VPL, APE…)", widget: string, required: false }
-              - { name: resume_fr, label: "Résumé court (FR)", widget: text }
-              - { name: resume_en, label: "Résumé court (EN)", widget: text, required: false }
-              - { name: description_fr, label: "Description détaillée (FR)", widget: text }
-              - { name: description_en, label: "Description détaillée (EN)", widget: text, required: false }
-              - { name: inclus_fr, label: "Ce qui est inclus (FR)", widget: list, field: { name: item, label: "Élément", widget: string } }
-              - { name: inclus_en, label: "Ce qui est inclus (EN)", widget: list, required: false, field: { name: item, label: "Item", widget: string } }
-              - name: formules
-                label: "Formules et tarifs"
-                label_singular: "formule"
-                widget: list
-                summary: "{{fields.libelle_fr}} — {{fields.prix}} €"
-                fields:
-                  - { name: libelle_fr, label: "Intitulé (FR), ex : 4 jours / 3 nuits — Chambre double", widget: string }
-                  - { name: libelle_en, label: "Intitulé (EN)", widget: string, required: false }
-                  - { name: chambre, label: "Type de chambre", widget: select, options: [ { label: "Double", value: double }, { label: "Twin (2 lits)", value: twin }, { label: "Individuelle", value: individuelle }, { label: "Triple", value: triple } ] }
-                  - { name: nuits, label: "Nombre de nuits", widget: number, value_type: int, min: 1 }
-                  - { name: prix, label: "Prix par personne (€)", widget: number, value_type: float, min: 0 }
-                  - { name: prix_nuit_sup, label: "Nuit supplémentaire par personne (€), vide si inconnu", widget: number, value_type: float, min: 0, required: false }
-
-      - name: reglages
-        label: "Réglages"
-        file: public/data/reglages.json
+        - name: titre_fr
+          label: Titre
+          widget: string
+        - name: titre_en
+          label: Titre en anglais
+          widget: string
+          required: false
+        - widget: markdown
+          required: false
+          buttons: *id001
+          editor_components: *id002
+          modes: *id003
+          name: texte_fr
+          label: Texte
+        - widget: markdown
+          required: false
+          buttons: *id001
+          editor_components: *id002
+          modes: *id003
+          name: texte_en
+          label: Texte en anglais
+      - name: formules
+        label: Formules et tarifs
+        label_singular: formule
+        hint: Une ligne par durée et par type de chambre. Le prix affiché sur la fiche est celui de la chambre double de chaque durée.
+        widget: list
+        collapsed: true
+        summary: '{{fields.libelle_fr}} — {{fields.prix}} €'
         fields:
-          - { name: email_contact, label: "E-mail de contact", widget: string }
-          - { name: telephone, label: "Téléphone (facultatif)", widget: string, required: false }
-          - { name: web3forms_cle, label: "Clé Web3Forms (envoi du formulaire)", widget: string }
-          - { name: cheque_ordre, label: "Chèque à l'ordre de", widget: string }
-          - { name: cheque_adresse, label: "Adresse d'envoi des chèques", widget: string }
-          - { name: mention_fr, label: "Message d'avertissement sous le total (FR)", widget: text, required: false }
-          - { name: mention_en, label: "Message d'avertissement sous le total (EN)", widget: text, required: false }
-          - { name: paiement_fr, label: "Conditions de paiement (FR)", widget: text, required: false }
-          - { name: paiement_en, label: "Conditions de paiement (EN)", widget: text, required: false }
-          - { name: annulation_fr, label: "Conditions d'annulation (FR)", widget: text, required: false }
-          - { name: annulation_en, label: "Conditions d'annulation (EN)", widget: text, required: false }
-          - { name: taxe_fr, label: "Taxe de séjour (FR)", widget: text, required: false }
-          - { name: taxe_en, label: "Taxe de séjour (EN)", widget: text, required: false }
+        - name: libelle_fr
+          label: Intitulé
+          hint: 'Ex : 5 jours / 4 nuits — Chambre double'
+          widget: string
+        - name: libelle_en
+          label: Intitulé en anglais
+          widget: string
+          required: false
+        - name: chambre
+          label: Type de chambre
+          hint: La liste se modifie dans Réglages › Types de chambre.
+          widget: relation
+          collection: reglages
+          file: chambres
+          value_field: types.*.code
+          search_fields:
+          - types.*.nom_fr
+          display_fields:
+          - types.*.nom_fr
+        - name: nuits
+          label: Nombre de nuits
+          hint: 'Ex : 4 pour « 5 jours / 4 nuits ».'
+          widget: number
+          value_type: int
+          min: 1
+        - name: prix
+          label: Prix par personne (€)
+          widget: number
+          value_type: float
+          min: 0
+        - name: prix_nuit_sup
+          label: Nuit supplémentaire par personne (€)
+          hint: 'Laisser vide si inconnu : le site affichera « à confirmer ».'
+          widget: number
+          value_type: float
+          min: 0
+          required: false
+      - name: nuits_avant
+        label: 'Formulaire : nuits possibles AVANT le séjour (0 à 4)'
+        hint: Arrivée anticipée proposée au client. Maximum 4.
+        widget: number
+        value_type: int
+        min: 0
+        max: 4
+        default: 2
+      - name: nuits_apres
+        label: 'Formulaire : nuits possibles APRÈS le séjour (0 à 4)'
+        hint: 0 = pas de départ après la date prévue.
+        widget: number
+        value_type: int
+        min: 0
+        max: 4
+        default: 0
+      - name: alerte_fr
+        label: 'Formulaire : message d''avertissement (facultatif)'
+        hint: 'Ex : festival bruyant avant le séjour. S''affiche sur la fiche et sous les dates.'
+        widget: text
+        required: false
+      - name: alerte_en
+        label: Message d'avertissement en anglais
+        widget: text
+        required: false
+      - name: equipes
+        label: 'Formulaire : composition des équipes'
+        widget: select
+        default: aucune
+        options:
+        - label: Pas de composition (mêlée, tirage…)
+          value: aucune
+        - label: Doublettes
+          value: doublette
+        - label: Triplettes
+          value: triplette
+        - label: 'Vétérans : triplettes masculines + doublettes féminines'
+          value: veterans
+      - name: remplacant
+        label: 'Formulaire : possibilité d''un remplaçant par équipe'
+        widget: boolean
+        default: false
+        required: false
+      - name: id
+        label: Identifiant technique (adresse de la page)
+        hint: 'Sans espace ni accent, ex : mai-2027. À ne pas changer une fois le séjour en ligne.'
+        widget: string
+        pattern:
+        - ^[a-z0-9-]+$
+        - Minuscules, chiffres et tirets uniquement
+- name: accueil
+  label: 🏠 Page d'accueil
+  description: Bandeau, 18 ans de l'association, rubriques photos et galeries, liste à puces, infos pratiques.
+  editor:
+    preview: false
+  files:
+  - name: accueil
+    label: Bandeau, association et liste à puces
+    file: public/data/accueil.json
+    fields:
+    - name: bandeau
+      label: Bandeau du haut
+      widget: object
+      fields:
+      - name: image
+        label: Photo
+        widget: image
+      - name: titre_fr
+        label: Titre (1re ligne)
+        widget: string
+      - name: titre_script_fr
+        label: Titre (2e ligne, en jaune manuscrit)
+        widget: string
+        required: false
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_fr
+        label: Texte
+      - name: bouton_fr
+        label: Texte du bouton
+        widget: string
+      - name: titre_en
+        label: Titre en anglais (1re ligne)
+        widget: string
+        required: false
+      - name: titre_script_en
+        label: Titre en anglais (2e ligne)
+        widget: string
+        required: false
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_en
+        label: Texte en anglais
+      - name: bouton_en
+        label: Texte du bouton en anglais
+        widget: string
+        required: false
+    - name: association
+      label: Bloc « L'association » (18 ans)
+      widget: object
+      fields:
+      - name: chiffre
+        label: Chiffre dans le rond jaune
+        hint: 'Ex : 18 (à mettre à jour chaque année)'
+        widget: string
+      - name: chiffre_fr
+        label: Texte sous le chiffre
+        widget: string
+      - name: titre_fr
+        label: Titre
+        widget: string
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_fr
+        label: Texte
+      - name: chiffre_en
+        label: Texte sous le chiffre (anglais)
+        widget: string
+        required: false
+      - name: titre_en
+        label: Titre (anglais)
+        widget: string
+        required: false
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_en
+        label: Texte (anglais)
+    - name: titre_sejours_fr
+      label: Bandeau jaune au-dessus des séjours
+      hint: 'Ex : Séjours Pétanque 2027'
+      widget: string
+    - name: titre_sejours_en
+      label: Bandeau jaune (anglais)
+      widget: string
+      required: false
+    - name: points
+      label: Liste à puces au-dessus des séjours
+      label_singular: ligne
+      widget: list
+      summary: '{{fields.fr}}'
+      fields:
+      - name: fr
+        label: Texte
+        widget: string
+      - name: en
+        label: Texte en anglais
+        widget: string
+        required: false
+  - name: rubriques
+    label: Les 3 rubriques photos et leurs galeries
+    file: public/data/rubriques.json
+    fields:
+    - name: rubriques
+      label: Rubriques cliquables (Tournois, Hôtel, Santa Susanna…)
+      label_singular: rubrique
+      hint: Chaque rubrique ouvre sa galerie photos quand on clique dessus.
+      widget: list
+      collapsed: true
+      summary: '{{fields.icone}} {{fields.titre_fr}}'
+      fields:
+      - name: icone
+        label: Émoji
+        widget: string
+        required: false
+      - name: titre_fr
+        label: Titre
+        widget: string
+      - name: sous_titre_fr
+        label: Petite phrase sous le titre
+        widget: string
+        required: false
+      - name: image
+        label: Photo de la carte
+        widget: image
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_fr
+        label: Texte en haut de la galerie
+      - name: photos
+        label: Photos de la galerie
+        label_singular: photo
+        hint: Ajoutez, supprimez ou réordonnez les photos.
+        widget: list
+        required: false
+        summary: '{{fields.legende_fr}}'
+        fields:
+        - name: image
+          label: Photo
+          widget: image
+        - name: legende_fr
+          label: Légende (facultatif)
+          widget: string
+          required: false
+        - name: legende_en
+          label: Légende en anglais
+          widget: string
+          required: false
+      - name: titre_en
+        label: Titre en anglais
+        widget: string
+        required: false
+      - name: sous_titre_en
+        label: Petite phrase en anglais
+        widget: string
+        required: false
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_en
+        label: Texte de la galerie en anglais
+  - name: infos
+    label: Infos pratiques
+    file: public/data/infos.json
+    fields:
+    - name: titre_fr
+      label: Titre de la section
+      widget: string
+    - name: titre_en
+      label: Titre en anglais
+      widget: string
+      required: false
+    - name: infos
+      label: Cartes d'information
+      label_singular: carte
+      widget: list
+      summary: '{{fields.titre_fr}}'
+      fields:
+      - name: titre_fr
+        label: Titre (vous pouvez mettre un émoji)
+        widget: string
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_fr
+        label: Texte
+      - name: titre_en
+        label: Titre en anglais
+        widget: string
+        required: false
+      - widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+        name: texte_en
+        label: Texte en anglais
+- name: reglages
+  label: ⚙️ Réglages
+  description: Contact, chèques, conditions et types de chambre.
+  editor:
+    preview: false
+  files:
+  - name: reglages
+    label: Contact, paiement et conditions
+    file: public/data/reglages.json
+    fields:
+    - name: email_contact
+      label: E-mail de contact
+      widget: string
+    - name: telephone
+      label: Téléphone (facultatif)
+      widget: string
+      required: false
+    - name: cheque_ordre
+      label: Chèque à l'ordre de (par défaut)
+      widget: string
+    - name: cheque_adresse
+      label: Adresse d'envoi des chèques
+      widget: string
+    - name: mention_fr
+      label: Message d'avertissement sous le total
+      widget: text
+      required: false
+    - name: mention_en
+      label: Message d'avertissement (anglais)
+      widget: text
+      required: false
+    - name: paiement_fr
+      label: Conditions de paiement
+      widget: text
+      required: false
+    - name: paiement_en
+      label: Conditions de paiement (anglais)
+      widget: text
+      required: false
+    - name: annulation_fr
+      label: Conditions d'annulation
+      widget: text
+      required: false
+    - name: annulation_en
+      label: Conditions d'annulation (anglais)
+      widget: text
+      required: false
+    - name: taxe_fr
+      label: Taxe de séjour
+      widget: text
+      required: false
+    - name: taxe_en
+      label: Taxe de séjour (anglais)
+      widget: text
+      required: false
+    - name: web3forms_cle
+      label: Clé Web3Forms (envoi de secours, ne pas modifier)
+      widget: string
+  - name: chambres
+    label: Types de chambre
+    file: public/data/chambres.json
+    fields:
+    - name: types
+      label: Types de chambre proposés
+      label_singular: type de chambre
+      hint: Ces choix apparaissent dans « Formules et tarifs » de chaque séjour. Ne supprimez pas un type encore utilisé dans une formule.
+      widget: list
+      summary: '{{fields.nom_fr}} ({{fields.capacite}} pers.)'
+      fields:
+      - name: nom_fr
+        label: Nom affiché
+        widget: string
+      - name: nom_en
+        label: Nom en anglais
+        widget: string
+        required: false
+      - name: capacite
+        label: Nombre de personnes max
+        widget: number
+        value_type: int
+        min: 1
+        max: 6
+        default: 2
+      - name: code
+        label: Code technique
+        hint: 'Minuscules sans accent, ex : double, triple, quadruple. Ne plus le changer ensuite.'
+        widget: string
+        pattern:
+        - ^[a-z0-9-]+$
+        - Minuscules, chiffres et tirets uniquement

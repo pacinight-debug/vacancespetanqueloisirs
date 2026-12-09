@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90" role="img" aria-label="Boules de pétanque et cochonnet">
+<defs>
+<radialGradient id="m" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#d9dee6"/><stop offset=".7" stop-color="#8a94a3"/><stop offset="1" stop-color="#4b5463"/></radialGradient>
+<radialGradient id="w" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#f6c431"/><stop offset="1" stop-color="#b98200"/></radialGradient>
+</defs>
+<ellipse cx="110" cy="84" rx="100" ry="5" fill="#000" opacity=".12"/>
+<g><circle cx="45" cy="45" r="38" fill="url(#m)"/><path d="M12 30c20 10 46 10 66 0M12 60c20-10 46-10 66 0" fill="none" stroke="#3b4350" stroke-width="2.2" opacity=".55"/></g>
+<g><circle cx="168" cy="45" r="38" fill="url(#m)"/><path d="M168 7c-12 20-12 56 0 76M150 10c-8 22-8 48 0 70" fill="none" stroke="#3b4350" stroke-width="2.2" opacity=".55"/></g>
+<circle cx="108" cy="72" r="12" fill="url(#w)"/>
+</svg>

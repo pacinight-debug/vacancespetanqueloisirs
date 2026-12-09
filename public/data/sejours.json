@@ -11,7 +11,7 @@
           "prix_nuit_sup": 55
         },
         {
-          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle ",
+          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle",
           "chambre": "individuelle",
           "nuits": 4,
           "prix": 480,
@@ -20,7 +20,7 @@
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre triple",
           "chambre": "triple",
-          "nuits": 5,
+          "nuits": 4,
           "prix_nuit_sup": 55,
           "prix": 360
         }
@@ -51,7 +51,14 @@
         "Pension complète Repas sous forme de buffet",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "nuits_avant": 2,
+      "nuits_apres": 0,
+      "equipes": "veterans",
+      "alerte_fr": "Attention : un festival de musique a lieu à Santa Susanna juste avant le séjour. Les nuits en plus risquent d'être bruyantes.",
+      "alerte_en": "Please note: a music festival takes place in Santa Susanna just before the holiday. Extra nights may be noisy.",
+      "rubriques": [],
+      "remplacant": true
     },
     {
       "formules": [
@@ -130,7 +137,14 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "nuits_avant": 2,
+      "nuits_apres": 0,
+      "equipes": "aucune",
+      "alerte_fr": "",
+      "alerte_en": "",
+      "rubriques": [],
+      "remplacant": false
     },
     {
       "formules": [
@@ -185,7 +199,14 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "nuits_avant": 1,
+      "nuits_apres": 1,
+      "equipes": "doublette",
+      "alerte_fr": "",
+      "alerte_en": "",
+      "rubriques": [],
+      "remplacant": false
     },
     {
       "formules": [
@@ -240,7 +261,14 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "nuits_avant": 2,
+      "nuits_apres": 2,
+      "equipes": "aucune",
+      "alerte_fr": "",
+      "alerte_en": "",
+      "rubriques": [],
+      "remplacant": false
     },
     {
       "formules": [
@@ -319,7 +347,14 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "nuits_avant": 2,
+      "nuits_apres": 0,
+      "equipes": "aucune",
+      "alerte_fr": "",
+      "alerte_en": "",
+      "rubriques": [],
+      "remplacant": false
     },
     {
       "formules": [
@@ -332,16 +367,16 @@
           "prix_nuit_sup": 55
         },
         {
-          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle ",
+          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle",
           "chambre": "individuelle",
-          "nuits": 5,
+          "nuits": 4,
           "prix": 480,
           "prix_nuit_sup": 80
         },
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre triple",
           "chambre": "triple",
-          "nuits": 5,
+          "nuits": 4,
           "prix": 360,
           "prix_nuit_sup": 55
         }
@@ -372,7 +407,14 @@
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL",
         "Pension complète Repas sous forme de buffet"
-      ]
+      ],
+      "nuits_avant": 2,
+      "nuits_apres": 0,
+      "equipes": "veterans",
+      "alerte_fr": "",
+      "alerte_en": "",
+      "rubriques": [],
+      "remplacant": true
     }
   ]
 }
