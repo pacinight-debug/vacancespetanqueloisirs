@@ -13,5 +13,5 @@
   "taxe_fr": "La taxe de séjour est à régler directement à l'hôtel.",
   "taxe_en": "The tourist tax is paid directly at the hotel.",
   "brevo_expiration": "2027-12-09",
-  "envoi_brevo": false
+  "envoi_brevo": true
 }
