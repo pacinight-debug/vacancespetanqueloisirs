@@ -207,11 +207,11 @@
         }
       ],
       "complet": false,
-      "dotation": "6 000 € (base 128 équipes)",
-      "description_en": "",
+      "dotation": "6 000 € ",
+      "description_en": "5 days / 4 nights with full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nSelected competitions: Mixed Doubles\n\nTotal prize pool: €6,000",
       "actif": true,
       "date_debut": "2027-06-14",
-      "description_fr": "teest",
+      "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours choisis Doublettes Mixtes\n\nDotation : 6 000 € ",
       "organisateur": "APE",
       "titre_en": "Holiday no. 2 — 8th Golden Bowl, mixed doubles",
       "cheque_ordre": "APE",
@@ -219,16 +219,16 @@
       "date_fin": "2027-06-18",
       "id": "sejour-2-bol-or-doublettes-mixtes-juin-2027",
       "image": "/assets/img/photos/concours-action.jpg",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 6 000 € (base 128 équipes).",
+      "resume_en": "5 days / 4 nights with full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nSelected competitions: Mixed Doubles\n\nTotal prize pool: €6,000",
       "inclus_en": [
         "Accommodation at Hotel Don Angel, Santa Susanna",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 6 000 € (base 128 équipes).",
+      "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours choisis Doublettes Mixtes\n\nDotation : 6 000 € ",
       "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
