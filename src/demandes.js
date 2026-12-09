@@ -166,7 +166,9 @@ export async function creerDemande(request, env) {
   // E-mails (une erreur d'envoi ne fait pas perdre la demande)
   const ctx = { d, voy, detail, s, cfg, origin };
   const to = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
-  const [okAdmin, okClient] = await Promise.all([
+  // Brevo n'envoie que si « envoi_brevo » est coché dans Réglages (sinon : secours Web3Forms côté navigateur)
+  const viaBrevo = cfg.envoi_brevo === true;
+  const [okAdmin, okClient] = !viaBrevo ? [false, false] : await Promise.all([
     sendMail(env, { to, replyTo: email, subject: `Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, html: mailAdmin(ctx) }),
     sendMail(env, { to: email, replyTo: to, subject: langue === "en" ? `Your booking request ${dossier} — Vacances Pétanque Loisirs` : `Votre demande ${dossier} — Vacances Pétanque Loisirs`, html: mailClient(ctx) }),
   ]);
@@ -333,9 +335,10 @@ function loginForm(error) {
 }
 
 async function brevoBandeau(env, url) {
-  if (!env.BREVO_API_KEY) return `<div class="card muted">✉️ Envoi des e-mails par Brevo : pas encore branché (les demandes partent par Web3Forms).</div>`;
-  let exp = "";
-  try { exp = ((await (await env.ASSETS.fetch(new Request(url.origin + "/data/reglages.json"))).json()) || {}).brevo_expiration || ""; } catch { /* rien */ }
+  let cfg = {};
+  try { cfg = (await (await env.ASSETS.fetch(new Request(url.origin + "/data/reglages.json"))).json()) || {}; } catch { /* rien */ }
+  if (!env.BREVO_API_KEY || cfg.envoi_brevo !== true) return `<div class="card muted">✉️ Envoi des e-mails par Brevo : pas encore activé (les demandes partent par Web3Forms).${env.BREVO_API_KEY ? " La clé Brevo est en place." : ""}</div>`;
+  const exp = cfg.brevo_expiration || "";
   const ping = await etat(env, "brevo_ping");
   const jours = exp ? Math.ceil((new Date(exp + "T12:00:00Z") - Date.now()) / 864e5) : null;
   const alerte = (jours != null && jours <= 30) || (ping && !ping.ok);

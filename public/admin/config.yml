@@ -546,6 +546,12 @@ collections:
       format: YYYY-MM-DD
       picker_utc: true
       required: false
+    - name: envoi_brevo
+      label: Envoyer les e-mails avec Brevo
+      hint: 'À cocher seulement quand le domaine est authentifié dans Brevo. Décoché : les demandes partent par Web3Forms.'
+      widget: boolean
+      default: false
+      required: false
   - name: chambres
     label: Types de chambre
     file: public/data/chambres.json
