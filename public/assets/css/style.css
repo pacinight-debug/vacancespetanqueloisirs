@@ -217,7 +217,7 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
 @media (max-width:900px){.detail-cols{grid-template-columns:1fr}}
 
 /* Galerie */
-.gal{position:fixed;inset:0;z-index:100;background:rgba(4,14,34,.92);display:none;overflow:auto;padding:20px}
+.gal{position:fixed;inset:0;z-index:100;background:rgba(4,14,34,.97);display:none;overflow:auto;padding:20px}
 .gal.open{display:block}
 .gal-in{max-width:1100px;margin:0 auto;color:#fff}
 .gal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
