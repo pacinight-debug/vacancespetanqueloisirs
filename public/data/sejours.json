@@ -263,10 +263,10 @@
       ],
       "complet": false,
       "dotation": "5 210 €",
-      "description_en": "",
+      "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna (Costa Brava)\n\nTournament: 16-round competition (triples, rotating teammates)\n\nTotal prize pool: €5,210",
       "actif": true,
       "date_debut": "2027-06-18",
-      "description_fr": "test",
+      "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours mélée tournantes triplettes 16 parties \n\nDotation : 5 210 €.",
       "organisateur": "APE",
       "titre_en": "Holiday no. 3 — 9th Marathon, rotating triples",
       "cheque_ordre": "APE",
@@ -274,16 +274,16 @@
       "date_fin": "2027-06-22",
       "id": "sejour-3-marathon-triplettes-juin-2027",
       "image": "/assets/img/photos/hotel-reception.jpg",
-      "resume_en": "5 days / 4 nights, full board, in Santa Susanna. Prize money: 5 210 €.",
+      "resume_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna (Costa Brava)\n\nTournament: 16-round competition (triples, rotating teammates)\n\nTotal prize pool: €5,210",
       "inclus_en": [
         "Accommodation at Hotel Don Angel, Santa Susanna",
         "Full board",
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
-      "resume_fr": "5 jours / 4 nuits en pension complète à Santa Susanna. Dotation : 5 210 €.",
+      "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna (Costa Brava)\n\nConcours mélée tournantes triplettes 16 parties \n\nDotation : 5 210 €.",
       "inclus_fr": [
-        "Hébergement à l'hôtel Don Angel, Santa Susanna",
+        "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
