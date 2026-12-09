@@ -1,4 +1,6 @@
-// Petit serveur Cloudflare : sert le site et gère la connexion à l'espace admin.
+// Petit serveur Cloudflare : sert le site, enregistre les demandes (src/demandes.js)
+// et gère la connexion à l'espace admin.
+// Envoi des e-mails : secret BREVO_API_KEY (Brevo). Base de données : binding DB (D1).
 //
 // Deux modes de connexion à l'admin :
 //  1. E-mail + mot de passe (prioritaire si ces 3 secrets existent dans Cloudflare) :
@@ -6,6 +8,8 @@
 //     ADMIN_PASSWORD = mot de passe de l'admin
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
+import { creerDemande, adminDemandes } from "./demandes.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -13,6 +17,13 @@ export default {
     if (url.hostname === "vacancespetanqueloisirs.com") {
       url.hostname = "www.vacancespetanqueloisirs.com";
       return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === "/api/demande" && request.method === "POST") return creerDemande(request, env);
+    if (url.pathname.startsWith("/admin/demandes")) {
+      return adminDemandes(request, env, url, async (email, password) => {
+        const allowed = String(env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+        return Boolean(env.ADMIN_PASSWORD) && allowed.includes(email) && (await sameText(password, String(env.ADMIN_PASSWORD)));
+      });
     }
     if (url.pathname === "/api/auth") return passwordMode(env) ? loginPage("") : auth(url, env);
     if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);

@@ -25,7 +25,7 @@
       f_total: "Total estimé", f_stay: "Séjour", f_extra: "Nuits supplémentaires",
       f_send: "Envoyer ma demande", f_print: "Imprimer (réservation par chèque)", f_copy: "Copier le récap",
       f_sending: "Envoi en cours…",
-      f_ok: function (n) { return "Merci ! Votre demande n° " + n + " a bien été envoyée. Nous revenons vers vous très vite."; },
+      f_ok: function (n) { return "Merci ! Votre demande n° " + n + " a bien été envoyée. Nous revenons vers vous très vite. Un récapitulatif vous est envoyé par e-mail (pensez à vérifier vos spams)."; },
       f_err: "L'envoi a échoué. Réessayez ou écrivez-nous directement à ",
       f_err_fields: "Merci de remplir tous les champs obligatoires (*).",
       f_copied: "Récapitulatif copié !",
@@ -60,7 +60,7 @@
       f_total: "Estimated total", f_stay: "Holiday", f_extra: "Extra nights",
       f_send: "Send my request", f_print: "Print (pay by cheque)", f_copy: "Copy summary",
       f_sending: "Sending…",
-      f_ok: function (n) { return "Thank you! Your request no. " + n + " has been sent. We will get back to you very soon."; },
+      f_ok: function (n) { return "Thank you! Your request no. " + n + " has been sent. We will get back to you very soon. A summary is on its way to your inbox (please check your spam folder)."; },
       f_err: "Sending failed. Please try again or email us at ",
       f_err_fields: "Please fill in all required fields (*).",
       f_copied: "Summary copied!",
@@ -331,17 +331,36 @@
         "Langue du visiteur": lang.toUpperCase(),
         "Récapitulatif complet": recap()
       };
-      fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (!j.success) throw new Error(j.message);
-          msg("ok", t("f_ok")(dossier)); btn.innerHTML = "✔";
+      function fail() {
+        var mail = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
+        msg("err", t("f_err") + '<a style="color:#fff" href="mailto:' + mail + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + mail + "</a>");
+        btn.disabled = false; btn.innerHTML = label;
+      }
+      function done(num) { if (num) dossier = num; compute(); msg("ok", t("f_ok")(dossier)); btn.innerHTML = "✔"; }
+      function viaWeb3Forms() { // secours tant que la base n'est pas branchée
+        if (!cfg.web3forms_cle || cfg.web3forms_cle === "A_REMPLACER") return fail();
+        fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (!j.success) throw new Error(j.message); done(); })
+          .catch(fail);
+      }
+      var demande = {
+        dossier: dossier, sejour: c.s.id, formule: selF.value, anticipee: c.early, personnes: c.n, chambres: f.chambres.value,
+        participants: Array.prototype.map.call(box.querySelectorAll(".pp"), function (d, i) {
+          return { nom: f["p" + i + "_nom"].value, prenom: f["p" + i + "_prenom"].value, tel: f["p" + i + "_tel"].value };
+        }),
+        email: f.email.value, club: f.club.value, message: f.message.value, consentement: f.consentement.checked, langue: lang, botcheck: f.botcheck.checked
+      };
+      fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) })
+        .then(function (r) {
+          if (r.status === 503 || r.status === 404 || r.status >= 500) return viaWeb3Forms();
+          return r.json().then(function (j) {
+            if (j.ok) return done(j.dossier);
+            if (j.error === "champs") { msg("err", t("f_err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
+            fail();
+          });
         })
-        .catch(function () {
-          var mail = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
-          msg("err", t("f_err") + '<a style="color:#fff" href="mailto:' + mail + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + mail + "</a>");
-          btn.disabled = false; btn.innerHTML = label;
-        });
+        .catch(viaWeb3Forms);
     });
 
     fillFormules(); syncParticipants(); compute();

@@ -3,6 +3,12 @@
   "name": "vacancespetanqueloisirs",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "vpl-demandes" }
+  ],
+  "vars": {
+    "MAIL_FROM": "contact@vacancespetanqueloisirs.com"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
