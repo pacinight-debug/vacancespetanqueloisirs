@@ -1,9 +1,9 @@
 {
   "bandeau": {
     "bouton_fr": "Découvrir nos séjours pétanque",
-    "texte_en": "**Petanque** holidays in a friendly atmosphere: tournaments, relaxation and Costa Brava sunshine, at Hotel Don Angel in Santa Susanna.",
+    "texte_en": "**Petanque** holidays in a friendly atmosphere: tournaments, relaxation and Costa Brava sunshine, at Hotel Don Angel 3* in Santa Susanna.",
     "titre_script_en": "in Spain!",
-    "texte_fr": "Des séjours **pétanque** dans une ambiance conviviale : concours, détente et soleil de la Costa Brava, à l'hôtel Don Angel de Santa Susanna.",
+    "texte_fr": "Des séjours **pétanque** dans une ambiance conviviale : concours, détente et soleil de la Costa Brava, à l'hôtel Don Angel 3* de Santa Susanna.",
     "titre_script_fr": "en Espagne !",
     "titre_en": "Your petanque holidays,",
     "titre_fr": "Vos vacances pétanque,",
@@ -23,8 +23,8 @@
   "titre_sejours_en": "Petanque Holidays 2027",
   "points": [
     {
-      "fr": "Pension complète",
-      "en": "Full board"
+      "fr": "Pension complète repas sous forme de buffet à volonté",
+      "en": "Full board with all-you-can-eat buffet-style meals"
     },
     {
       "fr": "Concours de pétanque et animations",
