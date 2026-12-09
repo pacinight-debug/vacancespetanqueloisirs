@@ -7,7 +7,8 @@
           "libelle_en": "5 days / 4 nights — Double room",
           "chambre": "double",
           "nuits": 4,
-          "prix": 380
+          "prix": 380,
+          "prix_nuit_sup": 55
         },
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle ",
