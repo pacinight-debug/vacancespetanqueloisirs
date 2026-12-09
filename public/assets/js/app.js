@@ -7,7 +7,7 @@
     fr: {
       nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver",
       tagline: "Séjours pétanque • Concours • Convivialité",
-      per_pers: "€/pers.", base_double: "base chambre double", see: "Voir le séjour", full: "Complet",
+      per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", see_full: "Voir le séjour", full: "Complet",
       no_sejour: "Aucun séjour pétanque n'est ouvert à la réservation pour le moment. Revenez bientôt !",
       from_to: function (a, b) { return "Du " + a + " au " + b; },
       days_nights: function (n) { return (n + 1) + " jours / " + n + " nuit" + (n > 1 ? "s" : ""); },
@@ -55,7 +55,7 @@
     en: {
       nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book",
       tagline: "Petanque holidays • Tournaments • Friendship",
-      per_pers: "€/person", base_double: "based on a double room", see: "View holiday", full: "Fully booked",
+      per_pers: "€/person", base_double: "based on a double room", see: "Book", see_full: "View holiday", full: "Fully booked",
       no_sejour: "No petanque holiday is open for booking at the moment. Check back soon!",
       from_to: function (a, b) { return a + " to " + b; },
       days_nights: function (n) { return (n + 1) + " days / " + n + " night" + (n > 1 ? "s" : ""); },
@@ -280,7 +280,7 @@
         '<span class="dates">📅 ' + range(s.date_debut, s.date_fin) + "</span>" +
         '<div class="md">' + md(L(s, "resume")) + "</div>" +
         prixBaseHTML(s, "price-from") +
-        '<span class="btn btn-navy" style="align-self:flex-start;margin-top:8px">' + t("see") + " →</span>" +
+        '<span class="btn btn-yellow" style="align-self:flex-start;margin-top:8px">' + t(s.complet ? "see_full" : "see") + " →</span>" +
         "</div></a>";
     }).join("");
   }
