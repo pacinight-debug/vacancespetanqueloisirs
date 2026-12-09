@@ -1,6 +1,8 @@
 {
   "sejours": [
     {
+      "alerte_fr": "Attention : un festival de musique a lieu à Santa Susanna juste avant le séjour. Les nuits en plus risquent d'être bruyantes.",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -28,9 +30,12 @@
       "complet": false,
       "dotation": "12 110 €",
       "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nMen’s Triples tournament (ages 55+) / Women’s Doubles tournament (ages 50+)\n\nTotal prize pool: €12,110",
+      "remplacant": true,
       "actif": true,
       "date_debut": "2027-04-26",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans / Concours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
+      "nuits_apres": 0,
+      "nuits_avant": 2,
       "organisateur": "APE",
       "titre_en": "1st Veterans' Golden Bowl",
       "cheque_ordre": "APE",
@@ -45,22 +50,19 @@
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "equipes": "veterans",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans \nConcours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
+      "alerte_en": "Please note: a music festival takes place in Santa Susanna just before the holiday. Extra nights may be noisy.",
       "inclus_fr": [
         "Hébergement Hôtel  DON ANGEL 3* à Santa Susanna (Costa Brava)",
         "Pension complète Repas sous forme de buffet",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "nuits_avant": 2,
-      "nuits_apres": 0,
-      "equipes": "veterans",
-      "alerte_fr": "Attention : un festival de musique a lieu à Santa Susanna juste avant le séjour. Les nuits en plus risquent d'être bruyantes.",
-      "alerte_en": "Please note: a music festival takes place in Santa Susanna just before the holiday. Extra nights may be noisy.",
-      "rubriques": [],
-      "remplacant": true
+      ]
     },
     {
+      "alerte_fr": "",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -114,9 +116,12 @@
       "complet": false,
       "dotation": "9 320 € ",
       "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nVarious competitions: Mixed, selected-partner, and rotating-partner formats\n\nPrizes: €9,320",
+      "remplacant": false,
       "actif": true,
       "date_debut": "2027-05-14",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
+      "nuits_apres": 0,
+      "nuits_avant": 2,
       "organisateur": "VPL",
       "titre_en": "Holiday no. 1 — Rotating mixed teams",
       "cheque_ordre": "VPL",
@@ -131,22 +136,19 @@
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "equipes": "aucune",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
+      "alerte_en": "",
       "inclus_fr": [
         "Hébergement à l'hôtel Don Angel 3*, Santa Susanna (costa brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "nuits_avant": 2,
-      "nuits_apres": 0,
-      "equipes": "aucune",
-      "alerte_fr": "",
-      "alerte_en": "",
-      "rubriques": [],
-      "remplacant": false
+      ]
     },
     {
+      "alerte_fr": "",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -176,9 +178,12 @@
       "complet": false,
       "dotation": "6 000 € ",
       "description_en": "5 days / 4 nights with full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nSelected competitions: Mixed Doubles\n\nTotal prize pool: €6,000",
+      "remplacant": false,
       "actif": true,
       "date_debut": "2027-06-14",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours choisis Doublettes Mixtes\n\nDotation : 6 000 € ",
+      "nuits_apres": 1,
+      "nuits_avant": 1,
       "organisateur": "APE",
       "titre_en": "Holiday no. 2 — 8th Golden Bowl, mixed doubles",
       "cheque_ordre": "APE",
@@ -193,22 +198,19 @@
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "equipes": "doublette",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours choisis Doublettes Mixtes\n\nDotation : 6 000 € ",
+      "alerte_en": "",
       "inclus_fr": [
         "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "nuits_avant": 1,
-      "nuits_apres": 1,
-      "equipes": "doublette",
-      "alerte_fr": "",
-      "alerte_en": "",
-      "rubriques": [],
-      "remplacant": false
+      ]
     },
     {
+      "alerte_fr": "",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -238,9 +240,12 @@
       "complet": false,
       "dotation": "5 210 €",
       "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna (Costa Brava)\n\nTournament: 16-round competition (triples, rotating teammates)\n\nTotal prize pool: €5,210",
+      "remplacant": false,
       "actif": true,
       "date_debut": "2027-06-18",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours mélée tournantes triplettes 16 parties \n\nDotation : 5 210 €.",
+      "nuits_apres": 2,
+      "nuits_avant": 2,
       "organisateur": "APE",
       "titre_en": "Holiday no. 3 — 9th Marathon, rotating triples",
       "cheque_ordre": "APE",
@@ -255,22 +260,19 @@
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "equipes": "aucune",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna (Costa Brava)\n\nConcours mélée tournantes triplettes 16 parties \n\nDotation : 5 210 €.",
+      "alerte_en": "",
       "inclus_fr": [
         "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "nuits_avant": 2,
-      "nuits_apres": 2,
-      "equipes": "aucune",
-      "alerte_fr": "",
-      "alerte_en": "",
-      "rubriques": [],
-      "remplacant": false
+      ]
     },
     {
+      "alerte_fr": "",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -324,9 +326,12 @@
       "complet": false,
       "dotation": "9 320 € ",
       "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nVarious competitions: Mixed, selected-partner, and rotating-partner formats\n\nPrizes: €9,320",
+      "remplacant": false,
       "actif": true,
       "date_debut": "2027-09-06",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
+      "nuits_apres": 0,
+      "nuits_avant": 2,
       "organisateur": "VPL",
       "titre_en": "Holiday no. 4 — Rotating mixed teams",
       "cheque_ordre": "VPL",
@@ -341,22 +346,19 @@
         "Petanque tournament with prize money",
         "Friendly atmosphere and VPL spirit"
       ],
+      "equipes": "aucune",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours divers : Mixte, choisis et mélée tournante\n\nDotations : 9 320 €",
+      "alerte_en": "",
       "inclus_fr": [
         "Hébergement à l'hôtel Don Angel 3* Santa Susanna (Costa Brava)",
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "nuits_avant": 2,
-      "nuits_apres": 0,
-      "equipes": "aucune",
-      "alerte_fr": "",
-      "alerte_en": "",
-      "rubriques": [],
-      "remplacant": false
+      ]
     },
     {
+      "alerte_fr": "",
+      "rubriques": [],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
@@ -384,9 +386,12 @@
       "complet": false,
       "dotation": "12 110€",
       "description_en": "5 days / 4 nights, full board\n\nHotel DON ANGEL 3*, Santa Susanna\n\nMen’s Triples tournament (ages 55+) / Women’s Doubles tournament (ages 50+)\n\nTotal prize pool: €12,110",
+      "remplacant": true,
       "actif": true,
       "date_debut": "2027-10-25",
       "description_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans \nConcours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
+      "nuits_apres": 0,
+      "nuits_avant": 2,
       "organisateur": "APE",
       "titre_en": "3rd Veterans' Grand Prix",
       "cheque_ordre": "APE",
@@ -401,20 +406,15 @@
         "Friendly atmosphere and VPL spirit",
         "Full board"
       ],
+      "equipes": "veterans",
       "resume_fr": "5 jours / 4 nuits en pension complète\n\nHôtel DON ANGEL 3*  Santa Susanna\n\nConcours Masculin Triplettes + de 55ans \nConcours Féminin doublettes + de 50ans\n\nDotation : 12 110 €.",
+      "alerte_en": "",
       "inclus_fr": [
         "Hébergement à Santa Susanna (Costa Brava)",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL",
         "Pension complète Repas sous forme de buffet"
-      ],
-      "nuits_avant": 2,
-      "nuits_apres": 0,
-      "equipes": "veterans",
-      "alerte_fr": "",
-      "alerte_en": "",
-      "rubriques": [],
-      "remplacant": true
+      ]
     }
   ]
 }
