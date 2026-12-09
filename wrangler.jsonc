@@ -6,6 +6,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "vpl-demandes" }
   ],
+  // Garde les variables ajoutées dans le tableau de bord Cloudflare lors de chaque mise en ligne
+  "keep_vars": true,
   "vars": {
     "MAIL_FROM": "contact@vacancespetanqueloisirs.com"
   },
