@@ -175,6 +175,24 @@ export async function creerDemande(request, env) {
   return json({ ok: true, dossier, mail: okAdmin, total });
 }
 
+/* ---------- Clé Brevo : appel hebdomadaire pour éviter l'expiration après 90 jours d'inactivité ---------- */
+async function etat(env, cle, valeur) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS etat (cle TEXT PRIMARY KEY, valeur TEXT)").run();
+  if (valeur === undefined) { const r = await env.DB.prepare("SELECT valeur FROM etat WHERE cle = ?").bind(cle).first(); return r ? JSON.parse(r.valeur) : null; }
+  await env.DB.prepare("INSERT INTO etat (cle, valeur) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur").bind(cle, JSON.stringify(valeur)).run();
+}
+export async function brevoKeepAlive(env) {
+  if (!env.BREVO_API_KEY) return null;
+  let status = 0;
+  try {
+    const r = await fetch("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1", { headers: { "api-key": env.BREVO_API_KEY, Accept: "application/json" } });
+    status = r.status;
+  } catch (e) { console.log("Brevo ping", String(e)); }
+  const res = { date: new Date().toISOString(), ok: status >= 200 && status < 300, status };
+  if (env.DB) await etat(env, "brevo_ping", res);
+  return res;
+}
+
 async function sendMail(env, { to, replyTo, subject, html }) {
   if (!env.BREVO_API_KEY) return false;
   const from = env.MAIL_FROM || "contact@vacancespetanqueloisirs.com";
@@ -314,6 +332,21 @@ function loginForm(error) {
 <button type="submit" style="width:100%">Se connecter</button></form>`);
 }
 
+async function brevoBandeau(env, url) {
+  if (!env.BREVO_API_KEY) return `<div class="card muted">✉️ Envoi des e-mails par Brevo : pas encore branché (les demandes partent par Web3Forms).</div>`;
+  let exp = "";
+  try { exp = ((await (await env.ASSETS.fetch(new Request(url.origin + "/data/reglages.json"))).json()) || {}).brevo_expiration || ""; } catch { /* rien */ }
+  const ping = await etat(env, "brevo_ping");
+  const jours = exp ? Math.ceil((new Date(exp + "T12:00:00Z") - Date.now()) / 864e5) : null;
+  const alerte = (jours != null && jours <= 30) || (ping && !ping.ok);
+  const lignes = [
+    exp ? `Clé Brevo valable jusqu'au <b>${fr(exp)}</b> (${jours > 0 ? `dans ${jours} jours` : "<b>expirée</b>"}). Avant cette date, créez une nouvelle clé dans Brevo et remplacez le secret BREVO_API_KEY dans Cloudflare.` : "Date d'expiration de la clé Brevo non renseignée (Admin › Réglages).",
+    ping ? `Dernier contrôle automatique : ${fr(ping.date.slice(0, 10))} — ${ping.ok ? "✅ clé active" : `❌ clé refusée (code ${ping.status}) : vérifiez-la dans Brevo`}.` : "Contrôle automatique chaque lundi (garde la clé active).",
+  ];
+  return `<div class="card${alerte ? " warn" : ""}">✉️ ${lignes.join("<br>")}
+<form method="post" action="/admin/demandes/brevo" style="display:inline"><button type="submit" style="margin-top:8px">Tester la clé maintenant</button></form></div>`;
+}
+
 /* ---------- /admin/demandes ---------- */
 export async function adminDemandes(request, env, url, checkPassword) {
   const path = url.pathname.replace(/\/+$/, "");
@@ -343,6 +376,11 @@ export async function adminDemandes(request, env, url, checkPassword) {
       if (STATUTS.some(([k]) => k === st)) await env.DB.prepare("UPDATE demandes SET statut = ?, note = ? WHERE id = ?").bind(st, cleanText(f.get("note"), 1000), id).run();
     }
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes" + (f.get("retour") ? "?statut=" + encodeURIComponent(f.get("retour")) : "") } });
+  }
+
+  if (path === "/admin/demandes/brevo" && request.method === "POST") {
+    await brevoKeepAlive(env);
+    return new Response(null, { status: 303, headers: { Location: "/admin/demandes" } });
   }
 
   if (path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
@@ -393,5 +431,5 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 <button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`;
   }).join("");
 
-  return page("Demandes de réservation", filters + (cards || `<p class="card muted">Aucune demande${filtre ? " avec ce statut" : ""} pour le moment.</p>`));
+  return page("Demandes de réservation", (await brevoBandeau(env, url)) + filters + (cards || `<p class="card muted">Aucune demande${filtre ? " avec ce statut" : ""} pour le moment.</p>`));
 }

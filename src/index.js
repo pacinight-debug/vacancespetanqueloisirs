@@ -8,7 +8,7 @@
 //     ADMIN_PASSWORD = mot de passe de l'admin
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
-import { creerDemande, adminDemandes } from "./demandes.js";
+import { creerDemande, adminDemandes, brevoKeepAlive } from "./demandes.js";
 
 export default {
   async fetch(request, env) {
@@ -29,6 +29,10 @@ export default {
     if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);
     if (url.pathname === "/api/callback") return callback(request, url, env);
     return env.ASSETS.fetch(request);
+  },
+  // Chaque lundi : petit appel à Brevo pour que la clé ne s'éteigne pas après 90 jours sans envoi
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(brevoKeepAlive(env));
   },
 };
 

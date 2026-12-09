@@ -9,6 +9,7 @@
   "vars": {
     "MAIL_FROM": "contact@vacancespetanqueloisirs.com"
   },
+  "triggers": { "crons": ["0 7 * * 1"] },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

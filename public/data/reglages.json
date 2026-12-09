@@ -11,5 +11,6 @@
   "annulation_fr": "Annulation gratuite plus de 15 jours avant le départ. Dans les 15 jours précédant le séjour, 20 % du prix seront facturé.",
   "annulation_en": "Free cancellation more than 15 days before departure. Within 15 days of the holiday, 20% of the price is charged.",
   "taxe_fr": "La taxe de séjour est à régler directement à l'hôtel.",
-  "taxe_en": "The tourist tax is paid directly at the hotel."
+  "taxe_en": "The tourist tax is paid directly at the hotel.",
+  "brevo_expiration": "2027-12-09"
 }

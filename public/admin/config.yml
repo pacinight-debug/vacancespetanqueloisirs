@@ -537,6 +537,15 @@ collections:
     - name: web3forms_cle
       label: Clé Web3Forms (envoi de secours, ne pas modifier)
       widget: string
+    - name: brevo_expiration
+      label: Date d'expiration de la clé Brevo
+      hint: Date choisie à la création de la clé (1 an max). Rappel affiché dans la page Demandes 30 jours avant.
+      widget: datetime
+      date_format: DD/MM/YYYY
+      time_format: false
+      format: YYYY-MM-DD
+      picker_utc: true
+      required: false
   - name: chambres
     label: Types de chambre
     file: public/data/chambres.json
