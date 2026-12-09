@@ -346,7 +346,7 @@
     box.innerHTML = '<div class="resa"><form id="resa" novalidate>' +
       '<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">' +
       '<section class="step"><h3><span class="n">1</span>' + t("s_sejour") + "</h3>" +
-      (locked ? '<div class="lock">🔒 <div>' + esc(L(locked, "titre")) + "<small>" + esc(range(locked.date_debut, locked.date_fin)) + " · " + t("lock_hint") + "</small></div></div>"
+      (locked ? '<div class="lock"><div>' + esc(L(locked, "titre")) + "<small>" + esc(range(locked.date_debut, locked.date_fin)) + "</small></div></div>"
         : '<label class="l" for="r-sej">' + t("sejour_label") + '</label><select id="r-sej"><option value="">' + t("choose") + "</option>" +
           open.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(L(s, "titre")) + " (" + fmtDate(s.date_debut) + ")</option>"; }).join("") + "</select>") +
       "</section>" +
