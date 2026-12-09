@@ -337,12 +337,13 @@
         btn.disabled = false; btn.innerHTML = label;
       }
       function done(num) { if (num) dossier = num; compute(); msg("ok", t("f_ok")(dossier)); btn.innerHTML = "✔"; }
-      function viaWeb3Forms() { // secours tant que la base n'est pas branchée
-        if (!cfg.web3forms_cle || cfg.web3forms_cle === "A_REMPLACER") return fail();
+      function viaWeb3Forms(onFail) { // secours si la base ou l'envoi d'e-mail ne répond pas
+        onFail = typeof onFail === "function" ? onFail : fail;
+        if (!cfg.web3forms_cle || cfg.web3forms_cle === "A_REMPLACER") return onFail();
         fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
           .then(function (r) { return r.json(); })
           .then(function (j) { if (!j.success) throw new Error(j.message); done(); })
-          .catch(fail);
+          .catch(function () { onFail(); });
       }
       var demande = {
         dossier: dossier, sejour: c.s.id, formule: selF.value, anticipee: c.early, personnes: c.n, chambres: f.chambres.value,
@@ -355,6 +356,7 @@
         .then(function (r) {
           if (r.status === 503 || r.status === 404 || r.status >= 500) return viaWeb3Forms();
           return r.json().then(function (j) {
+            if (j.ok && j.mail === false) { dossier = j.dossier; payload["N° dossier"] = dossier; payload.subject = payload.subject.replace(/VPL-\d{4}-[A-Z0-9]{5}/, dossier); return viaWeb3Forms(function () { done(); }); }
             if (j.ok) return done(j.dossier);
             if (j.error === "champs") { msg("err", t("f_err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
             fail();

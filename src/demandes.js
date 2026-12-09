@@ -108,7 +108,7 @@ export async function creerDemande(request, env) {
   ]);
   await env.DB.prepare("UPDATE demandes SET mail_admin = ?, mail_client = ? WHERE dossier = ?").bind(okAdmin ? 1 : 0, okClient ? 1 : 0, dossier).run();
 
-  return json({ ok: true, dossier });
+  return json({ ok: true, dossier, mail: okAdmin });
 }
 
 async function sendMail(env, { to, replyTo, subject, html }) {
