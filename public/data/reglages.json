@@ -1,14 +1,14 @@
 {
   "email_contact": "contact@vacancespetanqueloisirs.com",
-  "telephone": "",
+  "telephone": "0620997074",
   "web3forms_cle": "d0f38659-33b5-4c16-b86c-39b9ff2991d7",
   "cheque_ordre": "VPL",
   "cheque_adresse": "Fabienne ALBENTOSA - 12, Lotissement « Les Vignes » - 13130 BERRE L'ÉTANG",
   "mention_fr": "Les places étant limitées, l'inscription est confirmée à réception du paiement.",
   "mention_en": "Places are limited: your booking is confirmed once payment is received.",
-  "paiement_fr": "Pas de paiement en ligne. Règlement par chèque : un chèque pour la totalité, plusieurs chèques (le dernier encaissé au plus tard 6 semaines avant le départ), ou un acompte par chèque de 100 € minimum et le solde en espèces sur place.",
-  "paiement_en": "No online payment. Payment by cheque: one cheque for the full amount, several cheques (the last one cashed no later than 6 weeks before departure), or a deposit cheque of at least €100 with the balance paid in cash on site.",
-  "annulation_fr": "Annulation gratuite plus de 15 jours avant le départ. Dans les 15 jours précédant le séjour, 20 % du prix est facturé.",
+  "paiement_fr": "Règlement par chèque : un chèque pour la totalité; plusieurs chèques (le dernier encaissé au plus tard 6 semaines avant le départ); ou un acompte par chèque de 100 € minimum par personne et le solde en espèces sur place.",
+  "paiement_en": "Payment by cheque: one cheque for the full amount, several cheques (the last one cashed no later than 6 weeks before departure), or a deposit cheque of at least €100 with the balance paid in cash on site.",
+  "annulation_fr": "Annulation gratuite plus de 15 jours avant le départ. Dans les 15 jours précédant le séjour, 20 % du prix seront facturé.",
   "annulation_en": "Free cancellation more than 15 days before departure. Within 15 days of the holiday, 20% of the price is charged.",
   "taxe_fr": "La taxe de séjour est à régler directement à l'hôtel.",
   "taxe_en": "The tourist tax is paid directly at the hotel."
