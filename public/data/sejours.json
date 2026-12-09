@@ -8,6 +8,20 @@
           "chambre": "double",
           "nuits": 4,
           "prix": 380
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre Individuelle ",
+          "chambre": "individuelle",
+          "nuits": 4,
+          "prix": 480,
+          "prix_nuit_sup": 80
+        },
+        {
+          "libelle_fr": "5 jours / 4 nuits — Chambre triple",
+          "chambre": "triple",
+          "nuits": 5,
+          "prix_nuit_sup": 55,
+          "prix": 360
         }
       ],
       "complet": false,
