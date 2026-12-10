@@ -73,39 +73,55 @@
         if (/_fr$/.test(f.name)) return true;
         return /"name":"[^"]*_fr"/.test(JSON.stringify(f));
       }
-      var enCours = false;
+      var enCours = false, dernierCtx = null;
+      function lancer(ctx, toutes) {
+        if (enCours) return;
+        if (!toutes.length) { toast("Aucun texte français à traduire ici.", false); return; }
+        var vides = toutes.filter(function (p) { return !(typeof p.en === "string" && p.en.trim()); });
+        var liste = vides;
+        if (!vides.length) {
+          if (!confirm("Les textes anglais sont déjà remplis.\n\nOK : les retraduire à partir du français (ils seront remplacés).\nAnnuler : ne rien changer.")) return;
+          liste = toutes;
+        } else if (vides.length < toutes.length) {
+          liste = confirm(vides.length + " texte(s) anglais vide(s) seront remplis.\n\nOK : remplir seulement les vides.\nAnnuler : tout retraduire (remplace aussi les " + (toutes.length - vides.length) + " déjà remplis).") ? vides : toutes;
+        }
+        enCours = true;
+        toast("🌐 Traduction en cours (" + liste.length + " texte" + (liste.length > 1 ? "s" : "") + ")…", null);
+        fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ textes: liste.map(function (p) { return p.fr; }) }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("Erreur " + r.status)); return j; }); })
+          .then(function (j) {
+            var patch = [];
+            liste.forEach(function (p, i) { var t = j.traductions && j.traductions[i]; if (t) patch.push({ path: p.path, value: t }); });
+            var res = ctx.applyFieldPatch(patch);
+            var nb = res && res.applied ? res.applied.length : patch.length;
+            toast("✅ " + nb + " texte" + (nb > 1 ? "s" : "") + " traduit" + (nb > 1 ? "s" : "") + ". Relisez puis cliquez sur « Publier » pour enregistrer.", true);
+          })
+          .catch(function (e) { toast("Traduction impossible : " + e.message, false); })
+          .then(function () { enCours = false; });
+      }
       CMS.registerFieldAction({
         id: "vpl-traduire",
         label: "🌐 Traduire en anglais",
         title: "Remplit les textes anglais à partir du français (vous pouvez les corriger ensuite)",
-        isAvailable: function (ctx) { return aTraduire(ctx.field); },
-        onClick: function (ctx) {
-          if (enCours) return;
-          var toutes = trouver(ctx);
-          if (!toutes.length) { toast("Aucun texte français à traduire ici.", false); return; }
-          var vides = toutes.filter(function (p) { return !(typeof p.en === "string" && p.en.trim()); });
-          var liste = vides;
-          if (!vides.length) {
-            if (!confirm("Les textes anglais sont déjà remplis.\n\nOK : les retraduire à partir du français (ils seront remplacés).\nAnnuler : ne rien changer.")) return;
-            liste = toutes;
-          } else if (vides.length < toutes.length) {
-            liste = confirm(vides.length + " texte(s) anglais vide(s) seront remplis.\n\nOK : remplir seulement les vides.\nAnnuler : tout retraduire (remplace aussi les " + (toutes.length - vides.length) + " déjà remplis).") ? vides : toutes;
-          }
-          enCours = true;
-          toast("🌐 Traduction en cours (" + liste.length + " texte" + (liste.length > 1 ? "s" : "") + ")…", null);
-          fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ textes: liste.map(function (p) { return p.fr; }) }) })
-            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("Erreur " + r.status)); return j; }); })
-            .then(function (j) {
-              var patch = [];
-              liste.forEach(function (p, i) { var t = j.traductions && j.traductions[i]; if (t) patch.push({ path: p.path, value: t }); });
-              var res = ctx.applyFieldPatch(patch);
-              var nb = res && res.applied ? res.applied.length : patch.length;
-              toast("✅ " + nb + " texte" + (nb > 1 ? "s" : "") + " traduit" + (nb > 1 ? "s" : "") + ". Relisez puis cliquez sur « Publier » pour enregistrer.", true);
-            })
-            .catch(function (e) { toast("Traduction impossible : " + e.message, false); })
-            .then(function () { enCours = false; });
-        }
+        isAvailable: function (ctx) { dernierCtx = ctx; return aTraduire(ctx.field); },
+        onClick: function (ctx) { lancer(ctx, trouver(ctx)); }
       });
+      // Gros bouton en bas à droite : traduit toute la page ouverte
+      var gros = document.createElement("a");
+      gros.id = "vpl-traduire"; gros.href = "#"; gros.textContent = "🌐 Traduire en anglais";
+      gros.title = "Remplit tous les textes anglais vides de la page à partir du français";
+      gros.style.cssText = document.getElementById("vpl-stats").style.cssText.replace("#ffffff", "#0b2a5b").replace("color: rgb(7, 29, 64)", "color:#fff").replace("color:#071d40", "color:#fff") + ";color:#fff;background:#0b2a5b;display:none";
+      document.getElementById("vpl-menu").insertBefore(gros, document.getElementById("vpl-menu").firstChild);
+      function majGros() { gros.style.display = /\/entries\//.test(location.hash) ? "" : "none"; }
+      window.addEventListener("hashchange", majGros); majGros();
+      gros.onclick = function (e) {
+        e.preventDefault();
+        var ctx = dernierCtx, entry = ctx && ctx.entry;
+        if (!entry) { toast("Ouvrez d'abord une page à modifier.", false); return; }
+        var toutes = [];
+        (entry.fields || []).forEach(function (f) { toutes = toutes.concat(trouver({ entry: entry, field: f })); });
+        lancer(ctx, toutes);
+      };
     })();
   </script>
 </body>
