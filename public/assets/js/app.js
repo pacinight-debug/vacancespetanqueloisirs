@@ -29,7 +29,7 @@
       nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
-      room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_room: "− Retirer la dernière",
+      room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
       too_many: "Trop de personnes pour cette chambre.", empty_room: "Chambre vide : retirez-la ou placez quelqu'un.",
       not_placed: "Pas encore placé(s) : ", all_placed: "✔ Tout le monde a une chambre.",
       teams_hint: "Facultatif. Formez vos équipes avec les voyageurs inscrits, ou choisissez « Autre joueur » pour écrire le nom d'un joueur qui ne voyage pas avec vous. Une équipe incomplète sera complétée par l'organisation.",
@@ -76,7 +76,7 @@
       nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
-      room: "Room", places: "place(s)", add_room: "+ Add a room", del_room: "− Remove the last one",
+      room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
       too_many: "Too many people for this room.", empty_room: "Empty room: remove it or put someone in it.",
       not_placed: "Not placed yet: ", all_placed: "✔ Everyone has a room.",
       teams_hint: "Optional. Build your teams with the registered travellers, or pick “Other player” to type the name of a player who is not travelling with you. Incomplete teams will be completed by the organisers.",
@@ -413,7 +413,7 @@
       '<div class="grid2"><div><label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"></div>' +
       '<div><label class="l" for="r-nbch">' + t("nb_rooms") + '</label><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div></section>' +
       '<section class="step"><h3><span class="n">5</span>' + t("s_rooms") + '</h3><p class="hint">' + t("rooms_hint") + '</p><div id="r-rooms"></div>' +
-      '<div id="r-rmsg"></div></section>' +
+      '<div class="btns"><button type="button" class="b2" id="r-add">' + t("add_room") + '</button></div><div id="r-rmsg"></div></section>' +
       '<section class="step" id="r-tstep"><h3><span class="n">6</span>' + t("s_teams") + '</h3><p class="hint">' + t("teams_hint") + '</p><div id="r-teams"></div></section>' +
       '<section class="step"><h3><span class="n" id="r-lastn">7</span>' + t("s_contact") + "</h3>" +
       '<label class="l" for="r-mail">' + t("email") + '</label><input id="r-mail" type="email" autocomplete="email" placeholder="exemple@mail.fr"><p class="hint">' + t("email_hint") + "</p>" +
@@ -482,7 +482,7 @@
     }
     function syncNbch() {
       var el = $("#r-nbch", box), rg = roomRange();
-      el.min = rg[0]; el.max = rg[1]; if (document.activeElement !== el) el.value = st.rooms.length || rg[0];
+      el.min = rg[0]; el.max = Math.max(rg[1], st.rooms.length); if (document.activeElement !== el) el.value = st.rooms.length || rg[0];
       var h = t("rooms_range")(rg[0], rg[1]); $("#r-nbch-h", box).textContent = h; $("#r-nbch-h", box).hidden = !h;
     }
     // Types proposés pour une chambre : une personne seule → individuelle uniquement ; sinon assez de places
@@ -545,7 +545,8 @@
       st.rooms.forEach(function (r, ri) { r.occ.forEach(function (i) { placed[i] = ri; }); });
       $("#r-rooms", box).innerHTML = st.rooms.map(function (r, ri) {
         var over = r.occ.length > capa(r.t);
-        return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em></h4>" +
+        return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em>" +
+          (st.rooms.length > 1 ? '<button type="button" class="r-trash" data-delr="' + ri + '" title="' + esc(t("del_this_room")) + '" aria-label="' + esc(t("del_this_room")) + '">🗑️</button>' : "") + "</h4>" +
           '<div class="opts">' + allowed(r).map(function (ty) {
             var p = perPerson(ty);
             return '<label class="opt"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span></label>";
@@ -654,6 +655,8 @@
       st.rooms = autoRoomsK(k); render();
     };
     $("#r-nbch", box).onchange = function () { this.value = st.rooms.length; };
+    $("#r-add", box).onclick = function () { if (st.rooms.length >= 20) return; var A = types(); st.rooms.push({ t: A.indexOf("double") >= 0 ? "double" : A[0], occ: [] }); render(); };
+    $("#r-rooms", box).onclick = function (e) { var d = e.target.closest("[data-delr]"); if (!d || st.rooms.length < 2) return; st.rooms.splice(+d.dataset.delr, 1); render(); };
     $("#r-teams", box).onchange = function (e) {
       var s = e.target; if (!s.dataset.t || s.tagName !== "SELECT") return; var row = st.teams[s.dataset.t][+s.dataset.row];
       if (s.dataset.slot === "r") row.r = s.value; else row.j[+s.dataset.slot] = s.value; renderTeams();
