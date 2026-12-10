@@ -2,7 +2,14 @@
   "sejours": [
     {
       "alerte_fr": "",
-      "rubriques": [],
+      "rubriques": [
+        {
+          "titre_fr": "Programme du séjour",
+          "texte_fr": "Découvrez le programme des deux Grands Prix, entre compétition, convivialité et vacances en Espagne.\n\n### 📅 Lundi — Arrivée et début de la compétition\n\n* **12h à 14h :** Arrivée à l'hôtel, repas et installation.\n* **15h :** 2 parties.\n\n### 📅 Mardi — Compétition\n\n* **10h :** 2 parties.\n* **15h :** 3 parties.\n\n### 📅 Mercredi — Compétition\n\n* **10h :** 2 parties.\n* **15h :** 2 parties.\n\n### 📅 Jeudi — Phases finales et remise des récompenses\n\n* **9h :** 16es et 8es de finale.\n* **14h :** Mêlée tournante pour les perdants, quarts de finale, demi-finales et finale.\n* **19h :** Remise des récompenses.\n\n### 📅 Vendredi — Fin du séjour\n\n* Petit déjeuner et départ.",
+          "titre_en": "Stay Programme",
+          "texte_en": "Discover the programme for both Grand Prix tournaments, combining competition, friendship and holidays in Spain.\n\n### 📅 Monday — Arrival and start of the competition\n\n* **12:00–14:00:** Arrival at the hotel, meal and check-in.\n* **15:00:** 2 games.\n\n### 📅 Tuesday — Competition\n\n* **10:00:** 2 games.\n* **15:00:** 3 games.\n\n### 📅 Wednesday — Competition\n\n* **10:00:** 2 games.\n* **15:00:** 2 games.\n\n### 📅 Thursday — Final rounds and awards ceremony\n\n* **09:00:** Round of 32 and round of 16.\n* **14:00:** Rotating mixed-team games for eliminated players, quarter-finals, semi-finals and final.\n* **19:00:** Awards ceremony.\n\n### 📅 Friday — End of the stay\n\n* Breakfast and departure."
+        }
+      ],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
