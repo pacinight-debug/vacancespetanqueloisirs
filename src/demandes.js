@@ -360,6 +360,7 @@ select,input,textarea,button{font:inherit;padding:8px 10px;border-radius:8px;bor
 button{background:#f6c431;border:0;font-weight:700;cursor:pointer;color:#071d40}button.del{background:#fde2e1;color:#a50e0e}
 .login{max-width:360px;margin:60px auto}.login input{width:100%;box-sizing:border-box;margin:4px 0 12px}.err{background:#fde2e1;color:#a50e0e;padding:8px;border-radius:8px}
 .warn{color:#a50e0e;font-weight:600}
+.pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
 </style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
@@ -370,8 +371,8 @@ function loginForm(error, next) {
   return page("Espace admin", `<form class="card login" method="post" action="/admin/demandes/login">
 <h2 style="margin-top:0;color:#0b2a5b">Connexion à l'espace admin</h2><input type="hidden" name="next" value="${esc(SUITE(next))}">${error ? `<p class="err">${esc(error)}</p>` : ""}
 <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
-<label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
-<button type="submit" style="width:100%">Se connecter</button></form>`);
+<label>Mot de passe<span class="pw"><input name="password" type="password" autocomplete="current-password" required><button type="button" aria-label="Afficher le mot de passe" title="Afficher / masquer">👁</button></span></label>
+<button type="submit" style="width:100%">Se connecter</button></form><script>document.querySelectorAll(".pw button").forEach(function(b){b.onclick=function(){var i=b.previousElementSibling,show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");i.focus();};});</script>`);
 }
 
 async function brevoBandeau(env, url) {

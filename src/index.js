@@ -71,12 +71,13 @@ form{background:#fff;color:#1b2433;padding:28px;border-radius:14px;width:min(360
 h1{margin:0 0 16px;font-size:1.3rem;color:#0b2a5b}label{display:block;font-weight:600;margin:12px 0 4px}
 input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd;border-radius:8px;font-size:16px}
 button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:999px;background:#f6c431;color:#071d40;font-weight:700;font-size:1rem;cursor:pointer}
-.err{background:#fde2e1;color:#a50e0e;padding:10px;border-radius:8px;margin-bottom:8px}img{width:70px;display:block;margin:0 auto 10px}</style></head>
+.err{background:#fde2e1;color:#a50e0e;padding:10px;border-radius:8px;margin-bottom:8px}img{width:70px;display:block;margin:0 auto 10px}
+.pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}</style></head>
 <body><form method="post" action="/api/login"><img src="/assets/img/logo.png" alt=""><h1>Espace admin VPL</h1>
 ${error ? `<div class="err">${esc(error)}</div>` : ""}
 <label for="e">E-mail</label><input id="e" name="email" type="email" autocomplete="username" required>
-<label for="p">Mot de passe</label><input id="p" name="password" type="password" autocomplete="current-password" required>
-<button type="submit">Se connecter</button></form></body></html>`;
+<label for="p">Mot de passe</label><span class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" aria-label="Afficher le mot de passe" title="Afficher / masquer">👁</button></span>
+<button type="submit">Se connecter</button></form><script>document.querySelectorAll(".pw button").forEach(function(b){b.onclick=function(){var i=b.previousElementSibling,show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");i.focus();};});</script></body></html>`;
   return new Response(html, { status: error ? 401 : 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
