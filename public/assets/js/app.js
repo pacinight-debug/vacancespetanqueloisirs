@@ -26,7 +26,7 @@
       formule: "Formule", choose_dur: "Formule (durée du séjour) *", from_pp: "à partir de", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
-      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
+      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
@@ -73,7 +73,7 @@
       formule: "Package", choose_dur: "Package (length of stay) *", from_pp: "from", no_after: "No extra night is possible after this holiday.",
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
-      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
+      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
@@ -573,10 +573,12 @@
         var over = r.occ.length > capa(r.t);
         return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em>" +
           (st.rooms.length > 1 ? '<button type="button" class="r-trash" data-delr="' + ri + '" title="' + esc(t("del_this_room")) + '" aria-label="' + esc(t("del_this_room")) + '">🗑️</button>' : "") + "</h4>" +
-          '<div class="opts">' + allowed(r).map(function (ty) {
-            var p = perPerson(ty);
-            return '<label class="opt"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span></label>";
-          }).join("") + "</div>" +
+          '<div class="opts">' + (function () { var ok = allowed(r); return A.map(function (ty) {
+            var p = perPerson(ty), dis = ok.indexOf(ty) < 0;
+            // Toutes les chambres sont affichées ; celles qui ne conviennent pas au nombre de personnes cochées sont grisées avec la raison
+            return '<label class="opt' + (dis ? " off" : "") + '"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + (dis ? " disabled" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span>" +
+              '<small class="why">' + (dis ? "🚫 " : "👥 ") + esc(t("room_for")(capa(ty))) + "</small></label>";
+          }).join(""); })() + "</div>" +
           '<div class="who">' + N.map(function (nm, i) {
             return '<label class="chip"><input type="checkbox" value="' + i + '"' + (r.occ.indexOf(i) >= 0 ? " checked" : "") + (placed[i] !== undefined && placed[i] !== ri ? " disabled" : "") + "> " + esc(nm) + "</label>";
           }).join("") + "</div>" +

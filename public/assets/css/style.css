@@ -377,3 +377,8 @@ html{scroll-padding-top:88px}
   .nav-dd.has-dd>a::after{content:" ▸"}
   .nav-dd.has-dd.open>a::after{content:" ▾"}
 }
+/* Types de chambre : toujours affichés, grisés s'ils ne conviennent pas au nombre de personnes */
+.opt .why{display:block;font-size:.8rem;margin-top:4px;color:#5b6575}
+.opt.off{opacity:.55;cursor:not-allowed;background:#f1efe9}
+.opt.off b{text-decoration:line-through}
+.opt.off .why{color:#a50e0e;font-weight:600}
