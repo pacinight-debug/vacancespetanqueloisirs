@@ -5,7 +5,7 @@
   /* ---------- Textes FR / EN ---------- */
   var T = {
     fr: {
-      nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver",
+      nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver", nav_contactpage: "Contact",
       tagline: "Séjours pétanque • Concours • Convivialité",
       per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", see_full: "Voir le séjour", full: "Complet",
       no_sejour: "Aucun séjour pétanque n'est ouvert à la réservation pour le moment. Revenez bientôt !",
@@ -37,7 +37,7 @@
       t_doublette: "Doublettes", t_triplette: "Triplettes", t_tm: "Triplettes masculines", t_df: "Doublettes féminines",
       email: "Adresse e-mail de contact *", email_hint: "Le récapitulatif et notre réponse seront envoyés à cette adresse.",
       msg: "Message (facultatif)", msg_ph: "Ex : chambre côté piscine, arrivée tardive…",
-      consent: "J'accepte que ces informations servent à traiter ma demande de réservation. *",
+      consent: "J'accepte que ces informations servent à traiter ma demande de réservation, comme expliqué dans la <a href=\"/confidentialite\" target=\"_blank\">politique de confidentialité</a>. *",
       send: "➤ Envoyer ma demande", print: "🖨 Imprimer le bulletin (chèque)", sending: "Envoi en cours…",
       total: "Total estimé", nights: "nuits", n_voy: "voyageur(s)", n_rooms: "chambre(s)", unplaced: "voyageur(s) sans chambre",
       extra_tc: "nuits en plus : prix à confirmer", ch: "ch.",
@@ -53,7 +53,7 @@
       bulletin: "Bulletin de réservation", signature: "Signature :"
     },
     en: {
-      nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book",
+      nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book", nav_contactpage: "Contact",
       tagline: "Petanque holidays • Tournaments • Friendship",
       per_pers: "€/person", base_double: "based on a double room", see: "Book", see_full: "View holiday", full: "Fully booked",
       no_sejour: "No petanque holiday is open for booking at the moment. Check back soon!",
@@ -84,7 +84,7 @@
       t_doublette: "Doubles", t_triplette: "Triples", t_tm: "Men's triples", t_df: "Women's doubles",
       email: "Contact email address *", email_hint: "Your summary and our reply will be sent to this address.",
       msg: "Message (optional)", msg_ph: "E.g. pool-side room, late arrival…",
-      consent: "I agree that these details may be used to process my booking request. *",
+      consent: "I agree that these details may be used to process my booking request, as explained in the <a href=\"/confidentialite\" target=\"_blank\">privacy policy</a>. *",
       send: "➤ Send my request", print: "🖨 Print the booking form (cheque)", sending: "Sending…",
       total: "Estimated total", nights: "nights", n_voy: "traveller(s)", n_rooms: "room(s)", unplaced: "traveller(s) without a room",
       extra_tc: "extra nights: price to be confirmed", ch: "rm",
@@ -731,8 +731,28 @@
     if (locked) setSejour(locked); else renderTicket();
   }
 
+  /* ---------- Pages modifiables (contact, mentions légales, confidentialité) ---------- */
+  function renderPage(box) {
+    var name = box.getAttribute("data-page");
+    getJSON("/data/pages/" + name + ".json").then(function (d) {
+      if (!d) return;
+      var h = "<h1>" + pet(esc(L(d, "titre") || "")) + "</h1>" + md(L(d, "texte") || "");
+      if (name === "contact") {
+        var tel = String(d.telephone || "").trim(), mail = String(d.email || "").trim(), adr = String(d.adresse || "").trim();
+        var btns = (mail ? '<a class="btn btn-yellow" href="mailto:' + esc(mail) + '">✉️ ' + esc(mail) + "</a>" : "") +
+          (tel ? '<a class="btn btn-blue" href="tel:' + esc(tel.replace(/[^+0-9]/g, "")) + '">📞 ' + esc(tel) + "</a>" : "");
+        if (btns) h += '<div class="contact-btns">' + btns + "</div>";
+        if (adr) h += '<p class="contact-adr">📍 ' + esc(adr).replace(/\n/g, "<br>") + "</p>";
+      }
+      box.innerHTML = h;
+      if (L(d, "titre")) document.title = L(d, "titre") + " | Vacances Pétanque Loisirs";
+    }).catch(function () {});
+  }
+
   /* ---------- Démarrage ---------- */
   applyStatic();
+  var pageBox = document.getElementById("page-content");
+  if (pageBox) renderPage(pageBox);
   // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
   (function () {
     if (navigator.webdriver || !navigator.sendBeacon) return;

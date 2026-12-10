@@ -310,3 +310,13 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
 .body blockquote,.detail-main blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid var(--yellow,#f6c431);background:#fbf8f1;border-radius:0 10px 10px 0}
 .detail-main hr,.body hr{border:0;border-top:2px dashed #e6dfcf;margin:18px 0}
 .detail-main code{background:#f1ece0;padding:1px 5px;border-radius:5px}
+.contact-btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+.contact-btns .btn-blue{background:var(--navy,#0b2a5b);color:#fff}
+.contact-adr{color:#5b6575;margin-top:10px}
+.page-dyn h2{margin-top:1.4em}
+/* Barre du haut : 6 liens + langue sur une seule ligne */
+@media (min-width:861px){.nav{flex-wrap:nowrap;gap:2px}.nav a{padding:8px 11px}}
+@media (min-width:861px) and (max-width:1100px){.nav a{padding:8px 8px;font-size:.95rem}}
+.page-dyn{margin-top:28px}
+.site-footer .small{justify-content:flex-start;gap:8px 22px}.site-footer .small span{margin-right:auto}
+.sejour-card .dates{margin-bottom:10px}

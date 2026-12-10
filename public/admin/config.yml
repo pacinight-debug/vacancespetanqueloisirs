@@ -492,6 +492,103 @@ collections:
         modes: *id003
         name: texte_en
         label: Texte en anglais
+- name: pages
+  label: 📄 Pages
+  description: Contact, mentions légales et politique de confidentialité (RGPD).
+  editor:
+    preview: false
+  files:
+  - name: contact
+    label: Contact
+    file: public/data/pages/contact.json
+    fields:
+    - name: titre_fr
+      label: Titre de la page
+      widget: string
+    - name: titre_en
+      label: Titre en anglais
+      widget: string
+      required: false
+    - widget: markdown
+      required: true
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_fr
+      label: Texte de la page
+      hint: 'Mise en forme possible : titres (## Titre), gras, listes, liens, tableaux. Bouton « Markdown » en haut à droite du champ pour écrire directement.'
+    - widget: markdown
+      required: false
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_en
+      label: Texte en anglais
+    - name: email
+      label: E-mail affiché (bouton « Écrire »)
+      widget: string
+      required: false
+    - name: telephone
+      label: Téléphone affiché (bouton « Appeler »)
+      hint: 'Ex : 06 12 34 56 78. Laisser vide pour ne pas l''afficher.'
+      widget: string
+      required: false
+    - name: adresse
+      label: Adresse postale
+      widget: text
+      required: false
+  - name: mentions
+    label: Mentions légales
+    file: public/data/pages/mentions.json
+    fields:
+    - name: titre_fr
+      label: Titre de la page
+      widget: string
+    - name: titre_en
+      label: Titre en anglais
+      widget: string
+      required: false
+    - widget: markdown
+      required: true
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_fr
+      label: Texte de la page
+      hint: 'Mise en forme possible : titres (## Titre), gras, listes, liens, tableaux. Bouton « Markdown » en haut à droite du champ pour écrire directement.'
+    - widget: markdown
+      required: false
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_en
+      label: Texte en anglais
+  - name: confidentialite
+    label: Politique de confidentialité (RGPD)
+    file: public/data/pages/confidentialite.json
+    fields:
+    - name: titre_fr
+      label: Titre de la page
+      widget: string
+    - name: titre_en
+      label: Titre en anglais
+      widget: string
+      required: false
+    - widget: markdown
+      required: true
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_fr
+      label: Texte de la page
+      hint: 'Mise en forme possible : titres (## Titre), gras, listes, liens, tableaux. Bouton « Markdown » en haut à droite du champ pour écrire directement. Pensez à la mettre à jour si vous changez de prestataire ou de durée de conservation.'
+    - widget: markdown
+      required: false
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+      name: texte_en
+      label: Texte en anglais
 - name: reglages
   label: ⚙️ Réglages
   description: Contact, chèques, conditions et types de chambre.
