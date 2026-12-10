@@ -9,7 +9,7 @@
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN } from "./demandes.js";
-import { aCompter, compter, compterAdmin, purgerStats } from "./stats.js";
+import { aCompter, compter, compterAdmin, noter, purgerStats } from "./stats.js";
 import { traduire } from "./traduction.js";
 
 export default {
@@ -54,9 +54,12 @@ export default {
     if (url.pathname === "/api/callback") return callback(request, url, env);
     // Statistiques (page admin) : signal de visite envoyé par la page une fois affichée
     if (url.pathname === "/api/v") {
-      const k = ctx && env.DB ? aCompter(request) : false;
-      if (k === true) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
-      else if (k === "admin") ctx.waitUntil(compterAdmin(env).catch(() => {}));
+      // Le corps doit être lu AVANT de répondre (sinon Cloudflare refuse de le lire ensuite)
+      const k = env.DB ? aCompter(request) : false;
+      try {
+        if (k === true) { await compter(request, env, await request.text()); await noter(env, "visite", "ok"); }
+        else if (k === "admin") { await compterAdmin(env); await noter(env, "admin", "ok"); }
+      } catch (e) { console.log("stats", String(e)); await noter(env, "erreur", String(e)); }
       return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     }
     return env.ASSETS.fetch(request);

@@ -69,10 +69,10 @@ function appareil(ua) {
   return "ordinateur";
 }
 
-export async function compter(request, env) {
+export async function compter(request, env, corps) {
   if (!env.DB) return;
   let b = {};
-  try { b = JSON.parse((await request.text()).slice(0, 2000)) || {}; } catch { return; }
+  try { b = JSON.parse(String(corps || "").slice(0, 2000)) || {}; } catch { return; }
   let url;
   try { url = new URL(String(b.p || "/"), "https://www.vacancespetanqueloisirs.com"); } catch { return; }
   if (/^\/(admin|api)(\/|$)/.test(url.pathname)) return;
@@ -99,6 +99,17 @@ export async function compterAdmin(env) {
   if (!env.DB) return;
   await ensure(env);
   await env.DB.prepare("INSERT INTO stats_cle (jour, type, cle, n) VALUES (?, 'admin', 'vues', 1) ON CONFLICT (jour, type, cle) DO UPDATE SET n = n + 1").bind(jourParis()).run();
+}
+
+// Diagnostic affiché dans la page Statistiques : dernier signal reçu et dernière erreur
+export async function noter(env, cle, valeur) {
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS stats_diag (cle TEXT PRIMARY KEY, valeur TEXT, date TEXT)").run();
+    await env.DB.prepare("INSERT INTO stats_diag (cle, valeur, date) VALUES (?, ?, ?) ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur, date = excluded.date").bind(cle, String(valeur).slice(0, 300), new Date().toISOString()).run();
+  } catch { /* rien */ }
+}
+async function lireDiag(env) {
+  try { await env.DB.prepare("CREATE TABLE IF NOT EXISTS stats_diag (cle TEXT PRIMARY KEY, valeur TEXT, date TEXT)").run(); return Object.fromEntries((await env.DB.prepare("SELECT * FROM stats_diag").all()).results.map((r) => [r.cle, r])); } catch { return {}; }
 }
 
 // Efface les empreintes de plus de 2 jours (appelé chaque lundi et à l'ouverture des stats)
@@ -143,6 +154,8 @@ export async function statsHTML(env, url, sejours) {
   const tot = parJour.reduce((a, r) => ({ vues: a.vues + r.vues, visiteurs: a.visiteurs + r.visiteurs }), { vues: 0, visiteurs: 0 });
   const of = (t) => cles.filter((r) => r.type === t).map((r) => [r.cle, r.n]);
   const vuesAdmin = of("admin").reduce((a, r) => a + r[1], 0);
+  const diag = await lireDiag(env);
+  const quand = (r) => r ? new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(r.date)) : "jamais";
   const titres = Object.fromEntries((sejours || []).map((s) => [s.id, s.titre_fr]));
   const nomP = (k) => k === "/" ? "🏠 Accueil" : k.startsWith("sejour:") ? "📅 " + (titres[k.slice(7)] || k.slice(7) || "Séjour") : k === "/mentions-legales" ? "Mentions légales" : k;
 
@@ -184,7 +197,7 @@ h2{color:#0b2a5b;font-size:1.1rem;margin:0 0 8px}</style>
 <div class="card"><h2>Pays</h2>${barres(regrouper(of("pays"), nomPays).slice(0, 10), visTot)}</div>
 <div class="card"><h2>Appareils</h2>${barres(regrouper(of("appareil"), (k) => APP[k] || k), visTot)}</div>
 </div>
-<div class="card muted">👤 <b>Vos propres visites ne sont pas comptées</b> : dès qu'un appareil s'est connecté à l'admin, ses visites sur le site sont mises de côté pour ne pas fausser les chiffres. Sur la période : <b>${nb(vuesAdmin)}</b> page${vuesAdmin > 1 ? "s" : ""} vue${vuesAdmin > 1 ? "s" : ""} par les admins (non comptées). Pour vous compter comme un visiteur normal, ouvrez le site en navigation privée ou sur un appareil qui ne s'est jamais connecté à l'admin.</div>
+<div class="card muted">👤 <b>Vos propres visites ne sont pas comptées</b> : dès qu'un appareil s'est connecté à l'admin, ses visites sur le site sont mises de côté pour ne pas fausser les chiffres. Sur la période : <b>${nb(vuesAdmin)}</b> page${vuesAdmin > 1 ? "s" : ""} vue${vuesAdmin > 1 ? "s" : ""} par les admins (non comptées). Pour vous compter comme un visiteur normal, ouvrez le site en navigation privée ou sur un appareil qui ne s'est jamais connecté à l'admin.<br><small>Dernière visite comptée : ${quand(diag.visite)} · dernier passage d'un admin : ${quand(diag.admin)}${diag.erreur ? ` · ⚠️ dernière erreur (${quand(diag.erreur)}) : ${esc(diag.erreur.valeur)}` : ""}</small></div>
 <p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Seules les pages réellement affichées dans un navigateur sont comptées : les robots, les scanners et les membres connectés à l'admin ne le sont pas. Statistiques démarrées le ${esc(await premierJour(env))}.</p>`;
 }
 async function premierJour(env) {
