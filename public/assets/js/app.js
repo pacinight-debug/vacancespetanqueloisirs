@@ -681,6 +681,14 @@
 
   /* ---------- Démarrage ---------- */
   applyStatic();
+  // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
+  (function () {
+    if (navigator.webdriver || !navigator.sendBeacon) return;
+    var sent = false, timer = null;
+    function go() { if (sent) return; sent = true; try { navigator.sendBeacon("/api/v", JSON.stringify({ p: location.pathname + location.search, r: document.referrer })); } catch (e) {} }
+    function check() { clearTimeout(timer); if (document.visibilityState === "visible") timer = setTimeout(go, 2000); }
+    document.addEventListener("visibilitychange", check); check();
+  })();
   var cta = document.querySelector(".mobile-cta"), fb = document.getElementById("reserver");
   if (cta && fb && "IntersectionObserver" in window) {
     new IntersectionObserver(function (e) { cta.style.display = e[0].isIntersecting ? "none" : ""; }).observe(fb);

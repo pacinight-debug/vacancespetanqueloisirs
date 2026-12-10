@@ -34,10 +34,12 @@ export default {
     if (url.pathname === "/api/auth") return passwordMode(env) ? loginPage("") : auth(url, env);
     if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);
     if (url.pathname === "/api/callback") return callback(request, url, env);
-    const res = await env.ASSETS.fetch(request);
-    // Statistiques (page admin) : comptage anonyme des pages vues, sans ralentir l'affichage
-    if (ctx && env.DB && aCompter(request, res)) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
-    return res;
+    // Statistiques (page admin) : signal de visite envoyé par la page une fois affichée
+    if (url.pathname === "/api/v") {
+      if (ctx && env.DB && aCompter(request)) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }
+    return env.ASSETS.fetch(request);
   },
   // Chaque lundi : petit appel à Brevo pour que la clé ne s'éteigne pas après 90 jours sans envoi
   async scheduled(event, env, ctx) {

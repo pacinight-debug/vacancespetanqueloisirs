@@ -1,5 +1,7 @@
 // Statistiques de fréquentation, sans cookie de suivi ni service extérieur.
-// Chaque page HTML vue sur le site est comptée dans la base D1 (totaux par jour).
+// Une visite est comptée quand la page s'est vraiment affichée dans un navigateur
+// (petit signal envoyé par app.js après 2 secondes à l'écran) : les robots et
+// scanners qui téléchargent les pages sans les afficher ne sont donc pas comptés.
 // Un « visiteur » = une empreinte anonyme (adresse IP + navigateur + date, hachées),
 // effacée au bout de 2 jours : on ne garde que des totaux.
 
@@ -14,6 +16,13 @@ let schemaOk = false;
 async function ensure(env) {
   if (schemaOk) return;
   for (const s of SCHEMA) await env.DB.prepare(s).run();
+  // Version 2 : remise à zéro des premiers chiffres, faussés par les robots
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS stats_version (v INTEGER NOT NULL)").run();
+  const v = await env.DB.prepare("SELECT MAX(v) AS v FROM stats_version").first();
+  if (!v || !(v.v >= 2)) {
+    for (const t of ["stats_jour", "stats_vu", "stats_cle"]) await env.DB.prepare(`DELETE FROM ${t}`).run();
+    await env.DB.prepare("INSERT INTO stats_version (v) VALUES (2)").run();
+  }
   schemaOk = true;
 }
 
@@ -27,15 +36,15 @@ export function jourParis(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
-/* Doit-on compter cette requête ? (page HTML vue par une personne) */
-export function aCompter(request, response) {
-  if (request.method !== "GET" || response.status !== 200) return false;
-  if (!(response.headers.get("Content-Type") || "").includes("text/html")) return false;
-  const url = new URL(request.url);
-  if (/^\/(admin|api)(\/|$)/.test(url.pathname)) return false;
+/* Signal de visite envoyé par la page (POST /api/v) : renvoie true s'il doit être compté */
+export function aCompter(request) {
+  if (request.method !== "POST") return false;
   const ua = request.headers.get("User-Agent") || "";
-  if (!ua || BOTS.test(ua)) return false;
-  if (/prefetch|prerender/i.test(request.headers.get("Sec-Purpose") || request.headers.get("Purpose") || "")) return false;
+  if (!ua || BOTS.test(ua) || !/Mozilla\//.test(ua)) return false;
+  const origin = request.headers.get("Origin") || "";
+  if (origin && !/^https:\/\/(www\.)?vacancespetanqueloisirs\.com$/.test(origin)) return false;
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin") return false;
   if (/(^|;\s*)vpl_moi=1/.test(request.headers.get("Cookie") || "")) return false; // les admins ne sont pas comptés
   return true;
 }
@@ -46,8 +55,7 @@ function nomPage(url) {
   if (p === "/index") return "/";
   return p.slice(0, 80);
 }
-function source(request, url) {
-  const ref = request.headers.get("Referer") || "";
+function source(ref) {
   if (!ref) return "direct";
   try {
     const h = new URL(ref).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, "");
@@ -63,8 +71,12 @@ function appareil(ua) {
 
 export async function compter(request, env) {
   if (!env.DB) return;
+  let b = {};
+  try { b = JSON.parse((await request.text()).slice(0, 2000)) || {}; } catch { return; }
+  let url;
+  try { url = new URL(String(b.p || "/"), "https://www.vacancespetanqueloisirs.com"); } catch { return; }
+  if (/^\/(admin|api)(\/|$)/.test(url.pathname)) return;
   await ensure(env);
-  const url = new URL(request.url);
   const jour = jourParis();
   const ua = request.headers.get("User-Agent") || "";
   const h = await sha(`${jour}|${request.headers.get("CF-Connecting-IP") || ""}|${ua}|vpl-stats`);
@@ -75,7 +87,7 @@ export async function compter(request, env) {
   await env.DB.prepare("INSERT INTO stats_jour (jour, vues, visiteurs) VALUES (?, 1, ?) ON CONFLICT (jour) DO UPDATE SET vues = vues + 1, visiteurs = visiteurs + excluded.visiteurs").bind(jour, nouveau ? 1 : 0).run();
   await inc("page", nomPage(url));
   if (nouveau) {
-    const src = source(request, url);
+    const src = source(String(b.r || ""));
     await inc("source", src || "direct");
     await inc("pays", String(request.headers.get("CF-IPCountry") || "XX").slice(0, 2).toUpperCase());
     await inc("appareil", appareil(ua));
@@ -164,7 +176,7 @@ h2{color:#0b2a5b;font-size:1.1rem;margin:0 0 8px}</style>
 <div class="card"><h2>Pays</h2>${barres(regrouper(of("pays"), nomPays).slice(0, 10), visTot)}</div>
 <div class="card"><h2>Appareils</h2>${barres(regrouper(of("appareil"), (k) => APP[k] || k), visTot)}</div>
 </div>
-<p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Les robots et les membres connectés à l'admin ne sont pas comptés. Statistiques démarrées le ${esc(await premierJour(env))}.</p>`;
+<p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Seules les pages réellement affichées dans un navigateur sont comptées : les robots, les scanners et les membres connectés à l'admin ne le sont pas. Statistiques démarrées le ${esc(await premierJour(env))}.</p>`;
 }
 async function premierJour(env) {
   const r = await env.DB.prepare("SELECT MIN(jour) AS j FROM stats_jour").first();
