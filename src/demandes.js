@@ -469,8 +469,19 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
       ...((v) => [v.map((p) => `${p.prenom} ${String(p.nom || "").toUpperCase()}`), v.map((p) => p.tel || "—"), v.map((p) => p.email || "—"), v.map((p) => p.adresse || "—")].map((c) => c.join("\n")))(JSON.parse(r.participants || "[]")),
       R.chambres.join("\n"), R.equipes.join("\n"), r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
+    // Ligne TOTAL (demandes annulées non comptées) : voyageurs, chambres par type, montant
+    const actives = results.filter((r) => r.statut !== "annulee");
+    const parType = {};
+    for (const r of actives) { const det = JSON.parse(r.detail || "null"); if (det) for (const c of det.chambres) parType[c.nom] = (parType[c.nom] || 0) + 1; }
+    const total = cols.map(() => "");
+    const ix = (t) => cols.findIndex((c) => c.titre === t);
+    total[0] = "TOTAL"; total[1] = `${actives.length} demande${actives.length > 1 ? "s" : ""}`; total[3] = results.length > actives.length ? "(demandes annulées non comptées)" : "";
+    total[ix("Voyageurs (nb)")] = actives.reduce((a, r) => a + (r.personnes || 0), 0);
+    total[ix("Chambres (nb)")] = actives.reduce((a, r) => a + (r.chambres || 0), 0);
+    total[ix("Détail chambres")] = Object.entries(parType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} : ${n}`).join("\n");
+    total[ix("Total estimé")] = actives.reduce((a, r) => a + (r.total || 0), 0);
     const nom = `demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.xlsx`;
-    return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes"), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
+    return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes", total), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
   }
 
   const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC LIMIT 3000").all();

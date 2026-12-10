@@ -8,21 +8,23 @@ const colName = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26
  * colonnes : [{ titre, largeur?, min?, max?, retour?: bool, type?: "nombre" | "euro" }]
  * lignes   : tableaux de valeurs (texte ou nombre)
  */
-export function xlsx(colonnes, lignes, nomFeuille = "Demandes") {
+export function xlsx(colonnes, lignes, nomFeuille = "Demandes", total = null) {
   // Largeur : d'après le contenu le plus long (ligne la plus longue d'une cellule), entre min et max
   const largeurs = colonnes.map((c, j) => {
     if (c.largeur) return c.largeur;
     const lens = [c.titre, ...lignes.map((l) => l[j])].map((v) => Math.max(...String(v == null ? "" : v).split("\n").map((x) => [...x].length)));
     return Math.min(c.max || 45, Math.max(c.min || 10, Math.max(...lens) + 2));
   });
-  const style = (c) => (c.type === "euro" ? 4 : c.type === "nombre" ? 3 : c.retour ? 2 : 5);
-  const cell = (v, c, ref) => {
-    if ((c.type === "nombre" || c.type === "euro") && v !== "" && v != null && !isNaN(Number(v))) return `<c r="${ref}" s="${style(c)}"><v>${Number(v)}</v></c>`;
-    return `<c r="${ref}" s="${style(c)}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+  const style = (c, gras) => (gras ? (c.type === "euro" ? 8 : c.type === "nombre" ? 7 : 6) : c.type === "euro" ? 4 : c.type === "nombre" ? 3 : c.retour ? 2 : 5);
+  const cell = (v, c, ref, gras) => {
+    if (v === "" || v == null) return gras ? `<c r="${ref}" s="${style(c, gras)}"/>` : "";
+    if ((c.type === "nombre" || c.type === "euro") && !isNaN(Number(v))) return `<c r="${ref}" s="${style(c, gras)}"><v>${Number(v)}</v></c>`;
+    return `<c r="${ref}" s="${style(c, gras)}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
   };
   const rows = [
     `<row r="1">${colonnes.map((c, j) => `<c r="${colName(j)}1" s="1" t="inlineStr"><is><t>${xml(c.titre)}</t></is></c>`).join("")}</row>`,
     ...lignes.map((l, i) => `<row r="${i + 2}">${colonnes.map((c, j) => cell(l[j], c, colName(j) + (i + 2))).join("")}</row>`),
+    ...(total ? [`<row r="${lignes.length + 3}">${colonnes.map((c, j) => cell(total[j], c, colName(j) + (lignes.length + 3), true)).join("")}</row>`] : []),
   ];
   const last = colName(colonnes.length - 1) + (lignes.length + 1);
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -37,17 +39,20 @@ export function xlsx(colonnes, lignes, nomFeuille = "Demandes") {
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts>
-<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
-<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A5B"/><bgColor indexed="64"/></patternFill></fill></fills>
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B2A5B"/><name val="Calibri"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A5B"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1C2"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="6">
+<cellXfs count="9">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
 <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="164" fontId="2" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
