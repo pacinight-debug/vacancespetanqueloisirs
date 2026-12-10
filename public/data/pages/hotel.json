@@ -1,0 +1,88 @@
+{
+  "titre_fr": "L'hôtel Don Angel, au cœur de votre séjour pétanque",
+  "titre_en": "Hotel Don Angel, at the heart of your petanque holiday",
+  "sous_titre_fr": "Santa Susanna · Costa Brava · Espagne",
+  "sous_titre_en": "Santa Susanna · Costa Brava · Spain",
+  "bandeau": "/assets/img/hotel/09-terrains-et-hotel.jpg",
+  "bandeau_position": "center 45%",
+  "sections": [
+    {
+      "titre_fr": "L'hôtel Don Angel, au cœur de votre séjour pétanque",
+      "titre_en": "Hotel Don Angel, at the heart of your petanque holiday",
+      "texte_fr": "À Santa Susanna, sur le littoral méditerranéen espagnol, découvrez un cadre où se mêlent passion de la pétanque, détente et plaisir de partager de bons moments. L'hôtel Don Angel, classé trois étoiles, se situe à proximité de la plage et des terrains où se déroulent nos rencontres.",
+      "texte_en": "In Santa Susanna, on the Spanish Mediterranean coast, discover a setting that brings together a passion for petanque, relaxation and the pleasure of sharing good times. Hotel Don Angel, a three-star hotel, is close to the beach and to the grounds where our tournaments take place.",
+      "photos": [
+        {
+          "image": "/assets/img/hotel/01-facade-hotel.jpg",
+          "alt_fr": "Façade blanche de l'hôtel Don Angel sous un ciel bleu",
+          "alt_en": "White façade of Hotel Don Angel under a blue sky"
+        },
+        {
+          "image": "/assets/img/hotel/08-hotel-depuis-plage.jpg",
+          "alt_fr": "Hôtel Don Angel aperçu depuis les abords de la plage",
+          "alt_en": "Hotel Don Angel seen from near the beach"
+        }
+      ]
+    },
+    {
+      "titre_fr": "Un cadre agréable pour profiter de vos vacances",
+      "titre_en": "A pleasant setting to enjoy your holiday",
+      "texte_fr": "Entre les parties, prenez le temps de profiter de l'ambiance de Santa Susanna, de ses promenades en bord de mer et des espaces de détente de l'hôtel. Les installations comprennent des piscines extérieures, une terrasse et un espace bien-être. Les modalités d'accès dépendent de la formule de séjour et des conditions de l'établissement.",
+      "texte_en": "Between games, take time to enjoy the atmosphere of Santa Susanna, its seaside walks and the hotel's relaxation areas. Facilities include outdoor pools, a terrace and a wellness area. Access depends on your holiday package and the hotel's conditions.",
+      "photos": [
+        {
+          "image": "/assets/img/hotel/05-piscine-exterieure.jpg",
+          "alt_fr": "Piscine extérieure entourée de transats et de palmiers",
+          "alt_en": "Outdoor pool surrounded by sun loungers and palm trees"
+        },
+        {
+          "image": "/assets/img/hotel/06-piscine-vue-mer.jpg",
+          "alt_fr": "Piscine avec vue sur la Méditerranée",
+          "alt_en": "Pool overlooking the Mediterranean"
+        },
+        {
+          "image": "/assets/img/hotel/07-terrasse-hotel.jpg",
+          "alt_fr": "Terrasse de l'hôtel avec fauteuils en rotin",
+          "alt_en": "Hotel terrace with rattan armchairs"
+        }
+      ]
+    },
+    {
+      "titre_fr": "Des moments à partager autour de la table",
+      "titre_en": "Moments to share around the table",
+      "texte_fr": "La restauration fait partie de l'expérience de vacances. L'hôtel propose une cuisine méditerranéenne et internationale, notamment sous forme de buffet. Retrouvez les modalités de pension et les prestations incluses dans la fiche de votre séjour.",
+      "texte_en": "Food is part of the holiday experience. The hotel offers Mediterranean and international cuisine, including buffet service. Board arrangements and included services are listed on the page of each holiday.",
+      "photos": [
+        {
+          "image": "/assets/img/hotel/03-salle-restaurant.jpg",
+          "alt_fr": "Salle de restaurant avec tables et chaises",
+          "alt_en": "Restaurant room with tables and chairs"
+        },
+        {
+          "image": "/assets/img/hotel/04-exemple-repas.jpg",
+          "alt_fr": "Exemple de plat servi lors du séjour",
+          "alt_en": "Example of a dish served during the holiday"
+        }
+      ]
+    },
+    {
+      "titre_fr": "Pétanque, rencontres et convivialité",
+      "titre_en": "Petanque, meeting people and friendship",
+      "texte_fr": "Nos photos vous plongent dans l'ambiance de nos séjours : les terrains, les parties, les repas et les moments de détente. Que vous veniez entre amis, en club ou en accompagnant, découvrez l'esprit VPL.",
+      "texte_en": "Our photos take you into the atmosphere of our holidays: the grounds, the games, the meals and the relaxing moments. Whether you come with friends, with your club or as a companion, discover the VPL spirit.",
+      "photos": [
+        {
+          "image": "/assets/img/hotel/09-terrains-et-hotel.jpg",
+          "alt_fr": "Participants jouant à la pétanque devant le bâtiment hôtelier",
+          "alt_en": "Participants playing petanque in front of the hotel building"
+        }
+      ]
+    }
+  ],
+  "cta_titre_fr": "Découvrez nos prochains séjours",
+  "cta_titre_en": "Discover our upcoming holidays",
+  "cta_texte_fr": "Plus que de la pétanque, des vacances à partager.",
+  "cta_texte_en": "More than petanque: holidays to share.",
+  "bouton_fr": "Voir nos séjours",
+  "bouton_en": "See our holidays"
+}
