@@ -604,7 +604,7 @@
       var c = calc();
       $("#r-prices", box).innerHTML = types().map(function (ty) {
         var x = fo(ty), unk = extraUnknown(ty);
-        return "<tr><td>" + esc(tname(ty)) + '</td><td class="r">' + money(x.prix) + '</td><td class="r">' + (c.extra ? c.extra + " × " + (unk ? t("to_confirm") : money(x.prix_nuit_sup)) : "—") + '</td><td class="r"><b>' + money(perPerson(ty)) + (unk ? " +" : "") + "</b></td></tr>";
+        return "<tr><td>" + esc(tname(ty)) + '</td><td class="r">' + money(x.prix) + '</td><td class="r">' + (c.extra ? c.extra + " × " + (unk ? t("to_confirm") : money(x.prix_nuit_sup)) : Number(x.prix_nuit_sup) ? money(x.prix_nuit_sup) + (lang === "en" ? " / night" : " / nuit") : "—") + '</td><td class="r"><b>' + money(perPerson(ty)) + (unk ? " +" : "") + "</b></td></tr>";
       }).join("");
     }
     function totals() {
