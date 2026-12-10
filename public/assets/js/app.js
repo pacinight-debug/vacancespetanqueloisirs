@@ -109,7 +109,14 @@
   if (params.get("lang")) localStorage.setItem("vpl_lang", lang);
   function t(k) { return T[lang][k]; }
   function L(obj, field) { return (obj && (obj[field + "_" + lang] || obj[field + "_fr"])) || ""; }
-  function setLang(l) { localStorage.setItem("vpl_lang", l); var u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString(); }
+  // Changer de langue : on recharge toujours la page (avec une ancre « #… » dans l'adresse, location.href ne rechargeait pas et faisait juste défiler)
+  function setLang(l) {
+    if (l === lang) return;
+    try { localStorage.setItem("vpl_lang", l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.delete("lang"); if (l !== "fr") u.searchParams.set("lang", l);
+    try { if (history.scrollRestoration) history.scrollRestoration = "manual"; } catch (e) {}
+    location.replace(u.pathname + u.search);
+  }
   document.documentElement.lang = lang;
 
   function applyStatic() {
