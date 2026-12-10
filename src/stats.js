@@ -45,7 +45,7 @@ export function aCompter(request) {
   if (origin && !/^https:\/\/(www\.)?vacancespetanqueloisirs\.com$/.test(origin)) return false;
   const site = request.headers.get("Sec-Fetch-Site");
   if (site && site !== "same-origin") return false;
-  if (/(^|;\s*)vpl_moi=1/.test(request.headers.get("Cookie") || "")) return false; // les admins ne sont pas comptés
+  if (/(^|;\s*)vpl_moi=1/.test(request.headers.get("Cookie") || "")) return "admin"; // les admins ne sont pas comptés (mais on note leurs passages à part)
   return true;
 }
 
@@ -94,6 +94,13 @@ export async function compter(request, env) {
   }
 }
 
+// Pages vues par les admins connectés : comptées à part, pour vérifier que le comptage marche
+export async function compterAdmin(env) {
+  if (!env.DB) return;
+  await ensure(env);
+  await env.DB.prepare("INSERT INTO stats_cle (jour, type, cle, n) VALUES (?, 'admin', 'vues', 1) ON CONFLICT (jour, type, cle) DO UPDATE SET n = n + 1").bind(jourParis()).run();
+}
+
 // Efface les empreintes de plus de 2 jours (appelé chaque lundi et à l'ouverture des stats)
 export async function purgerStats(env) {
   if (!env.DB) return;
@@ -135,6 +142,7 @@ export async function statsHTML(env, url, sejours) {
   try { demandes = ((await env.DB.prepare("SELECT COUNT(*) AS c FROM demandes WHERE cree_le >= ?").bind(debut + "T00:00:00").first()) || {}).c || 0; } catch { /* table absente */ }
   const tot = parJour.reduce((a, r) => ({ vues: a.vues + r.vues, visiteurs: a.visiteurs + r.visiteurs }), { vues: 0, visiteurs: 0 });
   const of = (t) => cles.filter((r) => r.type === t).map((r) => [r.cle, r.n]);
+  const vuesAdmin = of("admin").reduce((a, r) => a + r[1], 0);
   const titres = Object.fromEntries((sejours || []).map((s) => [s.id, s.titre_fr]));
   const nomP = (k) => k === "/" ? "🏠 Accueil" : k.startsWith("sejour:") ? "📅 " + (titres[k.slice(7)] || k.slice(7) || "Séjour") : k === "/mentions-legales" ? "Mentions légales" : k;
 
@@ -176,6 +184,7 @@ h2{color:#0b2a5b;font-size:1.1rem;margin:0 0 8px}</style>
 <div class="card"><h2>Pays</h2>${barres(regrouper(of("pays"), nomPays).slice(0, 10), visTot)}</div>
 <div class="card"><h2>Appareils</h2>${barres(regrouper(of("appareil"), (k) => APP[k] || k), visTot)}</div>
 </div>
+<div class="card muted">👤 <b>Vos propres visites ne sont pas comptées</b> : dès qu'un appareil s'est connecté à l'admin, ses visites sur le site sont mises de côté pour ne pas fausser les chiffres. Sur la période : <b>${nb(vuesAdmin)}</b> page${vuesAdmin > 1 ? "s" : ""} vue${vuesAdmin > 1 ? "s" : ""} par les admins (non comptées). Pour vous compter comme un visiteur normal, ouvrez le site en navigation privée ou sur un appareil qui ne s'est jamais connecté à l'admin.</div>
 <p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Seules les pages réellement affichées dans un navigateur sont comptées : les robots, les scanners et les membres connectés à l'admin ne le sont pas. Statistiques démarrées le ${esc(await premierJour(env))}.</p>`;
 }
 async function premierJour(env) {

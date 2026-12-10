@@ -9,7 +9,7 @@
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN } from "./demandes.js";
-import { aCompter, compter, purgerStats } from "./stats.js";
+import { aCompter, compter, compterAdmin, purgerStats } from "./stats.js";
 import { traduire } from "./traduction.js";
 
 export default {
@@ -54,7 +54,9 @@ export default {
     if (url.pathname === "/api/callback") return callback(request, url, env);
     // Statistiques (page admin) : signal de visite envoyé par la page une fois affichée
     if (url.pathname === "/api/v") {
-      if (ctx && env.DB && aCompter(request)) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
+      const k = ctx && env.DB ? aCompter(request) : false;
+      if (k === true) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
+      else if (k === "admin") ctx.waitUntil(compterAdmin(env).catch(() => {}));
       return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     }
     return env.ASSETS.fetch(request);
