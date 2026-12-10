@@ -16,12 +16,12 @@ let schemaOk = false;
 async function ensure(env) {
   if (schemaOk) return;
   for (const s of SCHEMA) await env.DB.prepare(s).run();
-  // Version 2 : remise à zéro des premiers chiffres, faussés par les robots
+  // Version 3 : remise à zéro demandée le 10/12/2026 (après les visites de test)
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS stats_version (v INTEGER NOT NULL)").run();
   const v = await env.DB.prepare("SELECT MAX(v) AS v FROM stats_version").first();
-  if (!v || !(v.v >= 2)) {
+  if (!v || !(v.v >= 3)) {
     for (const t of ["stats_jour", "stats_vu", "stats_cle"]) await env.DB.prepare(`DELETE FROM ${t}`).run();
-    await env.DB.prepare("INSERT INTO stats_version (v) VALUES (2)").run();
+    await env.DB.prepare("INSERT INTO stats_version (v) VALUES (3)").run();
   }
   schemaOk = true;
 }
@@ -112,6 +112,13 @@ async function lireDiag(env) {
   try { await env.DB.prepare("CREATE TABLE IF NOT EXISTS stats_diag (cle TEXT PRIMARY KEY, valeur TEXT, date TEXT)").run(); return Object.fromEntries((await env.DB.prepare("SELECT * FROM stats_diag").all()).results.map((r) => [r.cle, r])); } catch { return {}; }
 }
 
+// Remise à zéro demandée depuis la page Statistiques
+export async function remettreAZero(env) {
+  await ensure(env);
+  for (const t of ["stats_jour", "stats_vu", "stats_cle"]) await env.DB.prepare(`DELETE FROM ${t}`).run();
+  await noter(env, "remise", "ok");
+}
+
 // Efface les empreintes de plus de 2 jours (appelé chaque lundi et à l'ouverture des stats)
 export async function purgerStats(env) {
   if (!env.DB) return;
@@ -198,7 +205,8 @@ h2{color:#0b2a5b;font-size:1.1rem;margin:0 0 8px}</style>
 <div class="card"><h2>Appareils</h2>${barres(regrouper(of("appareil"), (k) => APP[k] || k), visTot)}</div>
 </div>
 <div class="card muted">👤 <b>Vos propres visites ne sont pas comptées</b> : dès qu'un appareil s'est connecté à l'admin, ses visites sur le site sont mises de côté pour ne pas fausser les chiffres. Sur la période : <b>${nb(vuesAdmin)}</b> page${vuesAdmin > 1 ? "s" : ""} vue${vuesAdmin > 1 ? "s" : ""} par les admins (non comptées). Pour vous compter comme un visiteur normal, ouvrez le site en navigation privée ou sur un appareil qui ne s'est jamais connecté à l'admin.<br><small>Dernière visite comptée : ${quand(diag.visite)} · dernier passage d'un admin : ${quand(diag.admin)}${diag.erreur ? ` · ⚠️ dernière erreur (${quand(diag.erreur)}) : ${esc(diag.erreur.valeur)}` : ""}</small></div>
-<p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Seules les pages réellement affichées dans un navigateur sont comptées : les robots, les scanners et les membres connectés à l'admin ne le sont pas. Statistiques démarrées le ${esc(await premierJour(env))}.</p>`;
+<p class="muted">Comptage anonyme, sans cookie de suivi : un visiteur est compté une fois par jour. Seules les pages réellement affichées dans un navigateur sont comptées : les robots, les scanners et les membres connectés à l'admin ne le sont pas. Statistiques démarrées le ${esc(await premierJour(env))}.</p>
+<form method="post" action="/admin/demandes/stats/zero" onsubmit="return confirm('Remettre tous les compteurs de visites à zéro ? Les chiffres actuels seront effacés définitivement (les demandes de réservation ne sont pas touchées).')"><button type="submit" class="del">Remettre les compteurs à zéro</button></form>`;
 }
 async function premierJour(env) {
   const r = await env.DB.prepare("SELECT MIN(jour) AS j FROM stats_jour").first();

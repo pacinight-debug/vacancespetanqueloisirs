@@ -1,5 +1,5 @@
 import { xlsx } from "./xlsx.js";
-import { statsHTML } from "./stats.js";
+import { statsHTML, remettreAZero } from "./stats.js";
 // Demandes de réservation : enregistrement dans la base D1 (binding DB),
 // e-mails via Brevo (secret BREVO_API_KEY) et page /admin/demandes.
 
@@ -445,6 +445,10 @@ export async function adminDemandes(request, env, url, checkPassword) {
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes" + (ligne ? "#s-" + encodeURIComponent(ligne.sejour_id) : "") } });
   }
 
+  if (path === "/admin/demandes/stats/zero" && request.method === "POST") {
+    await remettreAZero(env);
+    return new Response(null, { status: 303, headers: { Location: "/admin/demandes/stats" } });
+  }
   if (path === "/admin/demandes/stats") {
     const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
     return page("Statistiques du site", await statsHTML(env, url, sejours));
