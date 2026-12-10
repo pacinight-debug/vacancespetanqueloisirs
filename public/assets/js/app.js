@@ -512,6 +512,9 @@
     function allowed(r) {
       var A = types(), k = r.occ.length;
       if (k === 1 && A.indexOf("individuelle") >= 0) return ["individuelle"];
+      // Type adapté au nombre de personnes cochées : 2 → double/twin (pas de triple), 3 → triple…
+      var exact = A.filter(function (x) { return capa(x) === k; });
+      if (k >= 2 && exact.length) return exact;
       var ok = A.filter(function (x) { return capa(x) >= Math.max(k, 2) || (k === 0 && x !== "individuelle"); });
       return ok.length ? ok : A;
     }
