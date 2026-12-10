@@ -41,6 +41,15 @@
         if (ok !== null) t._h = setTimeout(function () { t.style.display = "none"; }, ok === false ? 7000 : 3500);
       }
       // Cherche les paires xxx_fr → xxx_en dans un champ (objets et listes compris)
+      var FR = /(^|_)fr$/;
+      function enDe(n) { return n.replace(/fr$/, "en"); }
+      function remplie(v) { return Array.isArray(v) ? v.some(function (x) { return String(x || "").trim(); }) : typeof v === "string" && v.trim() !== ""; }
+      // Une paire français → anglais : texte simple, ou liste de textes (ex : « Ce qui est inclus »)
+      function paire(v, path, en) {
+        if (typeof v === "string" && v.trim()) return { fr: v, path: path, en: en };
+        if (Array.isArray(v) && v.length && v.every(function (x) { return typeof x === "string"; }) && v.some(function (x) { return x.trim(); })) return { fr: v, path: path, en: en, liste: true };
+        return null;
+      }
       function paires(conf, val, path, out) {
         if (!conf || val == null) return out;
         var w = conf.widget || "string";
@@ -48,8 +57,9 @@
           var noms = conf.fields.map(function (f) { return f.name; });
           conf.fields.forEach(function (f) {
             var v = val[f.name];
-            if (/_fr$/.test(f.name) && noms.indexOf(f.name.replace(/_fr$/, "_en")) >= 0) {
-              if (typeof v === "string" && v.trim()) out.push({ fr: v, path: path.concat(f.name.replace(/_fr$/, "_en")).join("."), en: val[f.name.replace(/_fr$/, "_en")] });
+            if (FR.test(f.name) && noms.indexOf(enDe(f.name)) >= 0) {
+              var pr = paire(v, path.concat(enDe(f.name)).join("."), val[enDe(f.name)]);
+              if (pr) out.push(pr);
             } else paires(f, v, path.concat(f.name), out);
           });
         } else if (w === "list" && Array.isArray(val)) {
@@ -61,23 +71,72 @@
       function trouver(ctx) {
         var e = ctx.entry; if (!e) return [];
         var f = ctx.field, data = e.data || {}, fields = e.fields || [];
-        if (/_fr$/.test(f.name)) {
-          var en = f.name.replace(/_fr$/, "_en");
-          var ok = fields.some(function (x) { return x.name === en; });
-          var v = data[f.name];
-          return ok && typeof v === "string" && v.trim() ? [{ fr: v, path: en, en: data[en] }] : [];
+        if (FR.test(f.name)) {
+          var en = enDe(f.name);
+          if (!fields.some(function (x) { return x.name === en; })) return [];
+          var pr = paire(data[f.name], en, data[en]);
+          return pr ? [pr] : [];
         }
+        if (/(^|_)en$/.test(f.name)) return [];
         return paires(f, data[f.name], [f.name], []);
       }
+      function trouverTout(entry) {
+        var t = [];
+        (entry.fields || []).forEach(function (f) { t = t.concat(trouver({ entry: entry, field: f })); });
+        return t;
+      }
       function aTraduire(f) {
-        if (/_fr$/.test(f.name)) return true;
-        return /"name":"[^"]*_fr"/.test(JSON.stringify(f));
+        if (FR.test(f.name)) return true;
+        return /"name":"([^"]*_)?fr"/.test(JSON.stringify(f));
       }
       var enCours = false, dernierCtx = null;
+      // Decap referme les listes quand on modifie les données : on note ce qui est ouvert pour le rouvrir ensuite
+      var WSEL = '[aria-label$=" field"]';
+      function nomW(w) { var l = w.querySelector("label[for]"); return l ? l.htmlFor.replace(/-field-\d+$/, "") : ""; }
+      function itemsDe(listW) {
+        return [].slice.call(listW.querySelectorAll('[aria-roledescription="sortable"]')).filter(function (h) { return h.closest(WSEL) === listW; }).map(function (h) { return h.parentElement.parentElement; });
+      }
+      function ouvert(item) { return [].slice.call(item.querySelectorAll(WSEL)).some(function (x) { return x.offsetParent !== null; }); }
+      function cheminW(w) {
+        var parts = [nomW(w)], cur = w;
+        while (true) {
+          var par = cur.parentElement && cur.parentElement.closest(WSEL);
+          if (!par) break;
+          if (par.getAttribute("aria-label") === "list field") {
+            var idx = itemsDe(par).findIndex(function (it) { return it.contains(cur); });
+            if (idx < 0) return null;
+            parts.unshift(String(idx));
+          }
+          parts.unshift(nomW(par));
+          cur = par;
+        }
+        return parts.join(".");
+      }
+      function etatOuvert() {
+        var res = [];
+        [].slice.call(document.querySelectorAll('[aria-label="list field"]')).forEach(function (L) {
+          var base = cheminW(L); if (base == null) return;
+          itemsDe(L).forEach(function (it, i) { if (ouvert(it)) res.push(base + "." + i); });
+        });
+        var sc = document.querySelector(WSEL), box = sc; while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+        return { items: res, box: box, top: box ? box.scrollTop : 0, y: window.scrollY };
+      }
+      function rouvrir(etat, essai) {
+        var reste = 0;
+        etat.items.sort(function (a, b) { return a.split(".").length - b.split(".").length; }).forEach(function (ch) {
+          var parts = ch.split("."), idx = +parts.pop(), base = parts.join(".");
+          var L = [].slice.call(document.querySelectorAll('[aria-label="list field"]')).find(function (x) { return cheminW(x) === base; });
+          if (!L) { reste++; return; }
+          var it = itemsDe(L)[idx];
+          if (it && !ouvert(it)) { var bt = it.firstElementChild && it.firstElementChild.querySelector("button"); if (bt) bt.click(); }
+        });
+        if (reste && (essai || 0) < 4) setTimeout(function () { rouvrir(etat, (essai || 0) + 1); }, 150);
+        else setTimeout(function () { if (etat.box) etat.box.scrollTop = etat.top; window.scrollTo(0, etat.y); }, 120);
+      }
       function lancer(ctx, toutes) {
         if (enCours) return;
         if (!toutes.length) { toast("Aucun texte français à traduire ici.", false); return; }
-        var vides = toutes.filter(function (p) { return !(typeof p.en === "string" && p.en.trim()); });
+        var vides = toutes.filter(function (p) { return !remplie(p.en); });
         var liste = vides;
         if (!vides.length) {
           if (!confirm("Les textes anglais sont déjà remplis.\n\nOK : les retraduire à partir du français (ils seront remplacés).\nAnnuler : ne rien changer.")) return;
@@ -87,12 +146,20 @@
         }
         enCours = true;
         toast("🌐 Traduction en cours (" + liste.length + " texte" + (liste.length > 1 ? "s" : "") + ")…", null);
-        fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ textes: liste.map(function (p) { return p.fr; }) }) })
+        var textes = [];
+        liste.forEach(function (p) { p.debut = textes.length; textes = textes.concat(p.liste ? p.fr : [p.fr]); });
+        fetch("/api/traduire", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ textes: textes }) })
           .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("Erreur " + r.status)); return j; }); })
           .then(function (j) {
             var patch = [];
-            liste.forEach(function (p, i) { var t = j.traductions && j.traductions[i]; if (t) patch.push({ path: p.path, value: t }); });
+            var tr = j.traductions || [];
+            liste.forEach(function (p) {
+              if (p.liste) { var v = p.fr.map(function (x, k) { return tr[p.debut + k] || ""; }); if (v.some(function (x) { return x; })) patch.push({ path: p.path, value: v }); }
+              else if (tr[p.debut]) patch.push({ path: p.path, value: tr[p.debut] });
+            });
+            var etat = etatOuvert();
             var res = ctx.applyFieldPatch(patch);
+            setTimeout(function () { rouvrir(etat); }, 250); setTimeout(function () { rouvrir(etat, 4); }, 900);
             var nb = res && res.applied ? res.applied.length : patch.length;
             toast("✅ " + nb + " texte" + (nb > 1 ? "s" : "") + " traduit" + (nb > 1 ? "s" : "") + ". Relisez puis cliquez sur « Publier » pour enregistrer.", true);
           })
@@ -118,10 +185,34 @@
         e.preventDefault();
         var ctx = dernierCtx, entry = ctx && ctx.entry;
         if (!entry) { toast("Ouvrez d'abord une page à modifier.", false); return; }
-        var toutes = [];
-        (entry.fields || []).forEach(function (f) { toutes = toutes.concat(trouver({ entry: entry, field: f })); });
-        lancer(ctx, toutes);
+        lancer(ctx, trouverTout(entry));
       };
+
+      // Petit bouton « 🌐 Traduire » à côté de CHAQUE champ anglais (y compris dans les séjours, rubriques, listes…)
+      var W = WSEL, nomDe = nomW, cheminDe = cheminW;
+      function poser() {
+        [].slice.call(document.querySelectorAll(W)).forEach(function (w) {
+          var n = nomDe(w), lab = w.querySelector("label[for]");
+          if (!/(^|_)en$/.test(n) || !lab || lab.closest(W) !== w) return;
+          var barre = lab.parentElement;
+          if (barre.querySelector(".vpl-tr")) return;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "vpl-tr"; b.textContent = "🌐 Traduire";
+          b.title = "Traduire ce champ à partir du texte français";
+          b.style.cssText = "margin-left:auto;border:0;border-radius:6px;background:#0b2a5b;color:#fff;font:600 12px system-ui,sans-serif;padding:3px 9px;cursor:pointer";
+          b.onclick = function (e) {
+            e.preventDefault(); e.stopPropagation();
+            var ctx = dernierCtx; if (!ctx || !ctx.entry) { toast("Patientez une seconde puis réessayez.", false); return; }
+            var ch = cheminDe(w), p = trouverTout(ctx.entry).filter(function (x) { return x.path === ch; });
+            if (!p.length) { toast("Le texte français correspondant est vide : écrivez-le d'abord.", false); return; }
+            lancer(ctx, p);
+          };
+          barre.style.display = "flex"; barre.style.alignItems = "center";
+          barre.appendChild(b);
+        });
+      }
+      var t0 = null;
+      new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(poser, 250); }).observe(document.body, { childList: true, subtree: true });
     })();
   </script>
 </body>
