@@ -20,6 +20,10 @@ export default {
       url.hostname = "www.vacancespetanqueloisirs.com";
       return Response.redirect(url.toString(), 301);
     }
+    // Page Hôtel en aperçu : visible seulement avec la session admin, tant qu'elle n'est pas validée
+    if (/^\/hotel(\.html|\/)?$/.test(url.pathname) && !(await readSession(request, env))) {
+      return new Response(null, { status: 302, headers: { Location: "/#hotel", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/demande" && request.method === "POST") return creerDemande(request, env);
     if (url.pathname.startsWith("/admin/demandes")) {
       return adminDemandes(request, env, url, async (email, password) => {
