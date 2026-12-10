@@ -11,6 +11,8 @@
   "vars": {
     "MAIL_FROM": "contact@vacancespetanqueloisirs.com"
   },
+  // Workers AI : traduction automatique français → anglais dans l'admin (gratuit, sans clé)
+  "ai": { "binding": "AI" },
   "triggers": { "crons": ["0 7 * * 1"] },
   "assets": {
     "directory": "./public",
