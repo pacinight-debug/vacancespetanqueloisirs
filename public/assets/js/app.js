@@ -145,6 +145,13 @@
   // « lundi 14 mai » / « lundi 14 mai 2027 »
   function dayLabel(iso, year) { return iso ? String(dt(iso).toLocaleDateString(LOC(), year ? { weekday: "long", day: "numeric", month: "long", year: "numeric" } : { weekday: "long", day: "numeric", month: "long" })).replace(",", "") : ""; }
   function cap1(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  // Dates d'un séjour : une ligne par formule quand il y en a plusieurs (ex. 5 j / 4 n et 4 j / 3 n)
+  function rangesOf(s) {
+    var ds = durees(s);
+    if (ds.length < 2) return [range(s.date_debut, s.date_fin)];
+    return ds.slice().reverse().map(function (n) { var r = range(s.date_debut, addDays(s.date_debut, n)); return t("days_nights")(n) + " : " + r.charAt(0).toLowerCase() + r.slice(1); });
+  }
+  function rangesHTML(s, sep) { return rangesOf(s).map(esc).join(sep || "<br>"); }
   function range(a, b) { var sameYear = a && b && a.slice(0, 4) === b.slice(0, 4); return t("from_to")(dayLabel(a, !sameYear), dayLabel(b, true)); }
   function addDays(iso, n) { var d = dt(iso); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function nights(a, b) { return Math.round((dt(b) - dt(a)) / 864e5); }
@@ -340,7 +347,7 @@
         '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
         (s.organisateur ? '<span class="org">' + t("org") + " " + esc(s.organisateur) + "</span>" : "") +
         "<h3>" + pet(esc(L(s, "titre"))) + "</h3>" +
-        '<span class="dates">📅 ' + range(s.date_debut, s.date_fin) + "</span>" +
+        '<span class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</span>" +
         '<div class="md">' + md(L(s, "resume")) + "</div>" +
         prixBaseHTML(s, "price-from") +
         '<span class="btn btn-yellow" style="align-self:flex-start;margin-top:8px">' + t(s.complet ? "see_full" : "see") + " →</span>" +
@@ -370,7 +377,7 @@
     el.innerHTML = '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
       '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
       "<h1>" + pet(esc(L(s, "titre"))) + "</h1>" +
-      '<p class="dates">📅 ' + range(s.date_debut, s.date_fin) + "</p>" +
+      '<p class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</p>" +
       '<p class="meta">' + (s.organisateur ? "<span>" + t("org") + " <b>" + esc(s.organisateur) + "</b></span>" : "") +
       (s.dotation ? "<span>🏆 " + t("dotation") + " : <b>" + esc(s.dotation) + "</b></span>" : "") + "</p>" +
       prixBaseHTML(s, "prix-base") +
@@ -409,7 +416,7 @@
     box.innerHTML = '<div class="resa"><form id="resa" novalidate>' +
       '<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">' +
       '<section class="step"><h3><span class="n">1</span>' + t("s_sejour") + "</h3>" +
-      (locked ? '<div class="lock"><div>' + esc(L(locked, "titre")) + "<small>" + esc(range(locked.date_debut, locked.date_fin)) + "</small></div></div>"
+      (locked ? '<div class="lock"><div>' + esc(L(locked, "titre")) + "<small>" + rangesHTML(locked) + "</small></div></div>"
         : '<label class="l" for="r-sej">' + t("sejour_label") + '</label><select id="r-sej"><option value="">' + t("choose") + "</option>" +
           open.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(L(s, "titre")) + " (" + fmtDate(s.date_debut) + ")</option>"; }).join("") + "</select>") +
       "</section>" +
@@ -877,7 +884,7 @@
       var list = visibleSejours(d.sejours);
       if (!list.length) return;
       dd.innerHTML = list.map(function (s) {
-        return '<a href="/sejour?id=' + encodeURIComponent(s.id) + '">' + esc(L(s, "titre")) + "<small>" + esc(range(s.date_debut, s.date_fin)) + (s.complet ? " · " + t("full") : "") + "</small></a>";
+        return '<a href="/sejour?id=' + encodeURIComponent(s.id) + '">' + esc(L(s, "titre")) + "<small>" + rangesHTML(s) + (s.complet ? " · " + t("full") : "") + "</small></a>";
       }).join("");
       dd.hidden = false; wrap.classList.add("has-dd");
       dd.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { var nv = document.querySelector(".nav"); if (nv) nv.classList.remove("open"); }); });
