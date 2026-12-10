@@ -480,7 +480,17 @@ export async function adminDemandes(request, env, url, checkPassword) {
     total[ix("Chambres (nb)")] = actives.reduce((a, r) => a + (r.chambres || 0), 0);
     total[ix("Détail chambres")] = Object.entries(parType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} : ${n}`).join("\n");
     total[ix("Total estimé")] = actives.reduce((a, r) => a + (r.total || 0), 0);
-    const nom = `demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.xlsx`;
+    // Nom : séjour + date du voyage (jj-mm-aaaa) + date et heure de l'export (heure de Paris), pour ne pas écraser l'export précédent
+    const maintenant = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const exporte = `export-${maintenant.day}-${maintenant.month}-${maintenant.year}-${maintenant.hour}h${maintenant.minute}`;
+    let nom = `demandes-vpl-toutes_${exporte}.xlsx`;
+    if (sid) {
+      const { sejours: liste } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
+      const sj = liste.find((x) => x.id === sid);
+      const debut = (sj && sj.date_debut) || (results[0] && results[0].arrivee) || "";
+      const slug = sid.replace(/[^a-z0-9-]/gi, "").replace(/-(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)-\d{4}$/i, "").slice(0, 60);
+      nom = `demandes-vpl-${slug}${debut ? "-" + debut.split("-").reverse().join("-") : ""}_${exporte}.xlsx`;
+    }
     return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes", total), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
   }
 
