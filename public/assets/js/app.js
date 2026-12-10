@@ -103,7 +103,8 @@
 
   /* ---------- Langue ---------- */
   var params = new URLSearchParams(location.search);
-  var lang = params.get("lang") || localStorage.getItem("vpl_lang") || "fr";
+  var ADM = window.VPL_ADMIN || null; // formulaire ouvert depuis l'espace admin (saisie ou modification d'une réservation)
+  var lang = ADM ? "fr" : params.get("lang") || localStorage.getItem("vpl_lang") || "fr";
   if (lang !== "en") lang = "fr";
   if (params.get("lang")) localStorage.setItem("vpl_lang", lang);
   function t(k) { return T[lang][k]; }
@@ -386,7 +387,7 @@
 
     var open = sejours.filter(function (s) { return !s.complet; });
     var locked = preselect ? sejours.find(function (s) { return s.id === preselect; }) : null;
-    if (locked && locked.complet) {
+    if (locked && locked.complet && !ADM) {
       box.innerHTML = '<div class="empty">' + t("full_msg") + '<a href="mailto:' + esc(mailContact) + '">' + esc(mailContact) + "</a></div>"; return;
     }
     if (preselect && !locked) { box.innerHTML = ""; return; }
@@ -416,10 +417,15 @@
       '<div class="btns"><button type="button" class="b2" id="r-add">' + t("add_room") + '</button></div><div id="r-rmsg"></div></section>' +
       '<section class="step" id="r-tstep"><h3><span class="n">6</span>' + t("s_teams") + '</h3><p class="hint">' + t("teams_hint") + '</p><div id="r-teams"></div></section>' +
       '<section class="step"><h3><span class="n" id="r-lastn">7</span>' + t("s_contact") + "</h3>" +
-      '<label class="l" for="r-mail">' + t("email") + '</label><input id="r-mail" type="email" autocomplete="email" placeholder="exemple@mail.fr"><p class="hint">' + t("email_hint") + "</p>" +
+      '<label class="l" for="r-mail">' + (ADM ? "Adresse e-mail de contact (facultatif)" : t("email")) + '</label><input id="r-mail" type="email" autocomplete="email" placeholder="exemple@mail.fr"><p class="hint">' + t("email_hint") + "</p>" +
       '<label class="l" for="r-msg">' + t("msg") + '</label><textarea id="r-msg" rows="3" placeholder="' + esc(t("msg_ph")) + '"></textarea>' +
-      '<label class="l consent"><input type="checkbox" id="r-ok"> ' + t("consent") + "</label>" +
-      '<div class="btns"><button class="b1" type="submit">' + t("send") + '</button><button class="b2" type="button" id="r-print">' + t("print") + "</button></div>" +
+      (ADM ? '<div class="adm-box"><h4>🔒 Réservé à l\'admin</h4><div class="grid2"><div><label class="l" for="r-statut">Statut</label><select id="r-statut">' +
+          [["nouvelle", "🟡 Nouvelle"], ["contactee", "🔵 Contactée"], ["payee", "🟢 Payée"], ["annulee", "⚪ Annulée"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></div>" +
+          '<div><label class="l" for="r-orig">Origine de la réservation</label><select id="r-orig">' + (ADM.edit && !ADM.edit.origine ? ["Site internet"] : []).concat(["Téléphone", "Bulletin papier", "Sur place", "E-mail", "Autre"]).map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></div></div>" +
+          '<label class="l" for="r-note">Note interne (non visible par le client)</label><textarea id="r-note" rows="2" placeholder="Ex : chèque reçu le…"></textarea>' +
+          '<label class="l consent"><input type="checkbox" id="r-sendmail"> Envoyer le récapitulatif par e-mail au client</label><input type="checkbox" id="r-ok" checked hidden></div>'
+        : '<label class="l consent"><input type="checkbox" id="r-ok"> ' + t("consent") + "</label>") +
+      '<div class="btns"><button class="b1" type="submit">' + (ADM ? "💾 Enregistrer la réservation" : t("send")) + '</button><button class="b2" type="button" id="r-print">' + t("print") + "</button></div>" +
       '<div class="form-msg" id="r-fmsg"></div><div id="r-cheque"></div></section>' +
       "</div></form>" +
       '<aside class="ticket" aria-live="polite"><h3>' + t("total") + '</h3><div class="tot" id="r-tot">—</div><div class="sum" id="r-sum"></div><ul id="r-lines"></ul>' +
@@ -626,7 +632,7 @@
       $("#r-lines", box).innerHTML = tt.lines.map(function (l) { return "<li><span>" + esc(l.name) + " · " + t("ch") + " " + l.room + " " + esc(tname(l.type).toLowerCase()) + "</span><b>" + money(l.prix) + "</b></li>"; }).join("");
     }
     function renderCheque() {
-      var cb = $("#r-cheque", box); if (!cfg.cheque_adresse || !st.s) { cb.innerHTML = ""; return; }
+      var cb = $("#r-cheque", box); if (ADM || !cfg.cheque_adresse || !st.s) { cb.innerHTML = ""; return; }
       cb.innerHTML = '<div class="cheque"><strong>💶 ' + t("cheque_title") + '</strong><ol style="margin:8px 0 0;padding-left:20px">' + chequeSteps() + "</ol></div>";
     }
     function ordre() { return (st.s && st.s.cheque_ordre) || cfg.cheque_ordre || "VPL"; }
@@ -689,10 +695,11 @@
       var ok = true;
       box.querySelectorAll("#r-people input").forEach(function (i) {
         var k = i.dataset.k, v = i.value.trim();
-        var bad = (["nom", "prenom", "tel", "email"].indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+        var bad = ((ADM ? ["nom", "prenom"] : ["nom", "prenom", "tel", "email"]).indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
         i.classList.toggle("bad", !!bad); if (bad) ok = false;
       });
-      var m = $("#r-mail", box), badM = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim()); m.classList.toggle("bad", badM); if (badM) ok = false;
+      var m = $("#r-mail", box), badM = !(ADM && !m.value.trim()) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim());
+      if (ADM && $("#r-sendmail", box).checked && !m.value.trim()) badM = true; m.classList.toggle("bad", badM); if (badM) ok = false;
       var c = $("#r-ok", box); c.parentNode.classList.toggle("bad", !c.checked); if (!c.checked) ok = false;
       var tt = totals(); if (tt.lines.length !== n()) ok = false;
       if (st.rooms.some(function (r) { return !r.occ.length || r.occ.length > capa(r.t); })) ok = false;
@@ -756,10 +763,15 @@
         equipes: teamsOut(), email: mail, message: $("#r-msg", box).value, consentement: $("#r-ok", box).checked, langue: lang, botcheck: f.botcheck.checked,
         total_affiche: tt.total
       };
+      if (ADM) {
+        demande.admin = true; demande.id = ADM.edit ? ADM.edit.id : null; demande.statut = $("#r-statut", box).value; demande.origine = $("#r-orig", box).value;
+        demande.note = $("#r-note", box).value; demande.envoyer_mail = $("#r-sendmail", box).checked;
+      }
       fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) })
         .then(function (r) {
           if (r.status >= 500 || r.status === 404) return fail();
           return r.json().then(function (j) {
+            if (j.ok && ADM) { location.href = "/admin/demandes?ok=" + encodeURIComponent(j.dossier) + "#s-" + encodeURIComponent(st.s.id); return; }
             if (j.ok) return done(j.dossier);
             if (j.error === "champs") { msg("err", t("err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
             fail();
@@ -769,6 +781,27 @@
     });
 
     if (locked) setSejour(locked); else renderTicket();
+    if (ADM && ADM.edit && locked) prefill(ADM.edit);
+    function prefill(E) {
+      dossier = E.dossier || dossier;
+      var d1 = st.s.date_debut, ds = durs();
+      if (E.depart && E.arrivee) {
+        st.arr = E.arrivee; st.dep = E.depart;
+        var nn = nights(d1, E.depart); st.dur = ds.indexOf(nn) >= 0 ? nn : maxN();
+      }
+      renderDates();
+      var P = (E.voyageurs || []).map(function (p) { return { nom: p.nom || "", prenom: p.prenom || "", tel: p.tel || "", email: p.email || "", adresse: p.adresse || "" }; });
+      if (P.length) { $("#r-nb", box).value = P.length; st.people = P; syncPeople(); }
+      if (E.chambres && E.chambres.length) st.rooms = E.chambres.map(function (r) { return { t: r.type, occ: (r.occ || []).slice() }; });
+      st.teams = {};
+      (E.equipes || []).forEach(function (e) {
+        var v = function (x) { return x == null || x === "" ? "" : typeof x === "string" ? "~" + x : String(x); };
+        (st.teams[e.tableau] = st.teams[e.tableau] || []).push({ j: (e.joueurs || []).map(v), r: v(e.remplacant) });
+      });
+      $("#r-mail", box).value = E.email || ""; $("#r-msg", box).value = E.message || "";
+      $("#r-statut", box).value = E.statut || "nouvelle"; if (E.origine) $("#r-orig", box).value = E.origine; $("#r-note", box).value = E.note || "";
+      render();
+    }
   }
 
   /* ---------- Réseaux sociaux (liens saisis dans Admin > Pages > Contact) ---------- */
@@ -816,7 +849,7 @@
   footerSocials();
   // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
   (function () {
-    if (navigator.webdriver || !navigator.sendBeacon) return;
+    if (ADM || navigator.webdriver || !navigator.sendBeacon) return;
     var sent = false, timer = null;
     function go() { if (sent) return; sent = true; try { navigator.sendBeacon("/api/v", JSON.stringify({ p: location.pathname + location.search, r: document.referrer })); } catch (e) {} }
     function check() { clearTimeout(timer); if (document.visibilityState === "visible") timer = setTimeout(go, 2000); }
@@ -864,7 +897,7 @@
       if (detailEl) renderDetail(detailEl, all.find(function (s) { return s.id === id; }), cfg);
       var condEl = document.getElementById("conditions");
       if (condEl) { condEl.innerHTML = conditionsHTML(cfg); if (!condEl.innerHTML) condEl.style.display = "none"; }
-      if (formEl) buildForm(formEl, all, cfg, res[2], detailEl ? (id || "__none__") : null);
+      if (formEl) buildForm(formEl, ADM ? res[0].sejours || [] : all, cfg, res[2], ADM ? ADM.sejour : detailEl ? (id || "__none__") : null);
     })
     .catch(function (e) { console.error(e); if (listEl) listEl.innerHTML = '<div class="empty">Erreur de chargement.</div>'; });
 })();

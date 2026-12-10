@@ -50,6 +50,7 @@ async function ensureSchema(env) {
   if (schemaOk) return;
   await env.DB.prepare(SCHEMA).run();
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN detail TEXT").run(); } catch { /* colonne déjà présente */ }
+  try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN origine TEXT").run(); } catch { /* colonne déjà présente */ }
   schemaOk = true;
 }
 
@@ -93,13 +94,17 @@ export async function creerDemande(request, env) {
   if (!env.DB) return json({ ok: false, error: "base non configurée" }, 503);
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, error: "format" }, 400); }
-  if (b.botcheck) return json({ ok: true, dossier: "VPL-0000-00000" }); // robot : on fait semblant
+  // Saisie par l'admin (réservation prise par téléphone, bulletin papier…) : session admin obligatoire
+  const adm = b.admin ? await readSession(request, env) : null;
+  if (b.admin && !adm) return json({ ok: false, error: "session" }, 401);
+  if (b.botcheck && !adm) return json({ ok: true, dossier: "VPL-0000-00000" }); // robot : on fait semblant
+  const editId = adm && b.id != null ? parseInt(b.id, 10) : null;
 
   const origin = new URL(request.url).origin;
   const { sejours, cfg, types } = await loadData(env, origin);
   const TYPES = types.length ? types : TYPES_DEFAUT;
   const today = new Date().toISOString().slice(0, 10);
-  const s = sejours.find((x) => x.id === b.sejour && x.actif !== false && !x.complet && (!x.date_fin || x.date_fin >= today));
+  const s = adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && !x.complet && (!x.date_fin || x.date_fin >= today));
   const tf = s && tarif(s, String(b.arrivee || ""), String(b.depart || ""));
   const email = clean(b.email, 120).toLowerCase();
   const voy = (Array.isArray(b.voyageurs) ? b.voyageurs : []).slice(0, 20).map((p) => ({
@@ -108,7 +113,8 @@ export async function creerDemande(request, env) {
   }));
   const n = voy.length;
   const bad = () => json({ ok: false, error: "champs" }, 400);
-  if (!s || !tf || !n || !EMAIL_RE.test(email) || !b.consentement || voy.some((p) => !p.nom || !p.prenom || !p.tel || !EMAIL_RE.test(p.email))) return bad();
+  if (adm) { if (!s || !tf || !n || (email && !EMAIL_RE.test(email)) || voy.some((p) => !p.nom || !p.prenom || (p.email && !EMAIL_RE.test(p.email)))) return bad(); }
+  else if (!s || !tf || !n || !EMAIL_RE.test(email) || !b.consentement || voy.some((p) => !p.nom || !p.prenom || !p.tel || !EMAIL_RE.test(p.email))) return bad();
 
   // Chambres : chaque voyageur dans une seule chambre, capacité respectée, prix connu
   const cap = (code) => Number((TYPES.find((x) => x.code === code) || {}).capacite) || 0;
@@ -147,7 +153,7 @@ export async function creerDemande(request, env) {
   const ipHash = await sha256((request.headers.get("CF-Connecting-IP") || "") + "|vpl");
   const recent = await env.DB.prepare("SELECT COUNT(*) AS c FROM demandes WHERE ip_hash = ? AND cree_le > ?")
     .bind(ipHash, new Date(Date.now() - 3600e3).toISOString()).first();
-  if (recent && recent.c >= 5) return json({ ok: false, error: "trop" }, 429);
+  if (!adm && recent && recent.c >= 5) return json({ ok: false, error: "trop" }, 429);
 
   const chambres = rooms.map((r) => ({ type: r.type, nom: nom(r.type), nom_en: nom(r.type, true), occ: r.occ, prix: tf.prix(r.type), inconnu: tf.inconnu(r.type) }));
   const total = chambres.reduce((a, r) => a + r.prix * r.occ.length, 0);
@@ -155,9 +161,11 @@ export async function creerDemande(request, env) {
   const ordre = s.cheque_ordre || cfg.cheque_ordre || "VPL";
   const langue = b.langue === "en" ? "en" : "fr";
 
-  let dossier = /^VPL-\d{4}-[A-Z0-9]{5}$/.test(b.dossier) ? b.dossier : null;
+  const ancien = editId ? await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(editId).first() : null;
+  if (editId && !ancien) return json({ ok: false, error: "introuvable" }, 404);
+  let dossier = ancien ? ancien.dossier : /^VPL-\d{4}-[A-Z0-9]{5}$/.test(b.dossier) ? b.dossier : null;
   const exists = async (d) => !!(await env.DB.prepare("SELECT 1 FROM demandes WHERE dossier = ?").bind(d).first());
-  while (!dossier || (await exists(dossier))) {
+  while (!ancien && (!dossier || (await exists(dossier)))) {
     dossier = "VPL-" + new Date().getFullYear() + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map((x) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
   }
 
@@ -168,8 +176,26 @@ export async function creerDemande(request, env) {
     arrivee: b.arrivee, depart: b.depart, personnes: n, chambres: rooms.length, participants: JSON.stringify(voy), email, telephone: voy[0].tel,
     club: "", message: cleanText(b.message), total, total_note: totalNote, langue, ip_hash: ipHash, detail: JSON.stringify(detail),
   };
+  if (adm) {
+    const st = String(b.statut || "nouvelle");
+    d.statut = STATUTS.some(([k]) => k === st) ? st : "nouvelle";
+    d.origine = clean(b.origine, 40) || "Autre";
+    d.note = cleanText(b.note, 1000);
+    if (ancien) { d.cree_le = ancien.cree_le; d.ip_hash = ancien.ip_hash; d.langue = ancien.langue || langue; if (d.origine === "Site internet") d.origine = ancien.origine || null; }
+  }
   const cols = Object.keys(d);
-  await env.DB.prepare(`INSERT INTO demandes (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...cols.map((k) => d[k])).run();
+  if (ancien) {
+    const up = cols.filter((k) => k !== "dossier");
+    await env.DB.prepare(`UPDATE demandes SET ${up.map((k) => k + " = ?").join(", ")} WHERE id = ?`).bind(...up.map((k) => d[k]), editId).run();
+  } else await env.DB.prepare(`INSERT INTO demandes (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...cols.map((k) => d[k])).run();
+  if (adm) {
+    // Pas d'e-mail admin (c'est l'admin qui saisit) ; récapitulatif au client seulement si la case est cochée
+    const okC = b.envoyer_mail && EMAIL_RE.test(email) && cfg.envoi_brevo === true
+      ? await sendMail(env, { to: email, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: langue === "en" ? `Your booking ${dossier} — Vacances Pétanque Loisirs` : `Votre réservation ${dossier} — Vacances Pétanque Loisirs`, ...mailClient({ d, voy, detail, s, cfg, origin }) })
+      : false;
+    if (okC) await env.DB.prepare("UPDATE demandes SET mail_client = 1 WHERE dossier = ?").bind(dossier).run();
+    return json({ ok: true, dossier, total, mail: okC, ...(b.envoyer_mail && !okC ? { mail_erreur: true } : {}) });
+  }
 
   // E-mails (une erreur d'envoi ne fait pas perdre la demande)
   const ctx = { d, voy, detail, s, cfg, origin };
@@ -379,6 +405,8 @@ details.passes>.inside details.dossier{box-shadow:none;border:1px solid #e6dfcf}
 .fbar .f-nouvelle{background:#fff1c2;color:#7a5200}.fbar .f-contactee{background:#dbe8ff;color:#123d8a}.fbar .f-payee{background:#d5f3dc;color:#11612a}.fbar .f-annulee{background:#eee;color:#555}
 .fbar button.on{border-color:#0b2a5b}.fbar a{border:1px solid #d9dee8}
 .card.dem{border-left:6px solid #ccc}.st-nouvelle{border-left-color:#f6c431!important}.st-contactee{border-left-color:#3b7be0!important}.st-payee{border-left-color:#2e9e4f!important}.st-annulee{border-left-color:#bbb!important;opacity:.85}
+.tag.saisie{background:#ede4ff;color:#4b2a8a}.fbar a.f-add{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+a.btn-mod{padding:8px 12px;border-radius:8px;background:#dbe8ff;color:#123d8a;font-weight:700;text-decoration:none}
 .pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
 </style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -458,6 +486,32 @@ export async function adminDemandes(request, env, url, checkPassword) {
     return page("Statistiques du site", await statsHTML(env, url, sejours));
   }
 
+  // Formulaire du site, en mode admin : ajouter une réservation (?sejour=…) ou en modifier une (?id=…)
+  if (path === "/admin/demandes/saisie") {
+    const id = parseInt(url.searchParams.get("id") || "", 10);
+    let sejour = url.searchParams.get("sejour") || "", edit = null;
+    if (id) {
+      const r = await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(id).first();
+      if (!r) return page("Réservation introuvable", `<p class="card warn">Cette demande n'existe plus.</p>`);
+      const det = JSON.parse(r.detail || "null") || {};
+      sejour = r.sejour_id;
+      edit = { id: r.id, dossier: r.dossier, arrivee: r.arrivee, depart: r.depart, voyageurs: JSON.parse(r.participants || "[]"), chambres: det.chambres || [], equipes: det.equipes || [],
+        email: r.email, message: r.message, statut: r.statut, origine: r.origine || null, note: r.note || "" };
+    }
+    const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
+    const sj = sejours.find((x) => x.id === sejour);
+    if (!sj) return page("Ajouter une réservation", `<p class="card warn">Séjour introuvable. <a href="/admin/demandes">Retour aux demandes</a></p>`);
+    const titre = edit ? `Modifier la réservation ${edit.dossier}` : "Ajouter une réservation";
+    const data = JSON.stringify({ sejour, edit }).replace(/</g, "\\u003c");
+    return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${esc(titre)} | VPL</title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/style.css?v=11">
+<style>.adm-top{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}.adm-top img{width:40px}.adm-top b{flex:1;font-size:1.1rem}.adm-top a{color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}</style></head>
+<body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
+<main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
+<div id="form-box"></div></div></main>
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=16"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
     await brevoKeepAlive(env);
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes" } });
@@ -468,13 +522,13 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const { results } = await (sid ? env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? ORDER BY cree_le DESC").bind(sid) : env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC")).all();
     const lib = (k) => (STATUTS.find(([x]) => x === k) || ["", k])[1];
     const cols = [
-      { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
+      { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Origine", min: 12 }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
       { titre: "Formule", max: 32, retour: true }, { titre: "Arrivée", min: 12 }, { titre: "Départ", min: 12 }, { titre: "Voyageurs (nb)", type: "nombre" }, { titre: "Chambres (nb)", type: "nombre" },
       { titre: "Voyageurs", max: 34, retour: true }, { titre: "Téléphone", min: 14, retour: true }, { titre: "E-mail", max: 36, retour: true }, { titre: "Adresse", max: 45, retour: true },
       { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true }, { titre: "Message", largeur: 60, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
       { titre: "Chèque à l'ordre de", max: 30 }, { titre: "Note interne", largeur: 40, retour: true },
     ];
-    const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
+    const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.origine || "Site internet", r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
       ...((v) => [v.map((p) => `${p.prenom} ${String(p.nom || "").toUpperCase()}`), v.map((p) => p.tel || "—"), v.map((p) => p.email || "—"), v.map((p) => p.adresse || "—")].map((c) => c.join("\n")))(JSON.parse(r.participants || "[]")),
       R.chambres.join("\n"), R.equipes.join("\n"), r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
     // Ligne TOTAL (demandes annulées non comptées) : voyageurs, chambres par type, montant
@@ -483,7 +537,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
     for (const r of actives) { const det = JSON.parse(r.detail || "null"); if (det) for (const c of det.chambres) parType[c.nom] = (parType[c.nom] || 0) + 1; }
     const total = cols.map(() => "");
     const ix = (t) => cols.findIndex((c) => c.titre === t);
-    total[0] = "TOTAL"; total[1] = `${actives.length} demande${actives.length > 1 ? "s" : ""}`; total[3] = results.length > actives.length ? "(demandes annulées non comptées)" : "";
+    total[0] = "TOTAL"; total[1] = `${actives.length} demande${actives.length > 1 ? "s" : ""}`; total[ix("Séjour")] = results.length > actives.length ? "(demandes annulées non comptées)" : "";
     total[ix("Voyageurs (nb)")] = actives.reduce((a, r) => a + (r.personnes || 0), 0);
     total[ix("Chambres (nb)")] = actives.reduce((a, r) => a + (r.chambres || 0), 0);
     total[ix("Détail chambres")] = Object.entries(parType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} : ${n}`).join("\n");
@@ -511,9 +565,10 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const parts = JSON.parse(r.participants || "[]");
     const R = resume(r);
     const lib = (STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1];
-    const mailWarn = !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
+    const manuel = r.origine && r.origine !== "Site internet";
+    const mailWarn = manuel ? "" : !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${r.personnes} pers. · ${eur(r.total)}</span><span class="muted">${esc(r.dossier)} · reçue le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
+<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
@@ -531,6 +586,7 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 <select name="statut">${STATUTS.map(([k, l]) => `<option value="${k}"${k === r.statut ? " selected" : ""}>${l}</option>`).join("")}</select>
 <input name="note" placeholder="Note interne (ex : chèque reçu le…)" value="${esc(r.note || "")}" style="flex:1;min-width:180px">
 <button type="submit" name="action" value="maj">Enregistrer</button>
+<a class="btn-mod" href="/admin/demandes/saisie?id=${r.id}">✏️ Modifier</a>
 <button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`];
   });
 
@@ -541,16 +597,18 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
     if (!groupes.has(r.sejour_id)) groupes.set(r.sejour_id, { id: r.sejour_id, titre: r.sejour_titre + " (séjour retiré du site)", debut: r.arrivee, fin: r.depart, items: [] });
     groupes.get(r.sejour_id).items.push([r, html]);
   }
+  const connus = new Set(sejours.map((x) => x.id));
+  const ajout = (g) => (connus.has(g.id) ? `<a class="f-add" href="/admin/demandes/saisie?sejour=${encodeURIComponent(g.id)}">➕ Ajouter une réservation</a>` : "");
   const dossier = (g) => {
     const n = {}; let voy = 0;
     for (const [r] of g.items) { n[r.statut] = (n[r.statut] || 0) + 1; if (r.statut !== "annulee") voy += r.personnes || 0; }
     const pastilles = STATUTS.filter(([k]) => n[k]).map(([k, l]) => `<span class="tag ${k}" title="${l}">${ICONE[k]} ${n[k]}</span>`).join(" ");
     const bandeau = `<div class="fbar"><button type="button" data-f="" class="on">Toutes (${g.items.length})</button>` +
       STATUTS.map(([k, l]) => `<button type="button" data-f="${k}" class="f-${k}">${ICONE[k]} ${l}s (${n[k] || 0})</button>`).join("") +
-      `<a href="/admin/demandes.xlsx?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a></div>`;
+      `<a href="/admin/demandes.xlsx?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a>${ajout(g)}</div>`;
     return `<details class="dossier" id="s-${esc(g.id)}"><summary><span class="ico"></span><span class="t"><b>${esc(g.titre)}</b><small>${g.debut ? `${fr(g.debut)} → ${fr(g.fin)}` : ""}</small></span>
 <span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${pastilles}</span></summary>
-<div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>`}</div></details>`;
+<div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>${ajout(g) ? `<div class="fbar">${ajout(g)}</div>` : ""}`}</div></details>`;
   };
   const tous = [...groupes.values()];
   const aVenir = tous.filter((g) => !g.fin || g.fin >= today), passes = tous.filter((g) => g.fin && g.fin < today);
@@ -572,5 +630,7 @@ document.querySelectorAll("details.dossier").forEach(function(d){
 });
 if(h){var el=document.getElementById(h);if(el)el.scrollIntoView();}
 })();</script>`;
-  return page("Demandes de réservation", (await brevoBandeau(env, url)) + filters + arbre + script);
+  const okDos = url.searchParams.get("ok");
+  const okMsg = okDos && /^VPL-\d{4}-[A-Z0-9]{5}$/.test(okDos) ? `<div class="card" style="background:#d5f3dc;color:#11612a;font-weight:600">✔ Réservation ${esc(okDos)} enregistrée.</div>` : "";
+  return page("Demandes de réservation", okMsg + (await brevoBandeau(env, url)) + filters + arbre + script);
 }
