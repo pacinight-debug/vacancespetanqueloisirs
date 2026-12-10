@@ -845,6 +845,31 @@
     getJSON("/data/pages/contact.json").then(function (d) { var h = socialHTML(d); if (h) col.parentNode.insertAdjacentHTML("beforeend", h); }).catch(function () {});
   }
 
+  /* ---------- Page Hôtel Don Angel (Admin > Pages > Hôtel) ---------- */
+  function renderHotel(root) {
+    getJSON("/data/pages/hotel.json").then(function (d) {
+      if (!d) return;
+      var titre = L(d, "titre");
+      if (d.bandeau) { $("#h-hero").src = d.bandeau; $("#h-hero").style.objectPosition = d.bandeau_position || "center"; }
+      $("#h-titre").innerHTML = pet(esc(titre)); $("#h-sous").textContent = L(d, "sous_titre");
+      var secs = (d.sections || []).filter(function (x) { return L(x, "titre") || L(x, "texte"); });
+      $("#h-sections").innerHTML = secs.map(function (x, i) {
+        var ph = (x.photos || []).filter(function (p) { return p && p.image; });
+        return '<section class="h-sec' + (i % 2 ? " alt" : "") + '"><div class="container h-row n' + Math.min(ph.length, 3) + '">' +
+          '<div class="h-txt">' + (L(x, "titre") && L(x, "titre") !== titre ? "<h2>" + pet(esc(L(x, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(x, "texte")) + "</div></div>" +
+          (ph.length ? '<div class="h-ph">' + ph.map(function (p, k) { return '<button type="button" data-s="' + i + '" data-k="' + k + '"><img src="' + esc(p.image) + '" alt="' + esc(L(p, "alt")) + '" loading="' + (i ? "lazy" : "eager") + '"></button>'; }).join("") + "</div>" : "") +
+          "</div></section>";
+      }).join("") +
+        '<section class="h-cta"><div class="container"><h2>' + pet(esc(L(d, "cta_titre") || "")) + "</h2>" + (L(d, "cta_texte") ? '<p class="script">' + esc(L(d, "cta_texte")) + "</p>" : "") +
+        '<a class="btn btn-yellow" href="/#sejours">' + esc(L(d, "bouton") || t("nav_sejours")) + " ›</a></div></section>";
+      $("#h-sections").onclick = function (e) {
+        var b = e.target.closest("[data-s]"); if (!b) return;
+        var list = (secs[+b.dataset.s].photos || []).filter(function (p) { return p && p.image; }).map(function (p) { return { image: p.image, legende_fr: p.alt_fr, legende_en: p.alt_en }; });
+        openGallery({ photos: list }); closeGallery(); showBig(+b.dataset.k);
+      };
+    }).catch(function () {});
+  }
+
   /* ---------- Pages modifiables (contact, mentions légales, confidentialité) ---------- */
   function renderPage(box) {
     var name = box.getAttribute("data-page");
@@ -869,6 +894,8 @@
   var pageBox = document.getElementById("page-content");
   if (pageBox) renderPage(pageBox);
   footerSocials();
+  if (document.getElementById("hotel-page")) renderHotel();
+  document.querySelectorAll('.nav a[href="' + location.pathname + '"]').forEach(function (a) { if (location.pathname !== "/") a.classList.add("active"); });
   // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
   (function () {
     if (ADM || navigator.webdriver || !navigator.sendBeacon) return;

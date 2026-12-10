@@ -494,7 +494,7 @@ collections:
         label: Texte en anglais
 - name: pages
   label: 📄 Pages
-  description: Contact, mentions légales et politique de confidentialité (RGPD).
+  description: Contact, page Hôtel, mentions légales et politique de confidentialité (RGPD).
   editor:
     preview: false
   files:
@@ -604,6 +604,109 @@ collections:
       modes: *id003
       name: texte_en
       label: Texte en anglais
+  - name: hotel
+    label: Page Hôtel Don Angel
+    file: public/data/pages/hotel.json
+    fields:
+    - name: titre_fr
+      label: Grand titre (sur la photo du haut)
+      widget: string
+    - name: titre_en
+      label: Grand titre en anglais
+      widget: string
+      required: false
+    - name: sous_titre_fr
+      label: Sous-titre (sous le grand titre)
+      widget: string
+      required: false
+    - name: sous_titre_en
+      label: Sous-titre en anglais
+      widget: string
+      required: false
+    - name: bandeau
+      label: Photo du haut
+      widget: image
+      required: false
+    - name: bandeau_position
+      label: Cadrage de la photo du haut
+      widget: select
+      required: false
+      default: center 45%
+      options:
+      - {label: "Centre", value: "center"}
+      - {label: "Un peu plus haut", value: "center 30%"}
+      - {label: "Milieu (par défaut)", value: "center 45%"}
+      - {label: "Un peu plus bas", value: "center 65%"}
+      - {label: "Bas", value: "center bottom"}
+    - name: sections
+      label: Rubriques de la page
+      label_singular: rubrique
+      widget: list
+      summary: '{{fields.titre_fr}}'
+      fields:
+      - name: titre_fr
+        label: Titre
+        widget: string
+        required: false
+      - name: titre_en
+        label: Titre en anglais
+        widget: string
+        required: false
+      - name: texte_fr
+        label: Texte
+        widget: markdown
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+      - name: texte_en
+        label: Texte en anglais
+        widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+      - name: photos
+        label: Photos (1 à 3 conseillées)
+        label_singular: photo
+        widget: list
+        required: false
+        summary: '{{fields.alt_fr}}'
+        fields:
+        - name: image
+          label: Photo
+          widget: image
+        - name: alt_fr
+          label: Description de la photo (pour Google et les malvoyants)
+          widget: string
+          required: false
+        - name: alt_en
+          label: Description en anglais
+          widget: string
+          required: false
+    - name: cta_titre_fr
+      label: Titre du bandeau final
+      widget: string
+      required: false
+    - name: cta_titre_en
+      label: Titre du bandeau final en anglais
+      widget: string
+      required: false
+    - name: cta_texte_fr
+      label: Phrase du bandeau final
+      widget: string
+      required: false
+    - name: cta_texte_en
+      label: Phrase du bandeau final en anglais
+      widget: string
+      required: false
+    - name: bouton_fr
+      label: Texte du bouton (mène aux séjours)
+      widget: string
+      required: false
+    - name: bouton_en
+      label: Texte du bouton en anglais
+      widget: string
+      required: false
 - name: reglages
   label: ⚙️ Réglages
   description: Contact, chèques, conditions et types de chambre.
