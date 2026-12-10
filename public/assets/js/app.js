@@ -130,7 +130,10 @@
     });
     var mt = document.querySelector(".menu-toggle");
     if (mt) mt.onclick = function () { document.querySelector(".nav").classList.toggle("open"); };
-    document.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", function () { document.querySelector(".nav").classList.remove("open"); }); });
+    document.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", function () {
+      if (window.innerWidth <= 860 && a.parentNode.classList.contains("has-dd")) return; // « Séjours » ouvre/ferme sa liste dans le menu mobile
+      document.querySelector(".nav").classList.remove("open");
+    }); });
   }
 
   /* ---------- Utilitaires ---------- */
@@ -880,8 +883,12 @@
       dd.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { var nv = document.querySelector(".nav"); if (nv) nv.classList.remove("open"); }); });
     }).catch(function () {});
     // Écran tactile en version large : 1er appui = ouvre la liste, 2e appui = suit le lien
+    top.setAttribute("aria-expanded", "false");
     top.addEventListener("click", function (e) {
-      if (!wrap.classList.contains("has-dd") || window.innerWidth <= 860 || !window.matchMedia("(hover: none)").matches) return;
+      if (!wrap.classList.contains("has-dd")) return;
+      // Menu mobile : un appui sur « Séjours » déplie la liste, un autre la replie
+      if (window.innerWidth <= 860) { e.preventDefault(); top.setAttribute("aria-expanded", String(wrap.classList.toggle("open"))); return; }
+      if (!window.matchMedia("(hover: none)").matches) return;
       if (!wrap.classList.contains("open")) { e.preventDefault(); e.stopImmediatePropagation(); wrap.classList.add("open"); }
     }, true);
     document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) wrap.classList.remove("open"); });

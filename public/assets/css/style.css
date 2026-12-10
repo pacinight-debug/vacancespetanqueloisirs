@@ -370,3 +370,10 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
 html{scroll-padding-top:88px}
 @media (max-width:860px){html{scroll-padding-top:104px}}
 #hotel{padding-top:20px}
+/* Menu mobile : liste des séjours repliée, dépliée par un appui sur « Séjours » */
+@media (max-width:860px){
+  .nav-dd .dd:not([hidden]){display:none}
+  .nav-dd.open .dd:not([hidden]){display:block}
+  .nav-dd.has-dd>a::after{content:" ▸"}
+  .nav-dd.has-dd.open>a::after{content:" ▾"}
+}
