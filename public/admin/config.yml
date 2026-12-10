@@ -528,6 +528,21 @@ collections:
       label: E-mail affiché (bouton « Écrire »)
       widget: string
       required: false
+    - name: facebook
+      label: Lien Facebook
+      widget: string
+      required: false
+      hint: 'Adresse complète de la page, ex. https://www.facebook.com/… — laisser vide pour masquer le logo.'
+    - name: instagram
+      label: Lien Instagram
+      widget: string
+      required: false
+      hint: 'Ex. https://www.instagram.com/… — laisser vide pour masquer le logo.'
+    - name: tiktok
+      label: Lien TikTok
+      widget: string
+      required: false
+      hint: 'Ex. https://www.tiktok.com/@… — laisser vide pour masquer le logo.'
     - name: telephone
       label: Téléphone affiché (bouton « Appeler »)
       hint: 'Ex : 06 12 34 56 78. Laisser vide pour ne pas l''afficher.'

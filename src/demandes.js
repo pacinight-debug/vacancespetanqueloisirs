@@ -131,11 +131,15 @@ export async function creerDemande(request, env) {
   for (const e of (Array.isArray(b.equipes) ? b.equipes : []).slice(0, 40)) {
     const tb = tabs.find((x) => x[0] === (e && e.tableau));
     if (!tb) continue;
-    const joueurs = (Array.isArray(e.joueurs) ? e.joueurs : []).map(Number).slice(0, tb[3]);
-    const remp = s.remplacant && e.remplacant != null && e.remplacant !== "" ? Number(e.remplacant) : null;
+    // Joueur = n° de voyageur, ou nom saisi à la main (joueur qui ne voyage pas avec ce dossier)
+    const joueur = (v) => (typeof v === "string" && v.trim() && !/^\d+$/.test(v.trim()) ? clean(v, 60) : Number(v));
+    const joueurs = (Array.isArray(e.joueurs) ? e.joueurs : []).filter((v) => v !== "" && v != null).map(joueur).slice(0, tb[3]);
+    const remp = s.remplacant && e.remplacant != null && e.remplacant !== "" ? joueur(e.remplacant) : null;
     const all = remp == null ? joueurs : [...joueurs, remp];
-    if (all.some((i) => !Number.isInteger(i) || i < 0 || i >= n || used.has(i))) return bad();
-    all.forEach((i) => used.add(i));
+    const idx = all.filter((i) => typeof i !== "string");
+    if (idx.some((i) => !Number.isInteger(i) || i < 0 || i >= n || used.has(i))) return bad();
+    if (all.some((i) => i === "")) return bad();
+    idx.forEach((i) => used.add(i));
     if (all.length) equipes.push({ tableau: tb[0], libelle: tb[1], libelle_en: tb[2], joueurs, remplacant: remp });
   }
 
@@ -217,7 +221,7 @@ async function sendMail(env, { to, replyTo, subject, html, text }) {
 export function resume(row, en = false) {
   const voy = JSON.parse(row.participants || "[]");
   const det = JSON.parse(row.detail || "null");
-  const who = (i) => { const p = voy[i] || {}; return `${p.prenom || ""} ${(p.nom || "").toUpperCase()}`.trim(); };
+  const who = (i) => { if (typeof i === "string") return i; const p = voy[i] || {}; return `${p.prenom || ""} ${(p.nom || "").toUpperCase()}`.trim(); };
   const voyageurs = voy.map((p, i) => `${en ? "Traveller" : "Voyageur"} ${i + 1} : ${p.prenom} ${String(p.nom || "").toUpperCase()}${p.tel ? " — " + p.tel : ""}${p.email ? " — " + p.email : ""}${p.adresse ? " — " + p.adresse : ""}`);
   const chambres = det ? det.chambres.map((r, i) => `${en ? "Room" : "Chambre"} ${i + 1} (${en ? r.nom_en || r.nom : r.nom}, ${eur(r.prix)} / pers.${r.inconnu ? (en ? " + extra nights tbc" : " + nuits à confirmer") : ""}) : ${r.occ.map(who).join(", ")}`) : [];
   const cnt = {};
