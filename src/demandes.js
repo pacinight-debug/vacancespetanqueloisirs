@@ -504,12 +504,12 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const titre = edit ? `Modifier la réservation ${edit.dossier}` : "Ajouter une réservation";
     const data = JSON.stringify({ sejour, edit }).replace(/</g, "\\u003c");
     return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(titre)} | VPL</title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/style.css?v=12">
+<title>${esc(titre)} | VPL</title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/style.css?v=13">
 <style>.adm-top{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}.adm-top img{width:40px}.adm-top b{flex:1;font-size:1.1rem}.adm-top a{color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}</style></head>
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=17"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=18"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {

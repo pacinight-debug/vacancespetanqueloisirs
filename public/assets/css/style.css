@@ -360,3 +360,13 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
   .nav{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .nav .lang-switch{order:-1;margin:0 0 8px;align-self:center}
 }
+/* Menu mobile : une seule colonne (sans retour en colonnes multiples quand la hauteur est limitée) */
+@media (max-width:860px){
+  .nav{flex-wrap:nowrap;overflow-x:hidden}
+  .nav>*{flex-shrink:0}
+  .nav-dd .dd a{overflow-wrap:anywhere}
+}
+/* Ancres (#hotel, #sejours…) : s'arrêter sous l'en-tête fixe */
+html{scroll-padding-top:88px}
+@media (max-width:860px){html{scroll-padding-top:104px}}
+#hotel{padding-top:20px}

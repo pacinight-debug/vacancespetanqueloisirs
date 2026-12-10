@@ -900,6 +900,8 @@
       var all = visibleSejours(res[0].sejours), cfg = res[1] || {};
       var id = params.get("id");
       if (isHome) renderHome(res[3], res[4], res[5]);
+      // Le contenu de l'accueil arrive après le premier saut vers l'ancre : on se recale dessus
+      if (isHome && location.hash.length > 1) { var cible = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (cible) setTimeout(function () { cible.scrollIntoView(); }, 60); }
       if (listEl) renderList(listEl, all);
       if (detailEl) renderDetail(detailEl, all.find(function (s) { return s.id === id; }), cfg);
       var condEl = document.getElementById("conditions");
