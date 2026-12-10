@@ -296,3 +296,17 @@ table.tarifs th:not(:first-child),table.tarifs td:not(:first-child){text-align:r
 @media (max-width:860px){.hero-slides{order:2}}
 @media (max-width:600px){.hero-slides{aspect-ratio:16/10}}
 @media (prefers-reduced-motion:reduce){.hero-slides .hero-img{transition:none}}
+
+/* Tableaux (Markdown) dans les textes des séjours */
+.md-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 18px;border-radius:12px;box-shadow:0 2px 10px rgba(7,29,64,.08)}
+.md-table table{width:100%;border-collapse:collapse;background:#fff;font-size:.98rem;min-width:320px}
+.md-table th,.md-table td{padding:9px 12px;border-bottom:1px solid #ece6d8;text-align:left;white-space:nowrap}
+.md-table td:first-child,.md-table th:first-child{white-space:normal}
+.md-table thead th{background:var(--navy-dark,#0b2a5b);color:#fff;font-weight:700}
+.md-table tbody tr:nth-child(even) td{background:#fbf8f1}
+.md-table tr.md-sec th{background:#fff1c2;color:#0b2a5b;text-align:left;font-weight:800;letter-spacing:.02em}
+@media (max-width:600px){.md-table th,.md-table td{padding:8px 9px;font-size:.92rem}}
+.md-img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+.body blockquote,.detail-main blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid var(--yellow,#f6c431);background:#fbf8f1;border-radius:0 10px 10px 0}
+.detail-main hr,.body hr{border:0;border-top:2px dashed #e6dfcf;margin:18px 0}
+.detail-main code{background:#f1ece0;padding:1px 5px;border-radius:5px}

@@ -152,6 +152,8 @@
     return esc(s)
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/(^|\W)_(?!\s)(.+?)_(?=\W|$)/g, "$1<em>$2</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/~~(.+?)~~/g, "<del>$1</del>")
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, url) { return '<img class="md-img" loading="lazy" alt="' + alt + '" src="' + esc(safeUrl(url.replace(/&amp;/g, "&"))) + '">'; })
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, txt, url) { return '<a href="' + esc(safeUrl(url.replace(/&amp;/g, "&"))) + '">' + txt + "</a>"; });
   }
   function md(src) {
@@ -159,15 +161,36 @@
     var out = [], para = [], list = null;
     function flushP() { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } }
     function flushL() { if (list) { out.push("<" + list.tag + ">" + list.items.map(function (i) { return "<li>" + inline(i) + "</li>"; }).join("") + "</" + list.tag + ">"); list = null; } }
+    var table = null;
+    function cells(ln) { return ln.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); }); }
+    function flushT() {
+      if (!table) return;
+      var t = table; table = null;
+      if (t.rows.length < 2 || !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(t.rows[1])) { t.rows.forEach(function (r) { para.push(r.trim()); }); flushP(); return; }
+      var head = cells(t.rows[0]), al = cells(t.rows[1]).map(function (c) { return /:$/.test(c) ? (/^:/.test(c) ? "center" : "right") : ""; });
+      var td = function (tag, c, i) { return "<" + tag + (al[i] ? ' style="text-align:' + al[i] + '"' : "") + ">" + inline(c) + "</" + tag + ">"; };
+      var body = t.rows.slice(2).map(function (r) {
+        var c = cells(r);
+        if (c[0] && c.slice(1).every(function (x) { return !x; })) return '<tr class="md-sec"><th colspan="' + head.length + '">' + inline(c[0]) + "</th></tr>";
+        return "<tr>" + head.map(function (_, i) { return td("td", c[i] || "", i); }).join("") + "</tr>";
+      }).join("");
+      out.push('<div class="md-table"><table><thead><tr>' + head.map(function (h, i) { return td("th", h, i); }).join("") + "</tr></thead><tbody>" + body + "</tbody></table></div>");
+    }
+    var quoteOpen = false;
     lines.forEach(function (ln) {
       var m;
+      if (!/^\s*>/.test(ln)) quoteOpen = false;
+      if (/^\s*\|.*\|\s*$/.test(ln)) { flushP(); flushL(); (table = table || { rows: [] }).rows.push(ln); return; }
+      flushT();
       if (!ln.trim()) { flushP(); flushL(); return; }
       if ((m = ln.match(/^\s*[-*+•]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ul") { flushL(); list = { tag: "ul", items: [] }; } list.items.push(m[1]); return; }
       if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ol") { flushL(); list = { tag: "ol", items: [] }; } list.items.push(m[1]); return; }
-      if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) { flushP(); flushL(); out.push("<h" + (m[1].length < 3 ? 3 : 4) + ">" + inline(m[2]) + "</h" + (m[1].length < 3 ? 3 : 4) + ">"); return; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { flushP(); flushL(); out.push("<hr>"); return; }
+      if ((m = ln.match(/^\s*>\s?(.*)$/))) { flushP(); flushL(); var q = out[out.length - 1]; if (q && /^<blockquote>/.test(q) && quoteOpen) { out[out.length - 1] = q.replace(/<\/blockquote>$/, "<br>" + inline(m[1]) + "</blockquote>"); } else out.push("<blockquote>" + inline(m[1]) + "</blockquote>"); quoteOpen = true; return; }
+      if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flushP(); flushL(); out.push("<h" + (m[1].length < 3 ? 3 : 4) + ">" + inline(m[2]) + "</h" + (m[1].length < 3 ? 3 : 4) + ">"); return; }
       flushL(); para.push(ln.trim());
     });
-    flushP(); flushL();
+    flushT(); flushP(); flushL();
     return pet(out.join(""));
   }
 

@@ -6,6 +6,7 @@ const CONSIGNE = `You translate French website texts into natural British Englis
 Rules:
 - Output ONLY the English translation, nothing else (no quotes, no notes, no "Here is").
 - Keep exactly the same Markdown formatting, line breaks, bullet points, emojis, numbers, prices, times and dates.
+- Markdown tables: keep every line, every "|" separator and the "|---|---:|" line exactly as they are; only translate the words inside the cells.
 - Keep proper names unchanged: Vacances Pétanque Loisirs, Don Angel, Santa Susanna, Costa Brava, Bol d'Or, club and competition names.
 - "pétanque" becomes "petanque"; "doublette / triplette / tête-à-tête" become "doubles / triples / singles"; "séjour" becomes "holiday"; "mêlée" stays "mêlée".
 - Use a warm, friendly tone.`;
