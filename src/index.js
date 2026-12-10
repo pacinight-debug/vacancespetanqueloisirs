@@ -9,9 +9,10 @@
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 import { creerDemande, adminDemandes, brevoKeepAlive } from "./demandes.js";
+import { aCompter, compter, purgerStats } from "./stats.js";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // Redirige vacancespetanqueloisirs.com vers www.vacancespetanqueloisirs.com
     if (url.hostname === "vacancespetanqueloisirs.com") {
@@ -33,11 +34,14 @@ export default {
     if (url.pathname === "/api/auth") return passwordMode(env) ? loginPage("") : auth(url, env);
     if (url.pathname === "/api/login" && request.method === "POST" && passwordMode(env)) return login(request, env);
     if (url.pathname === "/api/callback") return callback(request, url, env);
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    // Statistiques (page admin) : comptage anonyme des pages vues, sans ralentir l'affichage
+    if (ctx && env.DB && aCompter(request, res)) ctx.waitUntil(compter(request, env).catch((e) => console.log("stats", String(e))));
+    return res;
   },
   // Chaque lundi : petit appel à Brevo pour que la clé ne s'éteigne pas après 90 jours sans envoi
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(brevoKeepAlive(env));
+    ctx.waitUntil(Promise.all([brevoKeepAlive(env), purgerStats(env).catch(() => {})]));
   },
 };
 
@@ -83,7 +87,9 @@ async function login(request, env) {
     await new Promise((r) => setTimeout(r, 1500)); // ralentit les essais au hasard
     return loginPage("E-mail ou mot de passe incorrect.");
   }
-  return handshake(new URL(request.url).origin, "success", { token: env.GITHUB_TOKEN, provider: "github" });
+  const res = handshake(new URL(request.url).origin, "success", { token: env.GITHUB_TOKEN, provider: "github" });
+  res.headers.append("Set-Cookie", "vpl_moi=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000"); // les admins ne sont pas comptés dans les statistiques
+  return res;
 }
 
 function auth(url, env) {

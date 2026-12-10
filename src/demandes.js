@@ -1,3 +1,4 @@
+import { statsHTML } from "./stats.js";
 // Demandes de réservation : enregistrement dans la base D1 (binding DB),
 // e-mails via Brevo (secret BREVO_API_KEY) et page /admin/demandes.
 
@@ -359,7 +360,7 @@ select,input,textarea,button{font:inherit;padding:8px 10px;border-radius:8px;bor
 button{background:#f6c431;border:0;font-weight:700;cursor:pointer;color:#071d40}button.del{background:#fde2e1;color:#a50e0e}
 .login{max-width:360px;margin:60px auto}.login input{width:100%;box-sizing:border-box;margin:4px 0 12px}.err{background:#fde2e1;color:#a50e0e;padding:8px;border-radius:8px}
 .warn{color:#a50e0e;font-weight:600}
-</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
+</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
@@ -397,13 +398,16 @@ export async function adminDemandes(request, env, url, checkPassword) {
       await new Promise((r) => setTimeout(r, 1500));
       return loginForm("E-mail ou mot de passe incorrect.");
     }
-    return new Response(null, { status: 303, headers: { Location: "/admin/demandes", "Set-Cookie": `vpl_admin=${await makeSession(env, email)}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=43200` } });
+    const r = new Response(null, { status: 303, headers: { Location: "/admin/demandes", "Set-Cookie": `vpl_admin=${await makeSession(env, email)}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=43200` } });
+    r.headers.append("Set-Cookie", "vpl_moi=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000");
+    return r;
   }
   if (path === "/admin/demandes/logout") {
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes", "Set-Cookie": "vpl_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0" } });
   }
   const user = await readSession(request, env);
   if (!user) return loginForm("");
+  if (path === "/admin/demandes/stats" && !env.DB) return page("Statistiques du site", `<p class="card warn">La base de données n'est pas branchée.</p>`);
   if (!env.DB) return page("Demandes de réservation", `<p class="card warn">La base de données n'est pas encore branchée.</p>`);
   await ensureSchema(env);
 
@@ -416,6 +420,11 @@ export async function adminDemandes(request, env, url, checkPassword) {
       if (STATUTS.some(([k]) => k === st)) await env.DB.prepare("UPDATE demandes SET statut = ?, note = ? WHERE id = ?").bind(st, cleanText(f.get("note"), 1000), id).run();
     }
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes" + (f.get("retour") ? "?statut=" + encodeURIComponent(f.get("retour")) : "") } });
+  }
+
+  if (path === "/admin/demandes/stats") {
+    const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
+    return page("Statistiques du site", await statsHTML(env, url, sejours));
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
@@ -442,7 +451,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
 
   const filters = `<div class="filters"><a href="/admin/demandes" class="${filtre ? "" : "on"}">Toutes (${totalCount})</a>` +
     STATUTS.map(([k, l]) => `<a href="/admin/demandes?statut=${k}" class="${filtre === k ? "on" : ""}">${l} (${counts[k] || 0})</a>`).join("") +
-    `<a href="/admin/demandes.csv">⬇ Export Excel (CSV)</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
+    `<a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.csv">⬇ Export Excel (CSV)</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
 
   const cards = results.map((r) => {
     const parts = JSON.parse(r.participants || "[]");

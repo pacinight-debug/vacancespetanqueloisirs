@@ -8,13 +8,17 @@
   <link rel="icon" href="/assets/img/favicon.png">
   <style>
     @media (max-width: 700px) {
-      #vpl-demandes { right: 8px !important; bottom: 8px !important; padding: 9px 13px !important; font-size: 13px !important; }
+      #vpl-menu { right: 8px !important; bottom: 8px !important; }
+      #vpl-menu a { padding: 9px 13px !important; font-size: 13px !important; }
       [class*="AppMainContainer"], [class*="EditorContainer"] { min-width: 0 !important; }
     }
   </style>
 </head>
 <body>
-  <a id="vpl-demandes" href="/admin/demandes" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#f6c431;color:#071d40;font:700 15px system-ui,sans-serif;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">📋 Demandes de réservation</a>
+  <div id="vpl-menu" style="position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;flex-direction:column;gap:8px">
+    <a id="vpl-stats" href="/admin/demandes/stats" style="background:#ffffff;color:#071d40;font:700 15px system-ui,sans-serif;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-align:center">📊 Statistiques</a>
+    <a id="vpl-demandes" href="/admin/demandes" style="background:#f6c431;color:#071d40;font:700 15px system-ui,sans-serif;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-align:center">📋 Demandes de réservation</a>
+  </div>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </body>
 </html>
