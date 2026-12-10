@@ -14,6 +14,12 @@
           "texte_fr": "🏆 **DOTATION MASCULINE**\n\n*Basée sur 48 équipes.*\n\n**Concours A**\n\n* Vainqueurs : 1 500 €\n* Finalistes : 900 €\n* 3e et 4e : 600 €\n* 5e au 8e : 300 €\n* 9e au 16e : 150 €\n\n**Concours B**\n\n* Vainqueurs : 800 €\n* Finalistes : 500 €\n* 3e et 4e : 250 €\n\n**Concours C**\n\n* Vainqueurs : 300 €\n* Finalistes : 180 €\n* 3e et 4e : 90 €",
           "texte_en": "🏆 **MEN'S PRIZE MONEY**\n\n*Based on 48 teams.*\n\n**Competition A**\n\n* Winners: €1,500\n* Runners-up: €900\n* 3rd and 4th: €600\n* 5th to 8th: €300\n* 9th to 16th: €150\n\n**Competition B**\n\n* Winners: €800\n* Runners-up: €500\n* 3rd and 4th: €250\n\n**Competition C**\n\n* Winners: €300\n* Runners-up: €180\n* 3rd and 4th: €90",
           "titre_en": "🏆 WOMEN'S PRIZE MONEY  Based on 48 teams."
+        },
+        {
+          "titre_fr": "DOTATION FÉMININE Basée sur 32 équipes. ",
+          "texte_fr": "**Concours A**\n\n* Vainqueurs : 900 €\n* Finalistes : 500 €\n* 3e et 4e : 200 €\n* 5e au 8e : 100 €\n* 9e au 16e : 50 €\n\n**Concours B**\n\n* Vainqueurs : 300 €\n* Finalistes : 150 €\n* 3e et 4e : 100 €\n\n**Concours C**\n\n* Vainqueurs : 200 €\n* Finalistes : 100 €\n* 3e et 4e : 50 €",
+          "titre_en": "WOMEN'S PRIZE MONEY Based on 32 teams.",
+          "texte_en": "**Competition A**\n\n* Winners: 900 €\n* Runners-up: 500 €\n* 3rd and 4th: 200 €\n* 5th to 8th: 100 €\n* 9th to 16th: 50 €\n\n**Competition B**\n\n* Winners: 300 €\n* Runners-up: 150 €\n* 3rd and 4th: 100 €\n\n**Competition C**\n\n* Winners: 200 €\n* Runners-up: 100 €\n* 3rd and 4th: 50 €"
         }
       ],
       "formules": [
@@ -30,14 +36,16 @@
           "chambre": "individuelle",
           "nuits": 4,
           "prix": 480,
-          "prix_nuit_sup": 80
+          "prix_nuit_sup": 80,
+          "libelle_en": "5 days / 4 nights — Single Room"
         },
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre triple",
           "chambre": "triple",
           "nuits": 4,
           "prix_nuit_sup": 55,
-          "prix": 360
+          "prix": 360,
+          "libelle_en": "5 days / 4 nights — Triple room"
         }
       ],
       "complet": false,
@@ -386,14 +394,16 @@
           "chambre": "individuelle",
           "nuits": 4,
           "prix": 480,
-          "prix_nuit_sup": 80
+          "prix_nuit_sup": 80,
+          "libelle_en": "5 days / 4 nights — Single Room"
         },
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre triple",
           "chambre": "triple",
           "nuits": 4,
           "prix": 360,
-          "prix_nuit_sup": 55
+          "prix_nuit_sup": 55,
+          "libelle_en": "5 days / 4 nights — Triple room"
         }
       ],
       "complet": false,
