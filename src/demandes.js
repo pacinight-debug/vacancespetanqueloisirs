@@ -462,12 +462,13 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const cols = [
       { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
       { titre: "Formule", max: 32, retour: true }, { titre: "Arrivée", min: 12 }, { titre: "Départ", min: 12 }, { titre: "Voyageurs (nb)", type: "nombre" }, { titre: "Chambres (nb)", type: "nombre" },
-      { titre: "Voyageurs", max: 55, retour: true }, { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true },
-      { titre: "E-mail", max: 34 }, { titre: "Téléphone", min: 14 }, { titre: "Message", largeur: 60, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
+      { titre: "Voyageurs", max: 34, retour: true }, { titre: "Téléphone", min: 14, retour: true }, { titre: "E-mail", max: 36, retour: true }, { titre: "Adresse", max: 45, retour: true },
+      { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true }, { titre: "Message", largeur: 60, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
       { titre: "Chèque à l'ordre de", max: 30 }, { titre: "Note interne", largeur: 40, retour: true },
     ];
     const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
-      JSON.parse(r.participants || "[]").map((p) => [`${p.prenom} ${String(p.nom || "").toUpperCase()}`, p.tel, p.email, p.adresse].filter(Boolean).join(" · ")).join("\n"), R.chambres.join("\n"), R.equipes.join("\n"), r.email, r.telephone, r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
+      ...((v) => [v.map((p) => `${p.prenom} ${String(p.nom || "").toUpperCase()}`), v.map((p) => p.tel || "—"), v.map((p) => p.email || "—"), v.map((p) => p.adresse || "—")].map((c) => c.join("\n")))(JSON.parse(r.participants || "[]")),
+      R.chambres.join("\n"), R.equipes.join("\n"), r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
     const nom = `demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.xlsx`;
     return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes"), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
   }
