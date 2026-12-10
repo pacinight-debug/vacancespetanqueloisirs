@@ -9,7 +9,9 @@
     "titre_fr": "Vos vacances pétanque,",
     "bouton_en": "Discover our petanque holidays",
     "photos": [
-      "/assets/img/uploads/ph-014.jpg"
+      "/assets/img/uploads/bandeau-tournois.jpg",
+      "/assets/img/uploads/bandeau-hotel.jpg",
+      "/assets/img/uploads/bandeau-santa-susanna.jpg"
     ],
     "duree": 5
   },
