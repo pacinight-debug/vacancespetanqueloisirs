@@ -2,6 +2,7 @@ import { statsHTML } from "./stats.js";
 // Demandes de réservation : enregistrement dans la base D1 (binding DB),
 // e-mails via Brevo (secret BREVO_API_KEY) et page /admin/demandes.
 
+const ICONE = { nouvelle: "🟡", contactee: "🔵", payee: "🟢", annulee: "⚪" };
 const STATUTS = [
   ["nouvelle", "Nouvelle"],
   ["contactee", "Contactée"],
@@ -360,6 +361,19 @@ select,input,textarea,button{font:inherit;padding:8px 10px;border-radius:8px;bor
 button{background:#f6c431;border:0;font-weight:700;cursor:pointer;color:#071d40}button.del{background:#fde2e1;color:#a50e0e}
 .login{max-width:360px;margin:60px auto}.login input{width:100%;box-sizing:border-box;margin:4px 0 12px}.err{background:#fde2e1;color:#a50e0e;padding:8px;border-radius:8px}
 .warn{color:#a50e0e;font-weight:600}
+details.dossier{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(7,29,64,.08);margin-bottom:10px;margin-top:0}
+details.dossier>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 16px;cursor:pointer;color:#1b2433;font-weight:400}
+details.dossier>summary::-webkit-details-marker{display:none}
+details.dossier>summary .ico::before{content:"📁";font-size:1.5rem}details.dossier[open]>summary .ico::before{content:"📂"}
+details.dossier>summary .t{flex:1;min-width:200px;display:flex;flex-direction:column}details.dossier>summary .t b{color:#0b2a5b;font-size:1.05rem}details.dossier>summary small{color:#5b6575}
+details.dossier>summary .cnt{color:#5b6575;font-size:.92rem}
+details.dossier[open]>summary{border-bottom:1px solid #ece6d8}
+details.dossier>.inside{padding:12px;background:#fbf8f1;border-radius:0 0 12px 12px}
+details.passes>.inside details.dossier{box-shadow:none;border:1px solid #e6dfcf}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fbar button,.fbar a{padding:6px 12px;border-radius:999px;border:2px solid transparent;font-weight:600;font-size:.9rem;background:#fff;color:#0b2a5b;text-decoration:none;cursor:pointer}
+.fbar .f-nouvelle{background:#fff1c2;color:#7a5200}.fbar .f-contactee{background:#dbe8ff;color:#123d8a}.fbar .f-payee{background:#d5f3dc;color:#11612a}.fbar .f-annulee{background:#eee;color:#555}
+.fbar button.on{border-color:#0b2a5b}.fbar a{border:1px solid #d9dee8}
+.card.dem{border-left:6px solid #ccc}.st-nouvelle{border-left-color:#f6c431!important}.st-contactee{border-left-color:#3b7be0!important}.st-payee{border-left-color:#2e9e4f!important}.st-annulee{border-left-color:#bbb!important;opacity:.85}
 .pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
 </style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -421,12 +435,13 @@ export async function adminDemandes(request, env, url, checkPassword) {
   if (path === "/admin/demandes/maj" && request.method === "POST") {
     const f = await request.formData();
     const id = parseInt(f.get("id"), 10);
+    const ligne = await env.DB.prepare("SELECT sejour_id FROM demandes WHERE id = ?").bind(id).first();
     if (f.get("action") === "supprimer") await env.DB.prepare("DELETE FROM demandes WHERE id = ?").bind(id).run();
     else {
       const st = String(f.get("statut"));
       if (STATUTS.some(([k]) => k === st)) await env.DB.prepare("UPDATE demandes SET statut = ?, note = ? WHERE id = ?").bind(st, cleanText(f.get("note"), 1000), id).run();
     }
-    return new Response(null, { status: 303, headers: { Location: "/admin/demandes" + (f.get("retour") ? "?statut=" + encodeURIComponent(f.get("retour")) : "") } });
+    return new Response(null, { status: 303, headers: { Location: "/admin/demandes" + (ligne ? "#s-" + encodeURIComponent(ligne.sejour_id) : "") } });
   }
 
   if (path === "/admin/demandes/stats") {
@@ -440,33 +455,27 @@ export async function adminDemandes(request, env, url, checkPassword) {
   }
 
   if (path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
-    const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC").all();
+    const sid = url.searchParams.get("sejour") || "";
+    const { results } = await (sid ? env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? ORDER BY cree_le DESC").bind(sid) : env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC")).all();
     const head = ["Dossier", "Date demande", "Statut", "Séjour", "Organisateur", "Formule", "Arrivée", "Départ", "Voyageurs (nb)", "Chambres (nb)", "Voyageurs", "Détail chambres", "Équipes", "E-mail", "Téléphone", "Message", "Total estimé", "Chèque à l'ordre de", "Note"];
     const lines = results.map((r) => [r.dossier, r.cree_le.slice(0, 16).replace("T", " "), r.statut, r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
       JSON.parse(r.participants || "[]").map((p) => [`${p.prenom} ${p.nom}`, p.tel, p.email, p.adresse].filter(Boolean).join(" ")).join(" | "), resume(r).chambres.join(" | "), resume(r).equipes.join(" | "), r.email, r.telephone, r.message, String(r.total).replace(".", ","), r.cheque_ordre, r.note]
       .map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(";"));
-    return new Response("﻿" + [head.join(";"), ...lines].join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="demandes-vpl-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+    return new Response("﻿" + [head.join(";"), ...lines].join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
   }
 
-  const filtre = url.searchParams.get("statut") || "";
-  const q = filtre && STATUTS.some(([k]) => k === filtre)
-    ? env.DB.prepare("SELECT * FROM demandes WHERE statut = ? ORDER BY cree_le DESC LIMIT 500").bind(filtre)
-    : env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC LIMIT 500");
-  const { results } = await q.all();
-  const counts = Object.fromEntries((await env.DB.prepare("SELECT statut, COUNT(*) AS c FROM demandes GROUP BY statut").all()).results.map((r) => [r.statut, r.c]));
-  const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
-
-  const filters = `<div class="filters"><a href="/admin/demandes" class="${filtre ? "" : "on"}">Toutes (${totalCount})</a>` +
-    STATUTS.map(([k, l]) => `<a href="/admin/demandes?statut=${k}" class="${filtre === k ? "on" : ""}">${l} (${counts[k] || 0})</a>`).join("") +
-    `<a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.csv">⬇ Export Excel (CSV)</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
+  const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC LIMIT 3000").all();
+  const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
+  const today = new Date().toISOString().slice(0, 10);
+  const filters = `<div class="filters"><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.csv">⬇ Export Excel de tout (CSV)</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
 
   const cards = results.map((r) => {
     const parts = JSON.parse(r.participants || "[]");
     const R = resume(r);
     const lib = (STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1];
     const mailWarn = !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
-    return `<div class="card"><div class="top"><span class="tag ${esc(r.statut)}">${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${esc(r.sejour_titre)}</span><span>${r.personnes} pers. · ${eur(r.total)}</span><span class="muted">${esc(r.dossier)} · reçue le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
+    return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
+<span>${r.personnes} pers. · ${eur(r.total)}</span><span class="muted">${esc(r.dossier)} · reçue le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
@@ -480,12 +489,50 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 <tr><td class="muted">Total estimé</td><td>${eur(r.total)}${r.total_note ? " + " + esc(r.total_note) : ""}</td></tr>
 <tr><td class="muted">Chèque à l'ordre de</td><td>${esc(r.cheque_ordre)} (${esc(r.organisateur)})</td></tr>
 </table></details>
-<form class="inline" method="post" action="/admin/demandes/maj"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="retour" value="${esc(filtre)}">
+<form class="inline" method="post" action="/admin/demandes/maj"><input type="hidden" name="id" value="${r.id}">
 <select name="statut">${STATUTS.map(([k, l]) => `<option value="${k}"${k === r.statut ? " selected" : ""}>${l}</option>`).join("")}</select>
 <input name="note" placeholder="Note interne (ex : chèque reçu le…)" value="${esc(r.note || "")}" style="flex:1;min-width:180px">
 <button type="submit" name="action" value="maj">Enregistrer</button>
-<button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`;
-  }).join("");
+<button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`];
+  });
 
-  return page("Demandes de réservation", (await brevoBandeau(env, url)) + filters + (cards || `<p class="card muted">Aucune demande${filtre ? " avec ce statut" : ""} pour le moment.</p>`));
+  // Un dossier par séjour (ordre des dates), les séjours terminés rangés dans « Séjours passés »
+  const groupes = new Map();
+  for (const s of [...sejours].sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)))) groupes.set(s.id, { id: s.id, titre: s.titre_fr, debut: s.date_debut, fin: s.date_fin, items: [] });
+  for (const [r, html] of cards) {
+    if (!groupes.has(r.sejour_id)) groupes.set(r.sejour_id, { id: r.sejour_id, titre: r.sejour_titre + " (séjour retiré du site)", debut: r.arrivee, fin: r.depart, items: [] });
+    groupes.get(r.sejour_id).items.push([r, html]);
+  }
+  const dossier = (g) => {
+    const n = {}; let voy = 0;
+    for (const [r] of g.items) { n[r.statut] = (n[r.statut] || 0) + 1; if (r.statut !== "annulee") voy += r.personnes || 0; }
+    const pastilles = STATUTS.filter(([k]) => n[k]).map(([k, l]) => `<span class="tag ${k}" title="${l}">${ICONE[k]} ${n[k]}</span>`).join(" ");
+    const bandeau = `<div class="fbar"><button type="button" data-f="" class="on">Toutes (${g.items.length})</button>` +
+      STATUTS.map(([k, l]) => `<button type="button" data-f="${k}" class="f-${k}">${ICONE[k]} ${l}s (${n[k] || 0})</button>`).join("") +
+      `<a href="/admin/demandes.csv?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a></div>`;
+    return `<details class="dossier" id="s-${esc(g.id)}"><summary><span class="ico"></span><span class="t"><b>${esc(g.titre)}</b><small>${g.debut ? `${fr(g.debut)} → ${fr(g.fin)}` : ""}</small></span>
+<span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${pastilles}</span></summary>
+<div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>`}</div></details>`;
+  };
+  const tous = [...groupes.values()];
+  const aVenir = tous.filter((g) => !g.fin || g.fin >= today), passes = tous.filter((g) => g.fin && g.fin < today);
+  const arbre = aVenir.map(dossier).join("") +
+    (passes.length ? `<details class="dossier passes" id="s-passes"><summary><span class="ico"></span><span class="t"><b>Séjours passés</b></span><span class="cnt">${passes.length} séjour${passes.length > 1 ? "s" : ""}</span></summary><div class="inside">${passes.reverse().map(dossier).join("")}</div></details>` : "");
+
+  const script = `<script>(function(){
+var K="vpl-dossiers",open=[];try{open=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+var h=decodeURIComponent(location.hash.slice(1));if(h&&open.indexOf(h)<0)open.push(h);
+document.querySelectorAll("details.dossier").forEach(function(d){
+  if(open.indexOf(d.id)>=0){d.open=true;var p=d.parentElement.closest("details.dossier");if(p)p.open=true;}
+  d.addEventListener("toggle",function(){var i=open.indexOf(d.id);if(d.open&&i<0)open.push(d.id);if(!d.open&&i>=0)open.splice(i,1);try{localStorage.setItem(K,JSON.stringify(open))}catch(e){}});
+  var bar=d.querySelector(":scope>.inside>.fbar");if(!bar)return;
+  function applique(f){bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-f")===f)});var vis=0;
+    d.querySelectorAll(":scope>.inside>.dem").forEach(function(c){var ok=!f||c.getAttribute("data-statut")===f;c.hidden=!ok;if(ok)vis++;});
+    var v=d.querySelector(":scope>.inside>.vide");if(v)v.hidden=vis>0;try{localStorage.setItem("vpl-f-"+d.id,f)}catch(e){}}
+  bar.querySelectorAll("button").forEach(function(b){b.onclick=function(){applique(b.getAttribute("data-f"))}});
+  var f0="";try{f0=localStorage.getItem("vpl-f-"+d.id)||""}catch(e){}if(f0)applique(f0);
+});
+if(h){var el=document.getElementById(h);if(el)el.scrollIntoView();}
+})();</script>`;
+  return page("Demandes de réservation", (await brevoBandeau(env, url)) + filters + arbre + script);
 }
