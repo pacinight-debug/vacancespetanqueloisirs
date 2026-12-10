@@ -196,11 +196,40 @@
     return '<div class="' + cls + '">' + txt + (allDouble ? "<small>" + t("base_double") + "</small>" : "") + "</div>";
   }
 
+  /* ---------- Diaporama du bandeau ---------- */
+  function heroSlides(list, duree) {
+    var box = $("#hero-slides"), first = $("#hero-img");
+    if (!box || !first || !list.length) return;
+    first.src = list[0];
+    if (list.length < 2) return;
+    var imgs = [first], i = 0, timer = null, ms = Math.max(2, Math.min(30, +duree || 5)) * 1000;
+    var dots = document.createElement("div"); dots.className = "hero-dots";
+    list.forEach(function (src, k) {
+      if (k) { var im = document.createElement("img"); im.className = "hero-img"; im.alt = first.alt; im.loading = "lazy"; im.decoding = "async"; im.dataset.src = src; box.appendChild(im); imgs.push(im); }
+      var d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Photo " + (k + 1)); if (!k) d.className = "on";
+      d.onclick = function () { show(k); restart(); }; dots.appendChild(d);
+    });
+    box.appendChild(dots);
+    function load(k) { var im = imgs[k]; if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }
+    function show(k) {
+      k = (k + imgs.length) % imgs.length; load(k); load((k + 1) % imgs.length);
+      imgs[i].classList.remove("on"); dots.children[i].classList.remove("on");
+      i = k; imgs[i].classList.add("on"); dots.children[i].classList.add("on");
+    }
+    function restart() { clearInterval(timer); if (!document.hidden) timer = setInterval(function () { show(i + 1); }, ms); }
+    document.addEventListener("visibilitychange", restart);
+    var x0 = null;
+    box.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); restart(); } });
+    setTimeout(function () { load(1); }, 1500);
+    restart();
+  }
+
   /* ---------- Accueil ---------- */
   function renderHome(acc, rub, inf) {
     if (acc && acc.bandeau) {
       var b = acc.bandeau;
-      if (b.image) { $("#hero-img").src = b.image; }
+      heroSlides((b.photos && b.photos.length ? b.photos : b.image ? [b.image] : []).filter(Boolean), b.duree);
       if (L(b, "titre")) $("#hero-t1").innerHTML = pet(esc(L(b, "titre")));
       if (L(b, "titre_script")) $("#hero-t2").textContent = L(b, "titre_script");
       if (L(b, "texte")) $("#hero-text").innerHTML = md(L(b, "texte"));

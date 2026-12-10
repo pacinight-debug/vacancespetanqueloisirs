@@ -7,8 +7,11 @@
     "titre_script_fr": "en Espagne !",
     "titre_en": "Your petanque holidays,",
     "titre_fr": "Vos vacances pétanque,",
-    "image": "/assets/img/uploads/ph-014.jpg",
-    "bouton_en": "Discover our petanque holidays"
+    "bouton_en": "Discover our petanque holidays",
+    "photos": [
+      "/assets/img/uploads/ph-014.jpg"
+    ],
+    "duree": 5
   },
   "association": {
     "chiffre": "18",

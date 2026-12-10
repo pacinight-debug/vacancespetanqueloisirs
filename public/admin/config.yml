@@ -278,9 +278,22 @@ collections:
       label: Bandeau du haut
       widget: object
       fields:
-      - name: image
-        label: Photo
-        widget: image
+      - name: photos
+        label: Photos du bandeau (diaporama)
+        hint: 'Une photo : elle reste fixe. Plusieurs photos : elles défilent en fondu. Faites glisser pour changer l''ordre.'
+        widget: list
+        field:
+          name: image
+          label: Photo
+          widget: image
+      - name: duree
+        label: Durée par photo (secondes)
+        widget: number
+        value_type: int
+        min: 2
+        max: 30
+        default: 5
+        required: false
       - name: titre_fr
         label: Titre (1re ligne)
         widget: string
