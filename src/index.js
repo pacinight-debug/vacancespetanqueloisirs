@@ -8,7 +8,7 @@
 //     ADMIN_PASSWORD = mot de passe de l'admin
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
-import { creerDemande, adminDemandes, brevoKeepAlive } from "./demandes.js";
+import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN } from "./demandes.js";
 import { aCompter, compter, purgerStats } from "./stats.js";
 
 export default {
@@ -25,6 +25,16 @@ export default {
         const allowed = String(env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
         return Boolean(env.ADMIN_PASSWORD) && allowed.includes(email) && (await sameText(password, String(env.ADMIN_PASSWORD)));
       });
+    }
+    // Espace admin unique : une seule connexion (e-mail + mot de passe) ouvre séjours, demandes et statistiques
+    if (passwordMode(env) && request.method === "GET" && /^\/admin(\/|\/index\.html)?$/.test(url.pathname) && !(await readSession(request, env))) {
+      return new Response(null, { status: 303, headers: { Location: "/admin/demandes?next=/admin/", "Cache-Control": "no-store" } });
+    }
+    // Donne le jeton GitHub à la page /admin (même site seulement) quand la session admin est ouverte
+    if (url.pathname === "/api/jeton") {
+      const same = !request.headers.get("Sec-Fetch-Site") || request.headers.get("Sec-Fetch-Site") === "same-origin";
+      const ok = passwordMode(env) && same && (await readSession(request, env));
+      return new Response(ok ? JSON.stringify({ token: env.GITHUB_TOKEN }) : "{}", { status: ok ? 200 : 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
     }
     // Diagnostic : indique seulement quels réglages secrets sont présents (jamais leur valeur)
     if (url.pathname === "/api/etat") {
@@ -90,6 +100,7 @@ async function login(request, env) {
     return loginPage("E-mail ou mot de passe incorrect.");
   }
   const res = handshake(new URL(request.url).origin, "success", { token: env.GITHUB_TOKEN, provider: "github" });
+  res.headers.append("Set-Cookie", COOKIE_ADMIN(await makeSession(env, email), 604800));
   res.headers.append("Set-Cookie", "vpl_moi=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000"); // les admins ne sont pas comptés dans les statistiques
   return res;
 }

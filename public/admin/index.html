@@ -19,6 +19,15 @@
     <a id="vpl-stats" href="/admin/demandes/stats" style="background:#ffffff;color:#071d40;font:700 15px system-ui,sans-serif;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-align:center">📊 Statistiques</a>
     <a id="vpl-demandes" href="/admin/demandes" style="background:#f6c431;color:#071d40;font:700 15px system-ui,sans-serif;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);text-align:center">📋 Demandes de réservation</a>
   </div>
+  <script>
+    // Espace admin unique : la connexion faite sur la page de connexion sert aussi ici (pas de 2e mot de passe)
+    (function () {
+      try {
+        var x = new XMLHttpRequest(); x.open("GET", "/api/jeton", false); x.send();
+        if (x.status === 200) { var j = JSON.parse(x.responseText); if (j.token) localStorage.setItem("decap-cms-user", JSON.stringify({ backendName: "github", token: j.token })); }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </body>
 </html>

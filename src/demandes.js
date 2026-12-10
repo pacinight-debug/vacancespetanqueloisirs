@@ -320,12 +320,12 @@ async function hmac(key, data) {
   const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function makeSession(env, email) {
-  const exp = Date.now() + 12 * 3600e3;
+export async function makeSession(env, email) {
+  const exp = Date.now() + 7 * 24 * 3600e3; // 7 jours
   const payload = `${hex(email)}.${exp}`;
   return `${payload}.${await hmac("vpl-session|" + env.ADMIN_PASSWORD, payload)}`;
 }
-async function readSession(request, env) {
+export async function readSession(request, env) {
   const raw = ((request.headers.get("Cookie") || "").match(/vpl_admin=([^;]+)/) || [])[1];
   if (!raw || !env.ADMIN_PASSWORD) return null;
   const [em, exp, sig] = raw.split(".");
@@ -364,9 +364,11 @@ button{background:#f6c431;border:0;font-weight:700;cursor:pointer;color:#071d40}
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
-function loginForm(error) {
-  return page("Demandes de réservation", `<form class="card login" method="post" action="/admin/demandes/login">
-<h2 style="margin-top:0;color:#0b2a5b">Connexion</h2>${error ? `<p class="err">${esc(error)}</p>` : ""}
+const SUITE = (n) => (n === "/admin/" || /^\/admin\/demandes(\/stats)?$/.test(n || "") ? n : "/admin/demandes");
+export const COOKIE_ADMIN = (v, age) => `vpl_admin=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+function loginForm(error, next) {
+  return page("Espace admin", `<form class="card login" method="post" action="/admin/demandes/login">
+<h2 style="margin-top:0;color:#0b2a5b">Connexion à l'espace admin</h2><input type="hidden" name="next" value="${esc(SUITE(next))}">${error ? `<p class="err">${esc(error)}</p>` : ""}
 <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
 <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
 <button type="submit" style="width:100%">Se connecter</button></form>`);
@@ -396,17 +398,21 @@ export async function adminDemandes(request, env, url, checkPassword) {
     const email = String(f.get("email") || "").trim().toLowerCase();
     if (!(await checkPassword(email, String(f.get("password") || "")))) {
       await new Promise((r) => setTimeout(r, 1500));
-      return loginForm("E-mail ou mot de passe incorrect.");
+      return loginForm("E-mail ou mot de passe incorrect.", f.get("next"));
     }
-    const r = new Response(null, { status: 303, headers: { Location: "/admin/demandes", "Set-Cookie": `vpl_admin=${await makeSession(env, email)}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=43200` } });
+    const r = new Response(null, { status: 303, headers: { Location: SUITE(String(f.get("next") || "")), "Set-Cookie": COOKIE_ADMIN(await makeSession(env, email), 604800) } });
     r.headers.append("Set-Cookie", "vpl_moi=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000");
     return r;
   }
   if (path === "/admin/demandes/logout") {
-    return new Response(null, { status: 303, headers: { Location: "/admin/demandes", "Set-Cookie": "vpl_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0" } });
+    const r = new Response(`<!doctype html><meta charset="utf-8"><title>Déconnexion</title><p>Déconnexion…</p><script>try{localStorage.removeItem("decap-cms-user")}catch(e){}location.replace("/admin/demandes")</script>`,
+      { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    r.headers.append("Set-Cookie", COOKIE_ADMIN("", 0));
+    r.headers.append("Set-Cookie", "vpl_admin=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
+    return r;
   }
   const user = await readSession(request, env);
-  if (!user) return loginForm("");
+  if (!user) return loginForm("", url.searchParams.get("next") || (path === "/admin/demandes/stats" ? path : ""));
   if (path === "/admin/demandes/stats" && !env.DB) return page("Statistiques du site", `<p class="card warn">La base de données n'est pas branchée.</p>`);
   if (!env.DB) return page("Demandes de réservation", `<p class="card warn">La base de données n'est pas encore branchée.</p>`);
   await ensureSchema(env);
