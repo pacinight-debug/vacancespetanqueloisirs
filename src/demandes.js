@@ -1,3 +1,4 @@
+import { xlsx } from "./xlsx.js";
 import { statsHTML } from "./stats.js";
 // Demandes de réservation : enregistrement dans la base D1 (binding DB),
 // e-mails via Brevo (secret BREVO_API_KEY) et page /admin/demandes.
@@ -454,20 +455,27 @@ export async function adminDemandes(request, env, url, checkPassword) {
     return new Response(null, { status: 303, headers: { Location: "/admin/demandes" } });
   }
 
-  if (path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
+  if (path === "/admin/demandes.xlsx" || path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
     const sid = url.searchParams.get("sejour") || "";
     const { results } = await (sid ? env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? ORDER BY cree_le DESC").bind(sid) : env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC")).all();
-    const head = ["Dossier", "Date demande", "Statut", "Séjour", "Organisateur", "Formule", "Arrivée", "Départ", "Voyageurs (nb)", "Chambres (nb)", "Voyageurs", "Détail chambres", "Équipes", "E-mail", "Téléphone", "Message", "Total estimé", "Chèque à l'ordre de", "Note"];
-    const lines = results.map((r) => [r.dossier, r.cree_le.slice(0, 16).replace("T", " "), r.statut, r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
-      JSON.parse(r.participants || "[]").map((p) => [`${p.prenom} ${p.nom}`, p.tel, p.email, p.adresse].filter(Boolean).join(" ")).join(" | "), resume(r).chambres.join(" | "), resume(r).equipes.join(" | "), r.email, r.telephone, r.message, String(r.total).replace(".", ","), r.cheque_ordre, r.note]
-      .map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(";"));
-    return new Response("﻿" + [head.join(";"), ...lines].join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+    const lib = (k) => (STATUTS.find(([x]) => x === k) || ["", k])[1];
+    const cols = [
+      { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
+      { titre: "Formule", max: 32, retour: true }, { titre: "Arrivée", min: 12 }, { titre: "Départ", min: 12 }, { titre: "Voyageurs (nb)", type: "nombre" }, { titre: "Chambres (nb)", type: "nombre" },
+      { titre: "Voyageurs", max: 55, retour: true }, { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true },
+      { titre: "E-mail", max: 34 }, { titre: "Téléphone", min: 14 }, { titre: "Message", largeur: 60, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
+      { titre: "Chèque à l'ordre de", max: 30 }, { titre: "Note interne", largeur: 40, retour: true },
+    ];
+    const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
+      JSON.parse(r.participants || "[]").map((p) => [`${p.prenom} ${String(p.nom || "").toUpperCase()}`, p.tel, p.email, p.adresse].filter(Boolean).join(" · ")).join("\n"), R.chambres.join("\n"), R.equipes.join("\n"), r.email, r.telephone, r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
+    const nom = `demandes-vpl-${sid ? sid.replace(/[^a-z0-9-]/gi, "").slice(0, 60) + "-" : ""}${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes"), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
   }
 
   const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC LIMIT 3000").all();
   const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
   const today = new Date().toISOString().slice(0, 10);
-  const filters = `<div class="filters"><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.csv">⬇ Export Excel de tout (CSV)</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
+  const filters = `<div class="filters"><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.xlsx">⬇ Export Excel de tout</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
 
   const cards = results.map((r) => {
     const parts = JSON.parse(r.participants || "[]");
@@ -509,7 +517,7 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
     const pastilles = STATUTS.filter(([k]) => n[k]).map(([k, l]) => `<span class="tag ${k}" title="${l}">${ICONE[k]} ${n[k]}</span>`).join(" ");
     const bandeau = `<div class="fbar"><button type="button" data-f="" class="on">Toutes (${g.items.length})</button>` +
       STATUTS.map(([k, l]) => `<button type="button" data-f="${k}" class="f-${k}">${ICONE[k]} ${l}s (${n[k] || 0})</button>`).join("") +
-      `<a href="/admin/demandes.csv?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a></div>`;
+      `<a href="/admin/demandes.xlsx?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a></div>`;
     return `<details class="dossier" id="s-${esc(g.id)}"><summary><span class="ico"></span><span class="t"><b>${esc(g.titre)}</b><small>${g.debut ? `${fr(g.debut)} → ${fr(g.fin)}` : ""}</small></span>
 <span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${pastilles}</span></summary>
 <div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>`}</div></details>`;
