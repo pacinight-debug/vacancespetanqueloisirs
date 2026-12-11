@@ -716,9 +716,9 @@
       $("#r-teams", box).innerHTML = tbs.map(function (tb) {
         var head = "<tr><th>" + t("team") + "</th>" + Array.apply(null, { length: tb.size }).map(function (_, k) { return "<th>" + t("player") + " " + (k + 1) + "</th>"; }).join("") + (sub ? "<th>" + t("sub") + "</th>" : "") + "</tr>";
         return (tbs.length > 1 ? "<h4 style=\"margin:14px 0 0;font-family:'Barlow Condensed';font-size:1.25rem;color:var(--navy)\">" + esc(tb.label) + "</h4>" : "") +
-          '<div class="table-wrap"><table style="margin-top:8px"><thead>' + head + "</thead><tbody>" +
+          '<div class="table-wrap teams-wrap"><table class="teams-t" style="margin-top:8px"><thead>' + head + "</thead><tbody>" +
           st.teams[tb.k].map(function (row, ri) {
-            return "<tr><td><b>" + t("team") + " " + (ri + 1) + "</b></td>" + row.j.map(function (v, k) { return "<td>" + sel(tb.k, ri, k, v) + "</td>"; }).join("") + (sub ? "<td>" + sel(tb.k, ri, "r", row.r) + "</td>" : "") + "</tr>";
+            return '<tr><td class="tm-n"><b>' + t("team") + " " + (ri + 1) + "</b></td>" + row.j.map(function (v, k) { return '<td data-l="' + esc(t("player") + " " + (k + 1)) + '">' + sel(tb.k, ri, k, v) + "</td>"; }).join("") + (sub ? '<td data-l="' + esc(t("sub")) + '">' + sel(tb.k, ri, "r", row.r) + "</td>" : "") + "</tr>";
           }).join("") + "</tbody></table></div>" +
           '<div class="btns"><button type="button" class="b2" data-addt="' + tb.k + '">' + t("add_team") + "</button>" + (st.teams[tb.k].length > 1 ? '<button type="button" class="b2" data-delt="' + tb.k + '">' + t("del_team") + "</button>" : "") + "</div>";
       }).join("");

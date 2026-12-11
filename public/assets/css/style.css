@@ -478,3 +478,15 @@ body:has(.apercu-bar){padding-bottom:60px}
 .ip-ctatxt{max-width:700px;margin:0 auto 10px;opacity:.95}
 .h-cta .btn-ghost{background:transparent;border:2px solid #fff;color:#fff}
 .ip-btns .btn-blue{background:var(--navy,#0b2a5b);color:#fff}
+
+/* Composition des équipes sur téléphone : une carte par équipe, joueurs empilés */
+@media (max-width:640px){
+  .resa .teams-wrap{overflow:visible}
+  .resa .teams-t,.resa .teams-t tbody,.resa .teams-t tr,.resa .teams-t td{display:block;width:100%}
+  .resa .teams-t thead{display:none}
+  .resa .teams-t tr{border:1px solid #e6dcc8;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+  .resa .teams-t td{border:0;padding:4px 0}
+  .resa .teams-t td.tm-n{padding-bottom:6px}
+  .resa .teams-t td[data-l]::before{content:attr(data-l);display:block;font-size:.85rem;font-weight:600;color:#5a6577;margin-bottom:3px}
+  .resa .teams-t select,.resa .teams-t input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+}
