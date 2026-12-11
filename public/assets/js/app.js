@@ -30,7 +30,7 @@
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
-      too_many: "Trop de personnes pour cette chambre.", empty_room: "Cochez les voyageurs qui dorment dans cette chambre.", greyed: "Les noms grisés sont déjà dans une autre chambre (les cocher ici les déplace dans cette chambre).", unroomed: function (n) { return n + " voyageur" + (n > 1 ? "s" : "") + " sans chambre : cochez les noms dans les chambres ci-dessous."; }, in_room: function (n) { return "Déjà dans la chambre " + n; },
+      too_many: "Trop de personnes : 3 maximum par chambre. Décochez un voyageur ou ajoutez une chambre.", empty_room: "Cochez les voyageurs qui dorment dans cette chambre.", greyed: "Les noms grisés sont déjà dans une autre chambre (les cocher ici les déplace dans cette chambre).", unroomed: function (n) { return n + " voyageur" + (n > 1 ? "s" : "") + " sans chambre : cochez les noms dans les chambres ci-dessous."; }, in_room: function (n) { return "Déjà dans la chambre " + n; },
       not_placed: "Pas encore placé(s) : ", all_placed: "✔ Tout le monde a une chambre.",
       teams_hint: "Facultatif. Formez vos équipes avec les voyageurs inscrits, ou choisissez « Autre joueur » pour écrire le nom d'un joueur qui ne voyage pas avec vous. Une équipe incomplète sera complétée par l'organisation.",
       team: "Équipe", player: "Joueur", sub: "Remplaçant (facultatif)", pick: "— Choisir —", add_team: "+ Ajouter une équipe", del_team: "− Retirer",
@@ -77,7 +77,7 @@
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
-      too_many: "Too many people for this room.", empty_room: "Tick the travellers sleeping in this room.", greyed: "Greyed-out names are already in another room (ticking them here moves them to this room).", unroomed: function (n) { return n + " traveller" + (n > 1 ? "s" : "") + " without a room: tick the names in the rooms below."; }, in_room: function (n) { return "Already in room " + n; },
+      too_many: "Too many people: 3 maximum per room. Untick a traveller or add a room.", empty_room: "Tick the travellers sleeping in this room.", greyed: "Greyed-out names are already in another room (ticking them here moves them to this room).", unroomed: function (n) { return n + " traveller" + (n > 1 ? "s" : "") + " without a room: tick the names in the rooms below."; }, in_room: function (n) { return "Already in room " + n; },
       not_placed: "Not placed yet: ", all_placed: "✔ Everyone has a room.",
       teams_hint: "Optional. Build your teams with the registered travellers, or pick “Other player” to type the name of a player who is not travelling with you. Incomplete teams will be completed by the organisers.",
       team: "Team", player: "Player", sub: "Substitute (optional)", pick: "— Choose —", add_team: "+ Add a team", del_team: "− Remove",
@@ -537,13 +537,15 @@
       if (k === 1 && A.indexOf("individuelle") >= 0) return ["individuelle"];
       // Type adapté au nombre de personnes cochées : 2 → double/twin (pas de triple), 3 → triple…
       if (k === 0) return A;
+      var mx = 0; A.forEach(function (x) { mx = Math.max(mx, capa(x)); });
+      if (k > mx) return []; // trop de monde pour n'importe quelle chambre : tout est grisé
       var exact = A.filter(function (x) { return capa(x) === k; });
       if (k >= 2 && exact.length) return exact;
       var ok = A.filter(function (x) { return capa(x) >= Math.max(k, 2) || (k === 0 && x !== "individuelle"); });
       return ok.length ? ok : A;
     }
     function fixRoomTypes() {
-      st.rooms.forEach(function (r) { var a = allowed(r); if (a.indexOf(r.t) < 0) r.t = a[0]; });
+      st.rooms.forEach(function (r) { var a = allowed(r); if (a.length && a.indexOf(r.t) < 0) r.t = a[0]; });
     }
     function names() { return st.people.map(function (p, i) { return (p.prenom || p.nom) ? (p.prenom + " " + p.nom).trim() : t("voyageur") + " " + (i + 1); }); }
 
