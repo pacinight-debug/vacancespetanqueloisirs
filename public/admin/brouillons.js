@@ -147,3 +147,18 @@
   new MutationObserver(function () { clearTimeout(t1); t1 = setTimeout(poserBouton, 200); }).observe(document.body, { childList: true, subtree: true });
   chargerListe(); setInterval(chargerListe, 60000);
 })();
+
+/* Fichiers trop lourds (vidéos) : le site ne peut pas publier un fichier de plus de 25 Mo, on bloque l'envoi tout de suite */
+(function () {
+  var MAX = 25 * 1000 * 1000;
+  function trop(files) { return [].some.call(files || [], function (f) { return f.size > MAX; }); }
+  function msg() { alert("Ce fichier fait plus de 25 Mo : il est trop lourd pour le site.\n\nPour une vidéo, mettez-la plutôt sur YouTube (elle peut être « non répertoriée ») et collez son lien dans le champ « Lien YouTube »."); }
+  window.addEventListener("change", function (e) {
+    var i = e.target; if (!i || i.type !== "file" || !trop(i.files)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); i.value = ""; msg();
+  }, true);
+  window.addEventListener("drop", function (e) {
+    if (!e.dataTransfer || !trop(e.dataTransfer.files)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); msg();
+  }, true);
+})();

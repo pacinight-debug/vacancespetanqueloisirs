@@ -683,6 +683,29 @@ collections:
           label: Description en anglais
           widget: string
           required: false
+      - name: videos
+        label: Vidéos (lien YouTube ou fichier MP4)
+        label_singular: vidéo
+        widget: list
+        required: false
+        summary: '{{fields.legende_fr}}'
+        fields:
+        - name: youtube
+          label: Lien YouTube (copiez l'adresse de la vidéo, par ex. https://youtu.be/…)
+          widget: string
+          required: false
+        - name: fichier
+          label: OU fichier vidéo MP4 (25 Mo maximum, environ 1 minute) — laissez vide si vous avez mis un lien YouTube
+          widget: file
+          required: false
+        - name: legende_fr
+          label: Légende (facultatif)
+          widget: string
+          required: false
+        - name: legende_en
+          label: Légende en anglais
+          widget: string
+          required: false
     - name: cta_titre_fr
       label: Titre du bandeau final
       widget: string

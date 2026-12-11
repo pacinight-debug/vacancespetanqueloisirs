@@ -963,19 +963,36 @@
   }
 
   /* ---------- Page Hôtel Don Angel (Admin > Pages > Hôtel) ---------- */
+  // Vidéos : lien YouTube (lecteur intégré, sans cookie) ou fichier MP4 envoyé dans l'admin
+  function ytId(u) {
+    u = String(u || "").trim(); if (!u) return "";
+    var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(u) ? u : "";
+  }
+  function vidsHTML(list) {
+    if (!list.length) return "";
+    return '<div class="container h-vids n' + Math.min(list.length, 2) + '">' + list.map(function (v) {
+      var id = ytId(v.youtube), cap = L(v, "legende"), vert = /shorts\//.test(v.youtube || "");
+      var media = id
+        ? '<div class="h-vid' + (vert ? " vert" : "") + '"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0" title="' + esc(cap || "Vidéo") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+        : '<div class="h-vid file"><video controls playsinline preload="metadata" src="' + esc(v.fichier) + '"></video></div>';
+      return "<figure>" + media + (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>";
+    }).join("") + "</div>";
+  }
   function renderHotel(root) {
     getJSON("/data/pages/hotel.json").then(function (d) {
       if (!d) return;
       var titre = L(d, "titre");
       if (d.bandeau) { $("#h-hero").src = d.bandeau; $("#h-hero").style.objectPosition = d.bandeau_position || "center"; }
       $("#h-titre").innerHTML = pet(esc(titre)); $("#h-sous").textContent = L(d, "sous_titre");
-      var secs = (d.sections || []).filter(function (x) { return L(x, "titre") || L(x, "texte"); });
+      var vids = function (x) { return (x.videos || []).filter(function (v) { return v && (ytId(v.youtube) || v.fichier); }); };
+      var secs = (d.sections || []).filter(function (x) { return L(x, "titre") || L(x, "texte") || vids(x).length; });
       $("#h-sections").innerHTML = secs.map(function (x, i) {
         var ph = (x.photos || []).filter(function (p) { return p && p.image; });
         return '<section class="h-sec' + (i % 2 ? " alt" : "") + '"><div class="container h-row n' + Math.min(ph.length, 3) + '">' +
           '<div class="h-txt">' + (L(x, "titre") && L(x, "titre") !== titre ? "<h2>" + pet(esc(L(x, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(x, "texte")) + "</div></div>" +
           (ph.length ? '<div class="h-ph">' + ph.map(function (p, k) { return '<button type="button" data-s="' + i + '" data-k="' + k + '"><img src="' + esc(p.image) + '" alt="' + esc(L(p, "alt")) + '" loading="' + (i ? "lazy" : "eager") + '"></button>'; }).join("") + "</div>" : "") +
-          "</div></section>";
+          "</div>" + vidsHTML(vids(x)) + "</section>";
       }).join("") +
         '<section class="h-cta"><div class="container"><h2>' + pet(esc(L(d, "cta_titre") || "")) + "</h2>" + (L(d, "cta_texte") ? '<p class="script">' + esc(L(d, "cta_texte")) + "</p>" : "") +
         '<a class="btn btn-yellow" href="/#sejours">' + esc(L(d, "bouton") || t("nav_sejours")) + " ›</a></div></section>";
