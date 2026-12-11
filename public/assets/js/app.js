@@ -688,7 +688,15 @@
         (unplaced ? '<br><span style="color:var(--yellow)">' + unplaced + " " + t("unplaced") + "</span>" : "") +
         (tt.unk ? '<br><span style="color:var(--yellow)">+ ' + t("extra_tc") + "</span>" : "") +
         "<br><small>" + t("dossier") + " : <b>" + dossier + "</b></small>";
-      $("#r-lines", box).innerHTML = tt.lines.map(function (l) { return "<li><span>" + esc(l.name) + " · " + t("ch") + " " + l.room + " " + esc(tname(l.type).toLowerCase()) + "</span><b>" + money(l.prix) + "</b></li>"; }).join("");
+      // Une ligne par chambre : occupants, nombre de personnes × prix par personne = total de la chambre
+      var N = names();
+      $("#r-lines", box).innerHTML = st.rooms.map(function (r, ri) {
+        if (!r.occ.length) return "";
+        var pp = perPerson(r.t) || 0;
+        return '<li class="room-line"><span><b class="rl-t">' + t("ch").replace(/^./, function (c) { return c.toUpperCase(); }) + " " + (ri + 1) + " " + esc(tname(r.t).toLowerCase()) + "</b>" +
+          '<small>' + r.occ.map(function (i) { return esc(N[i]); }).join(", ") + "</small>" +
+          '<small class="rl-calc">' + r.occ.length + " × " + money(pp) + (extraUnknown(r.t) ? " +" : "") + "</small></span><b>" + money(pp * r.occ.length) + "</b></li>";
+      }).join("");
     }
     function renderCheque() {
       var cb = $("#r-cheque", box); if (ADM || !cfg.cheque_adresse || !st.s) { cb.innerHTML = ""; return; }
