@@ -43,7 +43,7 @@
       extra_tc: "nuits en plus : prix à confirmer", ch: "ch.",
       ok: function (n) { return "Merci ! Votre demande n° <b>" + n + "</b> a bien été envoyée. Nous revenons vers vous très vite. Un récapitulatif vous est envoyé par e-mail (pensez à vérifier vos spams)."; },
       err: "L'envoi a échoué. Réessayez ou écrivez-nous directement à ",
-      err_fields: "Merci de compléter les champs obligatoires (*) et de placer chaque voyageur dans une chambre.",
+      err_fields: "Merci de compléter les champs obligatoires (*) et de placer chaque voyageur dans une chambre.", err_req: "Merci de compléter les champs obligatoires (*), entourés en rouge.", err_unplaced: "Merci de placer chaque voyageur dans une chambre.", err_empty: "Une chambre est vide : cochez ses voyageurs ou supprimez-la avec la 🗑️.", err_over: "Une chambre a trop de personnes (3 maximum).",
       dossier: "N° de dossier", cheque_title: "Payer par chèque",
       cheque_steps: function (ordre, adr) {
         return ["Imprimez le bulletin.", "Joignez un chèque à l'ordre de <b>" + ordre + "</b>.",
@@ -90,7 +90,7 @@
       extra_tc: "extra nights: price to be confirmed", ch: "rm",
       ok: function (n) { return "Thank you! Your request no. <b>" + n + "</b> has been sent. We will get back to you very soon. A summary is on its way to your inbox (please check your spam folder)."; },
       err: "Sending failed. Please try again or email us at ",
-      err_fields: "Please fill in the required fields (*) and put every traveller in a room.",
+      err_fields: "Please fill in the required fields (*) and put every traveller in a room.", err_req: "Please fill in the required fields (*), outlined in red.", err_unplaced: "Please put every traveller in a room.", err_empty: "A room is empty: tick its travellers or delete it with the 🗑️.", err_over: "A room has too many people (3 maximum).",
       dossier: "Booking no.", cheque_title: "Pay by cheque",
       cheque_steps: function (ordre, adr) {
         return ["Print the booking form.", "Enclose a cheque payable to <b>" + ordre + "</b>.",
@@ -823,10 +823,26 @@
       var m = $("#r-mail", box), badM = !(ADM && !m.value.trim()) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim());
       if (ADM && $("#r-sendmail", box).checked && !m.value.trim()) badM = true; m.classList.toggle("bad", badM); if (badM) ok = false;
       var c = $("#r-ok", box); c.parentNode.classList.toggle("bad", !c.checked); if (!c.checked) ok = false;
-      var tt = totals(); if (tt.lines.length !== n()) ok = false;
-      if (st.rooms.some(function (r) { return !r.occ.length || r.occ.length > capa(r.t); })) ok = false;
-      return ok;
+      // Message adapté à ce qui manque vraiment, champs entourés en rouge et défilement jusqu'au premier problème
+      var errs = ok ? [] : [t("err_req")];
+      var tt = totals(); if (tt.lines.length !== n()) errs.push(t("err_unplaced"));
+      var vide = false, trop = false;
+      box.querySelectorAll("#r-rooms .box").forEach(function (b, ri) {
+        var r = st.rooms[ri]; if (!r) return;
+        var e = !r.occ.length, o = r.occ.length > capa(r.t); if (e) vide = true; if (o) trop = true;
+        b.classList.toggle("bad", e || o);
+      });
+      if (vide) errs.push(t("err_empty")); if (trop) errs.push(t("err_over"));
+      if (tt.lines.length !== n()) { var rc = $("#r-rcount .rcount", box); if (rc) rc.classList.add("bad"); }
+      lastErrs = errs;
+      if (errs.length) {
+        var first = box.querySelector("#resa .bad, #r-rcount .bad");
+        if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); if (first.focus && first.tagName === "INPUT") setTimeout(function () { first.focus({ preventScroll: true }); }, 400); }
+      }
+      return !errs.length;
     }
+    var lastErrs = [];
+    function errMsg() { return lastErrs.map(esc).join("<br>") || t("err_fields"); }
     function recap() {
       var c = calc(), tt = totals(), N = names(), lines = [
         t("dossier") + " : " + dossier,
@@ -855,7 +871,7 @@
 
     $("#r-print", box).onclick = function () {
       if (!st.s) return;
-      if (!validate()) { msg("err", t("err_fields")); return; }
+      if (!validate()) { msg("err", errMsg()); return; }
       var w = window.open("", "_blank"); if (!w) return;
       w.document.write('<html><head><meta charset="utf-8"><title>' + dossier + "</title>" +
         "<style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#0b2a5b}pre{font-size:14px;white-space:pre-wrap;font-family:inherit;line-height:1.6}img{width:90px;float:right}</style></head><body>" +
@@ -869,7 +885,7 @@
       e.preventDefault();
       if (!st.s) { $("#r-sej", box) && $("#r-sej", box).classList.add("bad"); return; }
       if (f.botcheck.checked) return;
-      if (!validate()) { msg("err", t("err_fields")); return; }
+      if (!validate()) { msg("err", errMsg()); return; }
       var btn = $("[type=submit]", f), label = btn.innerHTML;
       btn.disabled = true; btn.innerHTML = t("sending");
       var tt = totals(), p0 = st.people[0], mail = $("#r-mail", box).value.trim();
