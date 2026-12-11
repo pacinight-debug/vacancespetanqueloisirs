@@ -410,3 +410,7 @@ html{scroll-padding-top:88px}
   .h-sec{padding:30px 0}
   .h-row.n3 .h-ph{grid-template-columns:repeat(2,1fr)}.h-row.n3 .h-ph button:first-child{grid-column:1/-1}.h-row.n3 .h-ph button:first-child img{aspect-ratio:4/3}
 }
+/* Aperçu admin des modifications non publiées */
+.apercu-bar{position:fixed;left:0;right:0;bottom:0;z-index:300;background:#f6c431;color:#071d40;display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;font-weight:600;box-shadow:0 -3px 12px rgba(0,0,0,.2)}
+.apercu-bar button{background:#071d40;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+body:has(.apercu-bar){padding-bottom:60px}

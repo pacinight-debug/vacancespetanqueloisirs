@@ -170,7 +170,7 @@
         id: "vpl-traduire",
         label: "🌐 Traduire en anglais",
         title: "Remplit les textes anglais à partir du français (vous pouvez les corriger ensuite)",
-        isAvailable: function (ctx) { dernierCtx = ctx; return aTraduire(ctx.field); },
+        isAvailable: function (ctx) { dernierCtx = ctx; window.vplCtx = ctx; return aTraduire(ctx.field); },
         onClick: function (ctx) { lancer(ctx, trouver(ctx)); }
       });
       // Gros bouton en bas à droite : traduit toute la page ouverte
@@ -215,5 +215,6 @@
       new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(poser, 250); }).observe(document.body, { childList: true, subtree: true });
     })();
   </script>
+  <script src="/admin/brouillons.js?v=1"></script>
 </body>
 </html>

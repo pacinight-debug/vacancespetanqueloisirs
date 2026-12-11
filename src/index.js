@@ -8,6 +8,7 @@
 //     ADMIN_PASSWORD = mot de passe de l'admin
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
+import { brouillons } from "./brouillons.js";
 import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN } from "./demandes.js";
 import { aCompter, compter, compterAdmin, noter, purgerStats } from "./stats.js";
 import { traduire } from "./traduction.js";
@@ -20,6 +21,8 @@ export default {
       url.hostname = "www.vacancespetanqueloisirs.com";
       return Response.redirect(url.toString(), 301);
     }
+    // Brouillons de l'admin et aperçu du site avec les modifications non publiées (session admin obligatoire)
+    if (url.pathname === "/api/brouillon" || url.pathname === "/api/brouillons" || url.pathname === "/api/apercu") return brouillons(request, env, url);
     // Page Hôtel en aperçu : visible seulement avec la session admin, tant qu'elle n'est pas validée
     if (/^\/hotel(\.html|\/)?$/.test(url.pathname) && !(await readSession(request, env))) {
       return new Response(null, { status: 302, headers: { Location: "/#hotel", "Cache-Control": "no-store" } });

@@ -409,7 +409,9 @@ details.passes>.inside details.dossier{box-shadow:none;border:1px solid #e6dfcf}
 .tag.saisie{background:#ede4ff;color:#4b2a8a}.fbar a.f-add{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
 a.btn-mod{padding:8px 12px;border-radius:8px;background:#dbe8ff;color:#123d8a;font-weight:700;text-decoration:none}
 .pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
-</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><main>${body}</main></body></html>`,
+</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><div id="vpl-brouillons" style="background:#f6c431;color:#071d40;font-weight:600;padding:8px 16px;display:none;gap:8px 12px;flex-wrap:wrap;align-items:center"></div><main>${body}</main>
+<script>fetch("/api/brouillons",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():{}}).then(function(j){var b=j.brouillons||[];if(!b.length)return;var e=document.getElementById("vpl-brouillons");
+e.innerHTML="<span>📝 "+(b.length>1?b.length+" brouillons non publiés":"1 brouillon non publié")+" :</span>"+b.map(function(x){var p=x.fichier.split("/");var a=document.createElement("a");a.href="/admin/#/collections/"+p[0]+"/entries/"+p[1];a.textContent=x.nom;a.style.cssText="background:#fff;color:#071d40;border-radius:999px;padding:4px 11px;text-decoration:none;font-weight:700";return a.outerHTML}).join("");e.style.display="flex"}).catch(function(){})</script></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
@@ -510,7 +512,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=23"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=24"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {

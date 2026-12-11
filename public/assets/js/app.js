@@ -156,7 +156,29 @@
   function addDays(iso, n) { var d = dt(iso); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function nights(a, b) { return Math.round((dt(b) - dt(a)) / 864e5); }
   function money(n) { return Number(n || 0).toLocaleString(LOC(), { style: "currency", currency: "EUR", minimumFractionDigits: Number(n) % 1 ? 2 : 0 }); }
-  function getJSON(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
+  // Aperçu admin (?apercu=1) : les données viennent des brouillons non publiés quand il y en a
+  var APERCU = params.get("apercu") === "1";
+  function getJSON(url) {
+    var u = APERCU && /^\/data\//.test(url) ? "/api/apercu?p=" + encodeURIComponent(url.split("?")[0]) : url;
+    return fetch(u, { cache: "no-cache", credentials: "same-origin" }).then(function (r) {
+      if (!r.ok && u !== url) return fetch(url, { cache: "no-cache" }).then(function (r2) { if (!r2.ok) throw new Error(url); return r2.json(); });
+      if (!r.ok) throw new Error(url); return r.json();
+    });
+  }
+  if (APERCU) {
+    var bar = document.createElement("div");
+    bar.className = "apercu-bar";
+    bar.innerHTML = "<span>👁 <b>Aperçu</b> : modifications non publiées. Les visiteurs voient encore l'ancienne version.</span><button type=\"button\">Fermer l'aperçu</button>";
+    document.body.appendChild(bar);
+    bar.querySelector("button").onclick = function () { var u = new URL(location.href); u.searchParams.delete("apercu"); location.href = u.pathname + u.search + u.hash; };
+    // Les liens internes restent en aperçu
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target === "_blank") return;
+      var u = new URL(a.href, location.href); if (u.origin !== location.origin || /^\/(admin|api)\//.test(u.pathname) || u.searchParams.get("apercu")) return;
+      if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
+      u.searchParams.set("apercu", "1"); a.href = u.pathname + u.search + u.hash;
+    }, true);
+  }
   function safeUrl(u) { u = String(u || ""); return /^(https?:\/\/|\/|mailto:|tel:)/i.test(u) ? u : "#"; }
 
   // Met en valeur le mot « pétanque » dans un texte HTML (hors balises)
@@ -898,7 +920,7 @@
   document.querySelectorAll('.nav a[href="' + location.pathname + '"]').forEach(function (a) { if (location.pathname !== "/") a.classList.add("active"); });
   // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
   (function () {
-    if (ADM || navigator.webdriver || !navigator.sendBeacon) return;
+    if (ADM || APERCU || navigator.webdriver || !navigator.sendBeacon) return;
     var sent = false, timer = null;
     function go() { if (sent) return; sent = true; try { navigator.sendBeacon("/api/v", JSON.stringify({ p: location.pathname + location.search, r: document.referrer })); } catch (e) {} }
     function check() { clearTimeout(timer); if (document.visibilityState === "visible") timer = setTimeout(go, 2000); }
