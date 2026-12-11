@@ -414,3 +414,9 @@ html{scroll-padding-top:88px}
 .apercu-bar{position:fixed;left:0;right:0;bottom:0;z-index:300;background:#f6c431;color:#071d40;display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;font-weight:600;box-shadow:0 -3px 12px rgba(0,0,0,.2)}
 .apercu-bar button{background:#071d40;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
 body:has(.apercu-bar){padding-bottom:60px}
+/* Chambres : voyageurs déjà placés ailleurs (grisés) et compteur */
+.chip.ailleurs{opacity:.5;background:#eee}
+.chip.ailleurs small{font-size:.78rem}
+.grey-note{margin:6px 0 0;font-size:.85rem}
+.rcount{background:#fff1c2;color:#7a5200;border-radius:10px;padding:9px 12px;font-weight:700;margin:0 0 12px}
+.rcount.ok{background:#d5f3dc;color:#11612a}

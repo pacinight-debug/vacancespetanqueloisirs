@@ -30,7 +30,7 @@
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
-      too_many: "Trop de personnes pour cette chambre.", empty_room: "Chambre vide : retirez-la ou placez quelqu'un.",
+      too_many: "Trop de personnes pour cette chambre.", empty_room: "Cochez les voyageurs qui dorment dans cette chambre.", greyed: "Les noms grisés sont déjà dans une autre chambre (les cocher ici les déplace dans cette chambre).", unroomed: function (n) { return n + " voyageur" + (n > 1 ? "s" : "") + " sans chambre : cochez les noms dans les chambres ci-dessous."; }, in_room: function (n) { return "Déjà dans la chambre " + n; },
       not_placed: "Pas encore placé(s) : ", all_placed: "✔ Tout le monde a une chambre.",
       teams_hint: "Facultatif. Formez vos équipes avec les voyageurs inscrits, ou choisissez « Autre joueur » pour écrire le nom d'un joueur qui ne voyage pas avec vous. Une équipe incomplète sera complétée par l'organisation.",
       team: "Équipe", player: "Joueur", sub: "Remplaçant (facultatif)", pick: "— Choisir —", add_team: "+ Ajouter une équipe", del_team: "− Retirer",
@@ -77,7 +77,7 @@
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
-      too_many: "Too many people for this room.", empty_room: "Empty room: remove it or put someone in it.",
+      too_many: "Too many people for this room.", empty_room: "Tick the travellers sleeping in this room.", greyed: "Greyed-out names are already in another room (ticking them here moves them to this room).", unroomed: function (n) { return n + " traveller" + (n > 1 ? "s" : "") + " without a room: tick the names in the rooms below."; }, in_room: function (n) { return "Already in room " + n; },
       not_placed: "Not placed yet: ", all_placed: "✔ Everyone has a room.",
       teams_hint: "Optional. Build your teams with the registered travellers, or pick “Other player” to type the name of a player who is not travelling with you. Incomplete teams will be completed by the organisers.",
       team: "Team", player: "Player", sub: "Substitute (optional)", pick: "— Choose —", add_team: "+ Add a team", del_team: "− Remove",
@@ -452,7 +452,7 @@
       '<section class="step"><h3><span class="n">4</span>' + t("s_people") + "</h3>" +
       '<div class="grid2"><div><label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"></div>' +
       '<div><label class="l" for="r-nbch">' + t("nb_rooms") + '</label><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div></section>' +
-      '<section class="step"><h3><span class="n">5</span>' + t("s_rooms") + '</h3><p class="hint">' + t("rooms_hint") + '</p><div id="r-rooms"></div>' +
+      '<section class="step"><h3><span class="n">5</span>' + t("s_rooms") + '</h3><p class="hint">' + t("rooms_hint") + '</p><div id="r-rcount"></div><div id="r-rooms"></div>' +
       '<div class="btns"><button type="button" class="b2" id="r-add">' + t("add_room") + '</button></div><div id="r-rmsg"></div></section>' +
       '<section class="step" id="r-tstep"><h3><span class="n">6</span>' + t("s_teams") + '</h3><p class="hint">' + t("teams_hint") + '</p><div id="r-teams"></div></section>' +
       '<section class="step"><h3><span class="n" id="r-lastn">7</span>' + t("s_contact") + "</h3>" +
@@ -494,7 +494,8 @@
 
     function autoRooms() {
       var A = types(), has = function (x) { return A.indexOf(x) >= 0; }, rooms = [], rem = n(), idx = 0;
-      function push(ty, k) { var occ = []; for (var i = 0; i < k; i++) occ.push(idx++); rooms.push({ t: ty, occ: occ }); rem -= k; }
+      // Le nombre et le type de chambres sont proposés ; les voyageurs ne sont pas cochés d'avance (le client les place lui-même)
+      function push(ty, k) { idx += k; rooms.push({ t: ty, occ: [] }); rem -= k; }
       if (!A.length) return [];
       if (rem === 1) push(has("individuelle") ? "individuelle" : A[0], 1);
       while (rem > 0) {
@@ -519,7 +520,7 @@
       var base = Math.floor(n() / k), extra = n() % k;
       for (var r = 0; r < k; r++) {
         var size = base + (r < extra ? 1 : 0), occ = [];
-        for (var i = 0; i < size; i++) occ.push(idx++);
+        idx += size;
         var ty = size === 1 ? (has("individuelle") ? "individuelle" : A[0]) : size === 2 ? (has("double") ? "double" : has("twin") ? "twin" : A[0]) : (has("triple") ? "triple" : A[0]);
         rooms.push({ t: ty, occ: occ });
       }
@@ -535,6 +536,7 @@
       var A = types(), k = r.occ.length;
       if (k === 1 && A.indexOf("individuelle") >= 0) return ["individuelle"];
       // Type adapté au nombre de personnes cochées : 2 → double/twin (pas de triple), 3 → triple…
+      if (k === 0) return A;
       var exact = A.filter(function (x) { return capa(x) === k; });
       if (k >= 2 && exact.length) return exact;
       var ok = A.filter(function (x) { return capa(x) >= Math.max(k, 2) || (k === 0 && x !== "individuelle"); });
@@ -602,11 +604,14 @@
               '<small class="why">' + (dis ? "🚫 " : "👥 ") + esc(t("room_for")(capa(ty))) + "</small></label>";
           }).join(""); })() + "</div>" +
           '<div class="who">' + N.map(function (nm, i) {
-            return '<label class="chip"><input type="checkbox" value="' + i + '"' + (r.occ.indexOf(i) >= 0 ? " checked" : "") + (placed[i] !== undefined && placed[i] !== ri ? " disabled" : "") + "> " + esc(nm) + "</label>";
+            var ail = placed[i] !== undefined && placed[i] !== ri;
+            return '<label class="chip' + (ail ? " ailleurs" : "") + '"' + (ail ? ' title="' + esc(t("in_room")(placed[i] + 1)) + '"' : "") + '><input type="checkbox" value="' + i + '"' + (r.occ.indexOf(i) >= 0 ? " checked" : "") + "> " + esc(nm) + (ail ? " <small>(" + t("ch") + " " + (placed[i] + 1) + ")</small>" : "") + "</label>";
           }).join("") + "</div>" +
-          (over ? '<div class="warn">' + t("too_many") + "</div>" : "") + (!r.occ.length ? '<div class="warn">' + t("empty_room") + "</div>" : "") + "</div>";
+          (N.some(function (_, i) { return placed[i] !== undefined && placed[i] !== ri; }) ? '<p class="hint grey-note">' + t("greyed") + "</p>" : "") +
+          (over ? '<div class="warn">' + t("too_many") + "</div>" : "") + (!r.occ.length ? '<p class="hint">' + t("empty_room") + "</p>" : "") + "</div>";
       }).join("");
       var free = N.filter(function (_, i) { return placed[i] === undefined; });
+      $("#r-rcount", box).innerHTML = free.length ? '<div class="rcount">⚠️ ' + t("unroomed")(free.length) + "</div>" : '<div class="rcount ok">' + t("all_placed") + "</div>";
       $("#r-rmsg", box).innerHTML = free.length ? '<div class="warn">' + t("not_placed") + free.map(esc).join(", ") + "</div>" : '<div class="okm">' + t("all_placed") + "</div>";
     }
 
@@ -697,7 +702,12 @@
     };
     $("#r-rooms", box).onchange = function (e) {
       var b = e.target.closest(".box"); var r = st.rooms[+b.dataset.r];
-      if (e.target.type === "radio") r.t = e.target.value; else { var i = +e.target.value; r.occ = e.target.checked ? r.occ.concat([i]) : r.occ.filter(function (x) { return x !== i; }); }
+      if (e.target.type === "radio") r.t = e.target.value;
+      else {
+        var i = +e.target.value;
+        if (e.target.checked) { st.rooms.forEach(function (o) { if (o !== r) o.occ = o.occ.filter(function (x) { return x !== i; }); }); r.occ = r.occ.concat([i]); }
+        else r.occ = r.occ.filter(function (x) { return x !== i; });
+      }
       render();
     };
     $("#r-nbch", box).oninput = function () {
