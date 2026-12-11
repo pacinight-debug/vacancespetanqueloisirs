@@ -121,7 +121,7 @@ export async function creerDemande(request, env) {
   const nom = (code, en) => { const x = TYPES.find((y) => y.code === code) || {}; return (en && x.nom_en) || x.nom_fr || code; };
   const rooms = (Array.isArray(b.chambres) ? b.chambres : []).slice(0, 20).map((r) => ({
     type: clean(r && r.type, 30), occ: (Array.isArray(r && r.occ) ? r.occ : []).map(Number), sup: !!(r && r.sup),
-    av: Math.max(0, Math.min(10, parseInt(r && r.av, 10) || 0)), ap: Math.max(0, Math.min(10, parseInt(r && r.ap, 10) || 0)),
+    av: Math.max(0, Math.min(60, parseInt(r && r.av, 10) || 0)), ap: Math.max(0, Math.min(60, parseInt(r && r.ap, 10) || 0)),
   }));
   const seen = new Set();
   for (const r of rooms) {
@@ -522,7 +522,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=37"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=38"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {

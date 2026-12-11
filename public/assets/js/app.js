@@ -27,7 +27,7 @@
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
       nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
-      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
+      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", r_dates: "Dates :", r_arr: "arrivée", r_dep: "départ", n_before: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " avant"; }, n_after: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " après"; }, room_total: "Total chambre :", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs, ainsi que de créer la composition des chambres.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
       too_many: "Trop de personnes : 3 maximum par chambre. Décochez un voyageur ou ajoutez une chambre.", empty_room: "Cochez les voyageurs qui dorment dans cette chambre.", greyed: "Les noms grisés sont déjà dans une autre chambre (les cocher ici les déplace dans cette chambre).", unroomed: function (n) { return n + " voyageur" + (n > 1 ? "s" : "") + " sans chambre : cochez les noms dans les chambres ci-dessous."; }, in_room: function (n) { return "Déjà dans la chambre " + n; },
@@ -74,7 +74,7 @@
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
       nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
-      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
+      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", r_dates: "Dates:", r_arr: "arrival", r_dep: "departure", n_before: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " before"; }, n_after: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " after"; }, room_total: "Room total:", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
       rooms_hint: "We suggest rooms based on the number of travellers, and let you set up who shares each room.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
       too_many: "Too many people: 3 maximum per room. Untick a traveller or add a room.", empty_room: "Tick the travellers sleeping in this room.", greyed: "Greyed-out names are already in another room (ticking them here moves them to this room).", unroomed: function (n) { return n + " traveller" + (n > 1 ? "s" : "") + " without a room: tick the names in the rooms below."; }, in_room: function (n) { return "Already in room " + n; },
@@ -608,7 +608,7 @@
       if (d.arr) st.arr = d.arr; if (d.dep) st.dep = d.dep;
       renderDates();
       if (d.people && d.people.length) { $("#r-nb", box).value = d.people.length; st.people = d.people; syncPeople(); }
-      if (d.rooms && d.rooms.length) st.rooms = d.rooms.map(function (r) { return { t: r.t, sup: !!r.sup, av: r.av || 0, ap: r.ap || 0, avOn: !!r.avOn, apOn: !!r.apOn, occ: (r.occ || []).filter(function (i) { return i < n(); }) }; });
+      if (d.rooms && d.rooms.length) st.rooms = d.rooms.map(function (r) { return { t: r.t, sup: !!r.sup, av: r.avOn === false ? 0 : r.av || 0, ap: r.apOn === false ? 0 : r.ap || 0, occ: (r.occ || []).filter(function (i) { return i < n(); }) }; });
       st.teams = d.teams || {};
       $("#r-mail", box).value = d.mail || ""; $("#r-msg", box).value = d.msg || "";
       render();
@@ -666,18 +666,18 @@
               '<small class="why">' + (dis ? "🚫 " : "👥 ") + esc(t("room_for")(capa(ty))) + "</small></label>";
           }).join(""); })() + "</div>" +
           '<label class="sup-opt"><input type="checkbox" data-sup="1"' + (r.sup ? " checked" : "") + '> <span><b>⭐ ' + esc(t("sup_opt")) + " +" + money(supPrix()) + t("sup_pn") + "</b><small>" + esc(t("sup_res")) + "</small></span></label>" +
-          ["av", "ap"].map(function (k) {
-            var on = r[k + "On"], lab = k === "av" ? t("early") : t("late"), d = k === "av" ? rArr(r) : rDep(r);
-            var opts = ""; for (var j = 0; j <= 10; j++) opts += '<option value="' + j + '"' + ((+r[k] || 0) === j ? " selected" : "") + ">" + j + "</option>";
-            return '<div class="sup-opt xn' + (on ? " on" : "") + '"><label><input type="checkbox" data-xon="' + k + '"' + (on ? " checked" : "") + '> <span><b>🕐 ' + esc(lab) + "</b><small>" + esc(t("sup_res")) + "</small></span></label>" +
-              (on ? '<div class="xn-sel"><label>' + esc(t("nb_more")) + ' <select data-xn="' + k + '">' + opts + "</select></label>" + ((+r[k] || 0) ? ' <span class="xn-date">→ ' + esc(k === "av" ? t("arr_on") : t("dep_on")) + " <b>" + esc(dayLabel(d)) + "</b></span>" : "") + "</div>" : "") + "</div>";
-          }).join("") +
+          (function () {
+            var x = rExtra(r), xp = 0, fx = fo(r.t); if (x) xp = (perPersonR(r) - (perPerson(r.t) || 0)) * r.occ.length + (r.sup ? supPrix() * x : 0);
+            return '<div class="r-dates"><span class="rd-l">📅 ' + esc(t("r_dates")) + '</span><label>' + esc(t("r_arr")) + ' <input type="date" data-rd="av" value="' + rArr(r) + '" max="' + st.arr + '"></label><label>' + esc(t("r_dep")) + ' <input type="date" data-rd="ap" value="' + rDep(r) + '" min="' + st.dep + '"></label></div>' +
+              (x ? '<p class="rd-x">🕐 ' + [rAv(r) ? t("n_before")(rAv(r)) : "", rAp(r) ? t("n_after")(rAp(r)) : ""].filter(Boolean).join(", ") + (r.occ.length ? " · +" + money(xp) + (extraUnknownR(r) && !(fx && Number(fx.prix_nuit_sup)) ? " + " + t("extra_tc") : "") : "") + " <small>(" + esc(t("sup_res")) + ")</small></p>" : "");
+          })() +
           '<div class="who">' + N.map(function (nm, i) {
             var ail = placed[i] !== undefined && placed[i] !== ri;
             return '<label class="chip' + (ail ? " ailleurs" : "") + '"' + (ail ? ' title="' + esc(t("in_room")(placed[i] + 1)) + '"' : "") + '><input type="checkbox" value="' + i + '"' + (r.occ.indexOf(i) >= 0 ? " checked" : "") + "> " + esc(nm) + (ail ? " <small>(" + t("ch") + " " + (placed[i] + 1) + ")</small>" : "") + "</label>";
           }).join("") + "</div>" +
           (N.some(function (_, i) { return placed[i] !== undefined && placed[i] !== ri; }) ? '<p class="hint grey-note">' + t("greyed") + "</p>" : "") +
-          (over ? '<div class="warn">' + t("too_many") + "</div>" : "") + (!r.occ.length ? '<p class="hint">' + t("empty_room") + "</p>" : "") + "</div>";
+          (over ? '<div class="warn">' + t("too_many") + "</div>" : "") + (!r.occ.length ? '<p class="hint">' + t("empty_room") + "</p>" : "") +
+          (r.occ.length && perPersonR(r) != null ? '<div class="r-total">' + esc(t("room_total")) + " <b>" + money(perPersonR(r) * r.occ.length + supRoom(r)) + (extraUnknownR(r) ? " +" : "") + "</b></div>" : "") + "</div>";
       }).join("");
       var free = N.filter(function (_, i) { return placed[i] === undefined; });
       $("#r-rcount", box).innerHTML = free.length ? '<div class="rcount">⚠️ ' + t("unroomed")(free.length) + "</div>" : '<div class="rcount ok">' + t("all_placed") + "</div>";
@@ -735,9 +735,9 @@
     // Option chambre supérieure : supplément par chambre et par nuit, réglable dans Admin › Réglages (40 € par défaut)
     function supPrix() { var v = Number(cfg.sup_prix); return isNaN(v) || cfg.sup_prix === "" || cfg.sup_prix == null ? 40 : v; }
     function supNuits() { return st.arr && st.dep ? nights(st.arr, st.dep) : 0; }
-    // Arrivée anticipée / départ tardif propres à une chambre (0 à 10 nuits), au tarif « nuit en plus » de l'admin
-    function rAv(r) { return r.avOn ? Math.max(0, Math.min(10, +r.av || 0)) : 0; }
-    function rAp(r) { return r.apOn ? Math.max(0, Math.min(10, +r.ap || 0)) : 0; }
+    // Dates propres à une chambre (arrivée plus tôt / départ plus tard que le groupe), au tarif « nuit en plus » de l'admin
+    function rAv(r) { return Math.max(0, Math.min(60, +r.av || 0)); }
+    function rAp(r) { return Math.max(0, Math.min(60, +r.ap || 0)); }
     function rExtra(r) { return rAv(r) + rAp(r); }
     function rArr(r) { return addDays(st.arr, -rAv(r)); }
     function rDep(r) { return addDays(st.dep, rAp(r)); }
@@ -796,9 +796,12 @@
     };
     $("#r-rooms", box).onchange = function (e) {
       var b = e.target.closest(".box"); var r = st.rooms[+b.dataset.r];
-      if (e.target.dataset.sup) { r.sup = e.target.checked; renderTicket(); sauver(); return; }
-      if (e.target.dataset.xon) { var k = e.target.dataset.xon; r[k + "On"] = e.target.checked; if (e.target.checked && !(+r[k])) r[k] = 1; if (!e.target.checked) r[k] = 0; renderRooms(); renderTicket(); sauver(); return; }
-      if (e.target.dataset.xn) { r[e.target.dataset.xn] = +e.target.value; renderRooms(); renderTicket(); sauver(); return; }
+      if (e.target.dataset.sup) { r.sup = e.target.checked; renderRooms(); renderTicket(); sauver(); return; }
+      if (e.target.dataset.rd) {
+        var v = e.target.value, k = e.target.dataset.rd;
+        r[k] = !v ? 0 : k === "av" ? Math.max(0, nights(v, st.arr)) : Math.max(0, nights(st.dep, v));
+        renderRooms(); renderTicket(); sauver(); return;
+      }
       if (e.target.type === "radio") r.t = e.target.value;
       else {
         var i = +e.target.value;
@@ -964,7 +967,7 @@
       renderDates();
       var P = (E.voyageurs || []).map(function (p) { return { nom: p.nom || "", prenom: p.prenom || "", tel: p.tel || "", email: p.email || "", adresse: p.adresse || "" }; });
       if (P.length) { $("#r-nb", box).value = P.length; st.people = P; syncPeople(); }
-      if (E.chambres && E.chambres.length) st.rooms = E.chambres.map(function (r) { return { t: r.type, occ: (r.occ || []).slice(), sup: !!r.sup, av: +r.av || 0, ap: +r.ap || 0, avOn: +r.av > 0, apOn: +r.ap > 0 }; });
+      if (E.chambres && E.chambres.length) st.rooms = E.chambres.map(function (r) { return { t: r.type, occ: (r.occ || []).slice(), sup: !!r.sup, av: +r.av || 0, ap: +r.ap || 0 }; });
       st.teams = {};
       (E.equipes || []).forEach(function (e) {
         var v = function (x) { return x == null || x === "" ? "" : typeof x === "string" ? "~" + x : String(x); };

@@ -444,10 +444,12 @@ body:has(.apercu-bar){padding-bottom:60px}
 .resa .sup-opt b{display:block}.resa .sup-opt small{display:block;opacity:.75;font-size:.85rem}
 .resa .sup-opt:has(input:checked){border-style:solid;background:#fff2c2}
 
-/* Arrivée anticipée / départ tardif par chambre */
-.resa .sup-opt.xn{display:block;border-color:#9bb3d6;background:#f3f7fd;cursor:default}
-.resa .sup-opt.xn>label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.resa .sup-opt.xn.on{border-style:solid;background:#e6eefb}
-.resa .xn-sel{margin:8px 0 0 28px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.95rem}
-.resa .xn-sel select{width:auto;min-width:64px;padding:4px 8px;margin-left:4px}
-.resa .xn-date b{color:#0b2a5b}
+/* Dates propres à chaque chambre + total de la chambre */
+.resa .r-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 4px;font-size:.95rem}
+.resa .r-dates .rd-l{font-weight:600}
+.resa .r-dates label{display:inline-flex;align-items:center;gap:6px;margin:0}
+.resa .r-dates input{width:auto;padding:5px 8px;margin:0}
+.resa .rd-x{margin:2px 0 6px;font-size:.88rem;color:#0b2a5b}
+.resa .rd-x small{opacity:.7}
+.resa .r-total{text-align:right;margin-top:10px;font-size:.95rem}
+.resa .r-total b{font-size:1.1rem;color:#0b2a5b}
