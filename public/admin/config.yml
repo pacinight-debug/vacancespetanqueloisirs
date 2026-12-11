@@ -730,6 +730,182 @@ collections:
       label: Texte du bouton en anglais
       widget: string
       required: false
+  - name: infos-pratiques
+    label: Page Informations pratiques
+    file: public/data/pages/infos-pratiques.json
+    fields:
+    - name: titre_fr
+      label: Grand titre
+      widget: string
+    - name: titre_en
+      label: Grand titre en anglais
+      widget: string
+      required: false
+    - name: sous_titre_fr
+      label: Sous-titre (en écriture manuscrite)
+      widget: string
+      required: false
+    - name: sous_titre_en
+      label: Sous-titre en anglais
+      widget: string
+      required: false
+    - name: chapeau_fr
+      label: Texte d'introduction
+      widget: markdown
+      required: false
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+    - name: chapeau_en
+      label: Texte d'introduction en anglais
+      widget: markdown
+      required: false
+      buttons: *id001
+      editor_components: *id002
+      modes: *id003
+    - name: sections
+      label: Rubriques de la page
+      label_singular: rubrique
+      widget: list
+      summary: '{{fields.titre_fr}}'
+      fields:
+      - name: titre_fr
+        label: Titre
+        widget: string
+        required: false
+      - name: titre_en
+        label: Titre en anglais
+        widget: string
+        required: false
+      - name: texte_fr
+        label: Texte
+        widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+      - name: texte_en
+        label: Texte en anglais
+        widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+      - name: photos
+        label: Photos (0 à 3)
+        label_singular: photo
+        widget: list
+        required: false
+        summary: '{{fields.alt_fr}}'
+        fields:
+        - name: image
+          label: Photo
+          widget: image
+        - name: alt_fr
+          label: Description de la photo (pour Google et les malvoyants)
+          widget: string
+          required: false
+        - name: alt_en
+          label: Description en anglais
+          widget: string
+          required: false
+    - name: faq_titre_fr
+      label: Titre des questions fréquentes
+      widget: string
+      required: false
+    - name: faq_titre_en
+      label: Titre des questions fréquentes en anglais
+      widget: string
+      required: false
+    - name: faq_photo
+      label: Photo à côté des questions
+      widget: image
+      required: false
+    - name: faq_photo_alt_fr
+      label: Description de cette photo
+      widget: string
+      required: false
+    - name: faq_photo_alt_en
+      label: Description en anglais
+      widget: string
+      required: false
+    - name: faq
+      label: Questions fréquentes
+      label_singular: question
+      widget: list
+      required: false
+      summary: '{{fields.question_fr}}'
+      fields:
+      - name: question_fr
+        label: Question
+        widget: string
+      - name: question_en
+        label: Question en anglais
+        widget: string
+        required: false
+      - name: reponse_fr
+        label: Réponse
+        widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+      - name: reponse_en
+        label: Réponse en anglais
+        widget: markdown
+        required: false
+        buttons: *id001
+        editor_components: *id002
+        modes: *id003
+    - name: liens_titre_fr
+      label: Titre des liens utiles
+      widget: string
+      required: false
+    - name: liens_titre_en
+      label: Titre des liens utiles en anglais
+      widget: string
+      required: false
+    - name: liens
+      label: Liens utiles
+      label_singular: lien
+      widget: list
+      required: false
+      summary: '{{fields.texte_fr}}'
+      fields:
+      - name: texte_fr
+        label: Texte du lien
+        widget: string
+      - name: texte_en
+        label: Texte du lien en anglais
+        widget: string
+        required: false
+      - name: url
+        label: Adresse (https://…)
+        widget: string
+    - name: cta_titre_fr
+      label: Titre du bandeau final
+      widget: string
+      required: false
+    - name: cta_titre_en
+      label: Titre du bandeau final en anglais
+      widget: string
+      required: false
+    - name: cta_texte_fr
+      label: Phrase du bandeau final
+      widget: string
+      required: false
+    - name: cta_texte_en
+      label: Phrase du bandeau final en anglais
+      widget: string
+      required: false
+    - name: slogan_fr
+      label: Slogan (écriture manuscrite)
+      widget: string
+      required: false
+    - name: slogan_en
+      label: Slogan en anglais
+      widget: string
+      required: false
 - name: reglages
   label: ⚙️ Réglages
   description: Contact, chèques, conditions et types de chambre.

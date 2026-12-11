@@ -1040,6 +1040,39 @@
     }).catch(function () {});
   }
 
+  /* ---------- Page Informations pratiques ---------- */
+  function renderInfos() {
+    getJSON("/data/pages/infos-pratiques.json").then(function (d) {
+      if (!d) return;
+      if (L(d, "titre")) { $("#ip-titre").innerHTML = pet(esc(L(d, "titre"))); document.title = L(d, "titre") + " | Vacances Pétanque Loisirs"; }
+      $("#ip-sous").textContent = L(d, "sous_titre") || ""; $("#ip-chapeau").innerHTML = md(L(d, "chapeau"));
+      var secs = (d.sections || []).filter(function (x) { return L(x, "titre") || L(x, "texte"); }), k = 0;
+      var phHTML = function (ph, i) { return ph.length ? '<div class="h-ph">' + ph.map(function (p, n) { return '<button type="button" data-s="' + i + '" data-k="' + n + '"><img src="' + esc(p.image) + '" alt="' + esc(L(p, "alt")) + '" loading="lazy"></button>'; }).join("") + "</div>" : ""; };
+      var html = secs.map(function (x, i) {
+        var ph = (x.photos || []).filter(function (p) { return p && p.image; });
+        return '<section class="h-sec' + (k++ % 2 ? " alt" : "") + '"><div class="container h-row n' + Math.min(ph.length, 3) + (ph.length ? "" : " solo") + '">' +
+          '<div class="h-txt">' + (L(x, "titre") ? "<h2>" + pet(esc(L(x, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(x, "texte")) + "</div></div>" + phHTML(ph, i) + "</div></section>";
+      }).join("");
+      var faq = (d.faq || []).filter(function (q) { return L(q, "question"); });
+      if (faq.length) html += '<section class="h-sec' + (k++ % 2 ? " alt" : "") + '"><div class="container h-row ' + (d.faq_photo ? "n1 ip-faqrow" : "solo") + '"><div class="h-txt"><h2>' + pet(esc(L(d, "faq_titre") || "FAQ")) + '</h2><div class="ip-faq">' +
+        faq.map(function (q) { return "<details><summary>" + esc(L(q, "question")) + '</summary><div class="md">' + md(L(q, "reponse")) + "</div></details>"; }).join("") + "</div></div>" +
+        (d.faq_photo ? '<div class="h-ph"><button type="button" data-faq="1"><img src="' + esc(d.faq_photo) + '" alt="' + esc(L(d, "faq_photo_alt")) + '" loading="lazy"></button></div>' : "") + "</div></section>";
+      var liens = (d.liens || []).filter(function (l) { return l && l.url; });
+      if (liens.length) html += '<section class="h-sec' + (k++ % 2 ? " alt" : "") + '"><div class="container"><h2 class="ip-h2">' + esc(L(d, "liens_titre") || "") + '</h2><ul class="ip-liens">' +
+        liens.map(function (l) { return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">🔗 ' + esc(L(l, "texte") || l.url) + "</a></li>"; }).join("") + "</ul></div></section>";
+      html += '<section class="h-cta"><div class="container"><h2>' + pet(esc(L(d, "cta_titre") || "")) + "</h2>" + (L(d, "cta_texte") ? '<p class="ip-ctatxt">' + esc(L(d, "cta_texte")) + "</p>" : "") +
+        (L(d, "slogan") ? '<p class="script">' + esc(L(d, "slogan")) + "</p>" : "") +
+        '<div class="ip-btns center"><a class="btn btn-yellow" href="/#sejours">' + esc(t("nav_sejours")) + ' ›</a><a class="btn btn-ghost" href="/contact">' + esc(t("nav_contactpage")) + "</a></div></div></section>";
+      $("#ip-sections").innerHTML = html;
+      $("#ip-sections").onclick = function (e) {
+        var b = e.target.closest("[data-s],[data-faq]"); if (!b) return;
+        var list = b.dataset.faq ? [{ image: d.faq_photo, legende_fr: d.faq_photo_alt_fr, legende_en: d.faq_photo_alt_en }]
+          : (secs[+b.dataset.s].photos || []).filter(function (p) { return p && p.image; }).map(function (p) { return { image: p.image, legende_fr: p.alt_fr, legende_en: p.alt_en }; });
+        openGallery({ photos: list }); closeGallery(); showBig(b.dataset.faq ? 0 : +b.dataset.k);
+      };
+    }).catch(function () {});
+  }
+
   /* ---------- Pages modifiables (contact, mentions légales, confidentialité) ---------- */
   function renderPage(box) {
     var name = box.getAttribute("data-page");
@@ -1065,6 +1098,7 @@
   if (pageBox) renderPage(pageBox);
   footerSocials();
   if (document.getElementById("hotel-page")) renderHotel();
+  if (document.getElementById("infos-page")) renderInfos();
   document.querySelectorAll('.nav a[href="' + location.pathname + '"]').forEach(function (a) { if (location.pathname !== "/") a.classList.add("active"); });
   // Statistiques anonymes : un signal quand la page est restée affichée 2 secondes (les robots ne le font pas)
   (function () {

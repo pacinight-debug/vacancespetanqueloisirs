@@ -1,0 +1,159 @@
+{
+  "titre_fr": "Informations pratiques",
+  "titre_en": "Practical information",
+  "sous_titre_fr": "Préparez votre séjour pétanque en Espagne",
+  "sous_titre_en": "Get ready for your petanque holiday in Spain",
+  "chapeau_fr": "Vous envisagez de partir à Santa Susanna avec VPL ? Retrouvez les informations utiles pour préparer votre voyage, choisir votre séjour et organiser votre inscription. Que vous veniez avec votre club, entre amis ou en famille, consultez les conditions du séjour qui vous intéresse.",
+  "chapeau_en": "Thinking of going to Santa Susanna with VPL? Here is the useful information to prepare your trip, choose your holiday and organise your registration. Whether you come with your club, with friends or with family, check the conditions of the holiday you are interested in.",
+  "sections": [
+    {
+      "titre_fr": "Où se déroulent les séjours ?",
+      "titre_en": "Where do the holidays take place?",
+      "texte_fr": "Santa Susanna est une station du littoral méditerranéen du Maresme, en Catalogne, dans la province de Barcelone. Découvrez le cadre du séjour, les terrains et l'hébergement sur notre [page Hôtel](/hotel). Les photos de cette page illustrent le séjour d'octobre 2026.",
+      "texte_en": "Santa Susanna is a resort on the Mediterranean coast of the Maresme, in Catalonia, in the province of Barcelona. Discover the setting, the petanque grounds and the accommodation on our [Hotel page](/hotel). The photos on this page were taken during the October 2026 holiday.",
+      "photos": [
+        {
+          "image": "/assets/img/infos/01-littoral.jpg",
+          "alt_fr": "Plage et littoral de Santa Susanna",
+          "alt_en": "Beach and coastline of Santa Susanna"
+        },
+        {
+          "image": "/assets/img/infos/02-promenade.jpg",
+          "alt_fr": "Allée arborée à Santa Susanna",
+          "alt_en": "Tree-lined path in Santa Susanna"
+        },
+        {
+          "image": "/assets/img/infos/03-cadre-sejour.jpg",
+          "alt_fr": "Vue sur les collines depuis les terrains",
+          "alt_en": "View of the hills from the petanque grounds"
+        }
+      ]
+    },
+    {
+      "titre_fr": "Comment préparer votre trajet ?",
+      "titre_en": "How to plan your journey?",
+      "texte_fr": "Organisez votre déplacement en fonction de votre lieu de départ : voiture, train ou avion, puis correspondances jusqu'à votre hébergement. Vérifiez vos horaires, votre itinéraire et votre point d'arrivée avant de partir. Les frais de transport, transferts et stationnement ne doivent être considérés comme inclus que si la fiche de votre séjour le précise.",
+      "texte_en": "Plan your journey according to where you are travelling from: car, train or plane, then connections to your accommodation. Check your times, your route and your arrival point before leaving. Transport, transfer and parking costs should only be considered included if the page of your holiday says so.",
+      "photos": []
+    },
+    {
+      "titre_fr": "Votre inscription en quatre étapes",
+      "titre_en": "Your registration in four steps",
+      "texte_fr": "1. Choisissez le séjour et consultez son programme, ses conditions et ses tarifs.\n2. Indiquez vos dates, le nombre de voyageurs, le type de chambre souhaité et les informations relatives au concours si nécessaire.\n3. Adressez votre demande de réservation à l'organisateur indiqué sur la fiche.\n4. Attendez la confirmation de disponibilité et les modalités de règlement avant de considérer votre inscription comme définitive.",
+      "texte_en": "1. Choose your holiday and read its programme, conditions and prices.\n2. Enter your dates, the number of travellers, the room type you would like and the tournament details if needed.\n3. Send your booking request to the organiser named on the holiday page.\n4. Wait for confirmation of availability and the payment terms before considering your registration final.",
+      "photos": []
+    },
+    {
+      "titre_fr": "Hébergement et repas",
+      "titre_en": "Accommodation and meals",
+      "texte_fr": "Les formules et occupations de chambre varient selon le séjour. Lorsque la pension complète est indiquée, reportez-vous au programme pour connaître les repas compris. Les éventuelles nuits supplémentaires, options, boissons, taxes et prestations de détente sont à vérifier dans les conditions de l'offre choisie. Retrouvez les informations sur l'établissement sur la [page Hôtel](/hotel).",
+      "texte_en": "Packages and room occupancy vary from one holiday to another. When full board is stated, check the programme to see which meals are included. Any extra nights, options, drinks, taxes and wellness services should be checked in the conditions of the chosen offer. Find out more about the hotel on the [Hotel page](/hotel).",
+      "photos": []
+    },
+    {
+      "titre_fr": "Que prévoir dans votre valise ?",
+      "titre_en": "What to pack?",
+      "texte_fr": "- Votre document d'identité valide et vos documents de réservation.\n- Vos boules, un cochonnet, un mètre et une chamoisine, si vous participez aux concours.\n- Des chaussures adaptées au jeu, une tenue confortable et des vêtements adaptés à la météo.\n- Une gourde, une protection solaire et vos effets personnels.\n- Votre carte européenne d'assurance maladie si vous êtes affilié à un régime qui la délivre, et vos éventuels justificatifs d'assurance.",
+      "texte_en": "- A valid identity document and your booking documents.\n- Your boules, a jack, a measuring tape and a cleaning cloth, if you take part in the tournaments.\n- Shoes suitable for playing, comfortable clothes and clothing suited to the weather.\n- A water bottle, sun protection and your personal belongings.\n- Your European Health Insurance Card if your health scheme issues one, and any insurance documents.",
+      "photos": [
+        {
+          "image": "/assets/img/infos/04-materiel-petanque.jpg",
+          "alt_fr": "Boules et cochonnets sur le terrain pendant une partie",
+          "alt_en": "Boules and jacks on the ground during a game"
+        }
+      ]
+    },
+    {
+      "titre_fr": "Documents de voyage et santé",
+      "titre_en": "Travel documents and health",
+      "texte_fr": "Pour les ressortissants français, une carte nationale d'identité ou un passeport en cours de validité permet d'entrer en Espagne. Pour les autres nationalités, vérifiez les formalités correspondant à votre situation. Consultez [France Diplomatie](https://www.diplomatie.gouv.fr/fr/information-par-pays/espagne/conseils-aux-voyageurs-entree-sejour) avant le départ. Pensez à demander votre carte européenne d'assurance maladie (CEAM) au moins 15 jours avant de partir, si vous êtes assuré en France. Elle facilite la prise en charge des soins nécessaires et imprévus selon les règles locales ; elle ne remplace pas une assurance voyage ou rapatriement. En cas d'urgence en Espagne : **112**.",
+      "texte_en": "French nationals can enter Spain with a valid national identity card or passport. For other nationalities, check the requirements that apply to you. See [France Diplomatie](https://www.diplomatie.gouv.fr/fr/information-par-pays/espagne/conseils-aux-voyageurs-entree-sejour) before leaving. If you are insured in France, remember to apply for your European Health Insurance Card (EHIC) at least 15 days before departure. It makes it easier to get necessary and unforeseen care under local rules; it does not replace travel or repatriation insurance. In an emergency in Spain: **112**.",
+      "photos": []
+    }
+  ],
+  "faq_titre_fr": "Vos questions fréquentes",
+  "faq_titre_en": "Frequently asked questions",
+  "faq_photo": "/assets/img/infos/05-petanque-en-jeu.jpg",
+  "faq_photo_alt_fr": "Joueur accroupi en action sur un terrain de pétanque",
+  "faq_photo_alt_en": "Player crouching in action on a petanque ground",
+  "faq": [
+    {
+      "question_fr": "Puis-je venir sans équipe ?",
+      "question_en": "Can I come without a team?",
+      "reponse_fr": "Les conditions dépendent du format de concours (mêlée tournante, équipes constituées, etc.). Consultez le programme et contactez l'organisateur en cas de doute.",
+      "reponse_en": "It depends on the tournament format (rotating draw, set teams, etc.). Check the programme and contact the organiser if in doubt."
+    },
+    {
+      "question_fr": "Puis-je venir avec un accompagnant qui ne joue pas ?",
+      "question_en": "Can I bring a companion who does not play?",
+      "reponse_fr": "Indiquez-le lors de votre demande afin que l'organisateur vous précise les possibilités et les tarifs applicables.",
+      "reponse_en": "Mention it in your request so that the organiser can tell you the options and applicable prices."
+    },
+    {
+      "question_fr": "Faut-il une licence ou un niveau particulier ?",
+      "question_en": "Do I need a licence or a particular level?",
+      "reponse_fr": "Les conditions de participation sont celles du concours sélectionné. Vérifiez le format, l'âge requis s'il y en a un et les éventuelles formalités sportives.",
+      "reponse_en": "The entry conditions are those of the selected tournament. Check the format, any age requirement and any sporting formalities."
+    },
+    {
+      "question_fr": "Puis-je choisir ma chambre ou prolonger mon séjour ?",
+      "question_en": "Can I choose my room or extend my stay?",
+      "reponse_fr": "Précisez vos besoins dès votre demande. Les options dépendent du séjour, des disponibilités et des conditions confirmées par l'organisateur.",
+      "reponse_en": "State your needs in your request. Options depend on the holiday, availability and the conditions confirmed by the organiser."
+    },
+    {
+      "question_fr": "Comment régler mon séjour ?",
+      "question_en": "How do I pay for my holiday?",
+      "reponse_fr": "Les modalités, échéances et bénéficiaires du règlement figurent dans les documents du séjour. Ne transmettez aucun paiement avant d'avoir vérifié les instructions correspondant à votre réservation.",
+      "reponse_en": "Payment terms, due dates and payees are given in the holiday documents. Do not send any payment before checking the instructions for your booking."
+    },
+    {
+      "question_fr": "Que se passe-t-il si je dois annuler ?",
+      "question_en": "What happens if I have to cancel?",
+      "reponse_fr": "Reportez-vous aux conditions d'annulation propres à votre séjour et contactez l'organisateur dès que possible.",
+      "reponse_en": "Refer to the cancellation conditions of your holiday and contact the organiser as soon as possible."
+    },
+    {
+      "question_fr": "Le trajet et les équipements de l'hôtel sont-ils compris ?",
+      "question_en": "Are the journey and hotel facilities included?",
+      "reponse_fr": "Vérifiez les inclusions et suppléments sur la fiche du séjour : la présence d'un équipement à l'hôtel ne garantit pas que son accès est inclus.",
+      "reponse_en": "Check what is included and the extras on the holiday page: a facility being available at the hotel does not mean access to it is included."
+    },
+    {
+      "question_fr": "J'ai un besoin particulier (mobilité, alimentation, santé) : à qui m'adresser ?",
+      "question_en": "I have a specific need (mobility, diet, health): who should I contact?",
+      "reponse_fr": "Contactez l'organisateur avant l'inscription pour vérifier les possibilités d'accueil, sans communiquer de données médicales inutiles via le formulaire.",
+      "reponse_en": "Contact the organiser before registering to check what can be arranged, without sending unnecessary medical information through the form."
+    }
+  ],
+  "liens_titre_fr": "Liens utiles",
+  "liens_titre_en": "Useful links",
+  "liens": [
+    {
+      "texte_fr": "France Diplomatie — formalités Espagne",
+      "texte_en": "France Diplomatie — entry requirements for Spain",
+      "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/espagne/conseils-aux-voyageurs-entree-sejour"
+    },
+    {
+      "texte_fr": "Assurance Maladie — vacances à l'étranger",
+      "texte_en": "French Health Insurance — holidays abroad",
+      "url": "https://www.ameli.fr/assure/droits-demarches/europe-international/protection-sociale-etranger/vacances-etranger"
+    },
+    {
+      "texte_fr": "Tourisme officiel — Santa Susanna",
+      "texte_en": "Official tourism — Santa Susanna",
+      "url": "https://www.spain.info/fr/destination/santa-susanna/"
+    },
+    {
+      "texte_fr": "Union européenne — urgence 112",
+      "texte_en": "European Union — 112 emergency number",
+      "url": "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/"
+    }
+  ],
+  "cta_titre_fr": "Une question avant de partir ?",
+  "cta_titre_en": "A question before you go?",
+  "cta_texte_fr": "Notre équipe est à votre disposition pour vous orienter vers le séjour qui vous correspond. Consultez les séjours ou contactez-nous pour obtenir les précisions nécessaires.",
+  "cta_texte_en": "Our team is here to help you find the holiday that suits you. Browse the holidays or contact us for any details you need.",
+  "slogan_fr": "Plus que de la pétanque, des vacances à partager.",
+  "slogan_en": "More than petanque: holidays to share."
+}

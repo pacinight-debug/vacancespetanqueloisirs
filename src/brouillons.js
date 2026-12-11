@@ -12,6 +12,7 @@ export const FICHIERS = {
   "pages/mentions": { data: "/data/pages/mentions.json", nom: "Mentions légales", page: "/mentions-legales" },
   "pages/confidentialite": { data: "/data/pages/confidentialite.json", nom: "Confidentialité", page: "/confidentialite" },
   "pages/hotel": { data: "/data/pages/hotel.json", nom: "Page Hôtel Don Angel", page: "/hotel" },
+  "pages/infos-pratiques": { data: "/data/pages/infos-pratiques.json", nom: "Page Informations pratiques", page: "/informations-pratiques" },
   "reglages/reglages": { data: "/data/reglages.json", nom: "Réglages (contact, paiement)", page: "/#sejours" },
   "reglages/chambres": { data: "/data/chambres.json", nom: "Types de chambre", page: "/#sejours" },
 };

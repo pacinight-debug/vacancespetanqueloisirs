@@ -453,3 +453,28 @@ body:has(.apercu-bar){padding-bottom:60px}
 .resa .rd-x small{opacity:.7}
 .resa .r-total{text-align:right;margin-top:10px;font-size:.95rem}
 .resa .r-total b{font-size:1.1rem;color:#0b2a5b}
+
+/* Page Informations pratiques */
+.ip-head{padding:46px 0 34px;background:linear-gradient(180deg,#fff,var(--cream,#f7f1e6))}
+.ip-head h1{color:var(--navy);font-size:clamp(1.9rem,4.2vw,2.8rem);margin:0 0 6px}
+.ip-sous{font-family:"Kaushan Script",cursive;color:#c8961a;font-size:1.35rem;margin:0 0 14px}
+.ip-chapeau{font-size:1.1rem;line-height:1.7;max-width:820px}
+.ip-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.ip-btns.center{justify-content:center}
+.h-row.solo{grid-template-columns:1fr;max-width:860px}
+.infos-page .h-txt .md ol,.infos-page .h-txt .md ul{padding-left:22px;line-height:1.7}
+.infos-page .h-txt .md li{margin:4px 0}
+.ip-faq details{background:#fff;border:1px solid #e6dcc8;border-radius:12px;margin:0 0 10px;padding:0 16px}
+.h-sec.alt .ip-faq details{background:var(--cream,#f7f1e6)}
+.ip-faq summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--navy);list-style:none;position:relative;padding-right:26px}
+.ip-faq summary::-webkit-details-marker{display:none}
+.ip-faq summary::after{content:"+";position:absolute;right:0;top:10px;font-size:1.4rem;color:#c8961a}
+.ip-faq details[open] summary::after{content:"–"}
+.ip-faq details .md{padding:0 0 14px;line-height:1.6}
+.ip-faqrow{align-items:start}
+.ip-h2{color:var(--navy);margin:0 0 12px;font-size:clamp(1.4rem,2.6vw,2rem)}
+.ip-liens{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.ip-liens a{display:block;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e6dcc8;text-decoration:none;color:var(--navy);font-weight:600}
+.ip-liens a:hover{border-color:#c8961a}
+.ip-ctatxt{max-width:700px;margin:0 auto 10px;opacity:.95}
+.h-cta .btn-ghost{background:transparent;border:2px solid #fff;color:#fff}
+.ip-btns .btn-blue{background:var(--navy,#0b2a5b);color:#fff}
