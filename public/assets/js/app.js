@@ -1115,6 +1115,8 @@
     .then(function (res) {
       var all = visibleSejours(res[0].sejours), cfg = res[1] || {};
       var id = params.get("id");
+      // Sur la page d'un séjour, le bouton « Réserver » du menu ouvre le bulletin avec ce séjour déjà choisi
+      if (detailEl && id) document.querySelectorAll('.nav a[href="/reserver"]').forEach(function (a) { a.href = "/reserver?sejour=" + encodeURIComponent(id); });
       if (isHome) renderHome(res[3], res[4], res[5]);
       // Le contenu de l'accueil arrive après le premier saut vers l'ancre : on se recale dessus
       if (isHome && location.hash.length > 1) { var cible = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (cible) setTimeout(function () { cible.scrollIntoView(); }, 60); }

@@ -23,10 +23,6 @@ export default {
     }
     // Brouillons de l'admin et aperçu du site avec les modifications non publiées (session admin obligatoire)
     if (url.pathname === "/api/brouillon" || url.pathname === "/api/brouillons" || url.pathname === "/api/apercu") return brouillons(request, env, url);
-    // Page « Réserver » en aperçu : visible seulement avec la session admin, tant qu'elle n'est pas validée
-    if (/^\/reserver(\.html|\/)?$/.test(url.pathname) && !(await readSession(request, env))) {
-      return new Response(null, { status: 302, headers: { Location: "/#sejours", "Cache-Control": "no-store" } });
-    }
     if (url.pathname === "/api/demande" && request.method === "POST") return creerDemande(request, env);
     if (url.pathname.startsWith("/admin/demandes")) {
       return adminDemandes(request, env, url, async (email, password) => {
