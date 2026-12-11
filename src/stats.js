@@ -164,7 +164,7 @@ export async function statsHTML(env, url, sejours) {
   const diag = await lireDiag(env);
   const quand = (r) => r ? new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(r.date)) : "jamais";
   const titres = Object.fromEntries((sejours || []).map((s) => [s.id, s.titre_fr]));
-  const nomP = (k) => k === "/" ? "🏠 Accueil" : k.startsWith("sejour:") ? "📅 " + (titres[k.slice(7)] || k.slice(7) || "Séjour") : k === "/mentions-legales" ? "Mentions légales" : k === "/contact" ? "✉️ Contact" : k === "/confidentialite" ? "Confidentialité" : k === "/hotel" ? "🏨 Hôtel Don Angel" : k;
+  const nomP = (k) => k === "/" ? "🏠 Accueil" : k.startsWith("sejour:") ? "📅 " + (titres[k.slice(7)] || k.slice(7) || "Séjour") : k === "/mentions-legales" ? "Mentions légales" : k === "/contact" ? "✉️ Contact" : k === "/confidentialite" ? "Confidentialité" : k === "/hotel" ? "🏨 Hôtel Don Angel" : k === "/reserver" ? "📝 Page Réserver" : k;
 
   // Courbe : par jour (7 et 30 j), par semaine (90 j), par mois (365 j)
   const m = Object.fromEntries(parJour.map((r) => [r.jour, r]));

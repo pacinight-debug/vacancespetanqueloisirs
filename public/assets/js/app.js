@@ -947,7 +947,12 @@
         .catch(fail);
     });
 
-    if (locked) setSejour(locked); else renderTicket();
+    if (locked) setSejour(locked); else {
+      renderTicket();
+      // Page « Réserver » : /reserver?sejour=ID présélectionne le séjour (il reste modifiable)
+      var pre = params.get("sejour"), ps = pre && open.find(function (s) { return s.id === pre; });
+      if (ps && $("#r-sej", box)) { $("#r-sej", box).value = ps.id; setSejour(ps); }
+    }
     if (ADM && ADM.edit && locked) prefill(ADM.edit);
     function prefill(E) {
       dossier = E.dossier || dossier;
