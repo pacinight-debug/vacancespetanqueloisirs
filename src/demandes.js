@@ -121,6 +121,7 @@ export async function creerDemande(request, env) {
   const nom = (code, en) => { const x = TYPES.find((y) => y.code === code) || {}; return (en && x.nom_en) || x.nom_fr || code; };
   const rooms = (Array.isArray(b.chambres) ? b.chambres : []).slice(0, 20).map((r) => ({
     type: clean(r && r.type, 30), occ: (Array.isArray(r && r.occ) ? r.occ : []).map(Number), sup: !!(r && r.sup),
+    av: Math.max(0, Math.min(10, parseInt(r && r.av, 10) || 0)), ap: Math.max(0, Math.min(10, parseInt(r && r.ap, 10) || 0)),
   }));
   const seen = new Set();
   for (const r of rooms) {
@@ -159,8 +160,13 @@ export async function creerDemande(request, env) {
   // Option chambre supérieure (sous réserve de disponibilité) : supplément par chambre et par nuit, réglable dans Réglages
   const supPrix = cfg.sup_prix === "" || cfg.sup_prix == null || isNaN(Number(cfg.sup_prix)) ? 40 : Number(cfg.sup_prix);
   const nbNuits = Math.max(0, Math.round((Date.parse(b.depart) - Date.parse(b.arrivee)) / 864e5)) || 0;
-  const chambres = rooms.map((r) => ({ type: r.type, nom: nom(r.type), nom_en: nom(r.type, true), occ: r.occ, prix: tf.prix(r.type), inconnu: tf.inconnu(r.type),
-    ...(r.sup ? { sup: true, sup_nuits: nbNuits, sup_prix: supPrix, sup_montant: supPrix * nbNuits } : {}) }));
+  // Arrivée anticipée / départ tardif d'une chambre : nuits en plus au tarif « nuit sup. » de la formule
+  const chambres = rooms.map((r) => {
+    const x = r.av + r.ap, f = tf.fo(r.type), ns = Number(f && f.prix_nuit_sup) || 0;
+    return { type: r.type, nom: nom(r.type), nom_en: nom(r.type, true), occ: r.occ, prix: tf.prix(r.type) + x * ns, inconnu: tf.inconnu(r.type) || (x > 0 && !ns),
+      ...(x ? { av: r.av, ap: r.ap, arrivee: addDays(b.arrivee, -r.av), depart: addDays(b.depart, r.ap) } : {}),
+      ...(r.sup ? { sup: true, sup_nuits: nbNuits + x, sup_prix: supPrix, sup_montant: supPrix * (nbNuits + x) } : {}) };
+  });
   const total = chambres.reduce((a, r) => a + r.prix * r.occ.length + (r.sup_montant || 0), 0);
   const totalNote = chambres.some((r) => r.inconnu) ? "nuits supplémentaires à confirmer" : "";
   const ordre = s.cheque_ordre || cfg.cheque_ordre || "VPL";
@@ -254,7 +260,7 @@ export function resume(row, en = false) {
   const det = JSON.parse(row.detail || "null");
   const who = (i) => { if (typeof i === "string") return i; const p = voy[i] || {}; return `${p.prenom || ""} ${(p.nom || "").toUpperCase()}`.trim(); };
   const voyageurs = voy.map((p, i) => `${en ? "Traveller" : "Voyageur"} ${i + 1} : ${p.prenom} ${String(p.nom || "").toUpperCase()}${p.tel ? " — " + p.tel : ""}${p.email ? " — " + p.email : ""}${p.adresse ? " — " + p.adresse : ""}`);
-  const chambres = det ? det.chambres.map((r, i) => `${en ? "Room" : "Chambre"} ${i + 1} (${en ? r.nom_en || r.nom : r.nom}, ${eur(r.prix)} / pers.${r.inconnu ? (en ? " + extra nights tbc" : " + nuits à confirmer") : ""}${r.sup ? (en ? ` + superior room option ${r.sup_nuits} × ${eur(r.sup_prix)} = ${eur(r.sup_montant)}, subject to availability` : ` + option chambre supérieure ${r.sup_nuits} × ${eur(r.sup_prix)} = ${eur(r.sup_montant)}, sous réserve de disponibilité`) : ""}) : ${r.occ.map(who).join(", ")}`) : [];
+  const chambres = det ? det.chambres.map((r, i) => `${en ? "Room" : "Chambre"} ${i + 1} (${en ? r.nom_en || r.nom : r.nom}, ${eur(r.prix)} / pers.${r.av ? (en ? `, early arrival on ${fr(r.arrivee)} (+${r.av} night${r.av > 1 ? "s" : ""})` : `, arrivée anticipée le ${fr(r.arrivee)} (+${r.av} nuit${r.av > 1 ? "s" : ""})`) : ""}${r.ap ? (en ? `, late departure on ${fr(r.depart)} (+${r.ap} night${r.ap > 1 ? "s" : ""})` : `, départ tardif le ${fr(r.depart)} (+${r.ap} nuit${r.ap > 1 ? "s" : ""})`) : ""}${r.inconnu ? (en ? " + extra nights tbc" : " + nuits à confirmer") : ""}${r.sup ? (en ? ` + superior room option ${r.sup_nuits} × ${eur(r.sup_prix)} = ${eur(r.sup_montant)}, subject to availability` : ` + option chambre supérieure ${r.sup_nuits} × ${eur(r.sup_prix)} = ${eur(r.sup_montant)}, sous réserve de disponibilité`) : ""}) : ${r.occ.map(who).join(", ")}`) : [];
   const cnt = {};
   const equipes = det ? det.equipes.map((e) => { cnt[e.tableau] = (cnt[e.tableau] || 0) + 1; return `${en ? e.libelle_en : e.libelle} — ${en ? "team" : "équipe"} ${cnt[e.tableau]} : ${e.joueurs.map(who).join(", ")}${e.remplacant != null ? ` (${en ? "substitute" : "remplaçant"} : ${who(e.remplacant)})` : ""}`; }) : [];
   return { voy, det, voyageurs, chambres, equipes };
@@ -516,7 +522,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=34"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=35"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
