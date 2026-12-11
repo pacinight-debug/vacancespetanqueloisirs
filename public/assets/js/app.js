@@ -575,6 +575,7 @@
       if (ADM || !st.s || enAttente) return;
       clearTimeout(tSauv);
       tSauv = setTimeout(function () {
+        if (enAttente) return; // une saisie précédente attend « Reprendre / Recommencer » : on n'y touche pas
         var rempli = st.people.some(function (p) { return p.nom || p.prenom || p.tel || p.email; }) || st.rooms.some(function (r) { return r.occ.length; }) || $("#r-mail", box).value.trim() || $("#r-msg", box).value.trim();
         try {
           if (!rempli) { localStorage.removeItem(cleSauv()); return; }
@@ -586,7 +587,7 @@
     function proposerReprise() {
       var d = lireSauv(), old = $(".reprise", box); if (old) old.remove();
       if (!d) return;
-      enAttente = true;
+      enAttente = true; clearTimeout(tSauv);
       var bar = document.createElement("div"); bar.className = "reprise";
       var quand = new Date(d.t), jour = quand.toLocaleDateString(LOC(), { day: "numeric", month: "long" }), h = quand.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
       bar.innerHTML = "<span>📝 " + esc(t("resume_q")(jour, h)) + '</span><span class="btns"><button type="button" class="b1" data-rep="1">' + t("resume_yes") + '</button><button type="button" class="b2" data-rep="0">' + t("resume_no") + "</button></span>";
