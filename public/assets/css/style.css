@@ -420,3 +420,4 @@ body:has(.apercu-bar){padding-bottom:60px}
 .grey-note{margin:6px 0 0;font-size:.85rem}
 .rcount{background:#fff1c2;color:#7a5200;border-radius:10px;padding:9px 12px;font-weight:700;margin:0 0 12px}
 .rcount.ok{background:#d5f3dc;color:#11612a}
+@media(max-width:900px){.resa form .ticket{position:static;margin:0 0 16px}}

@@ -471,6 +471,14 @@
       (L(cfg, "mention") ? '<p class="mention">⚠️ ' + esc(L(cfg, "mention")) + "</p>" : "") + "</aside></div>";
 
     var f = $("#resa", box);
+    // Sur téléphone, l'encart « Total estimé » se place juste avant la dernière étape (contact et envoi) pour contrôler avant d'envoyer
+    (function () {
+      var aside = $(".ticket", box), contact = $("#r-mail", box).closest("section"), resaEl = $(".resa", box);
+      if (!aside || !contact || !window.matchMedia) return;
+      var mq = window.matchMedia("(max-width:900px)");
+      function place() { if (mq.matches) { if (aside.nextElementSibling !== contact) contact.parentNode.insertBefore(aside, contact); } else if (aside.parentNode !== resaEl) resaEl.appendChild(aside); }
+      place(); if (mq.addEventListener) mq.addEventListener("change", place); else if (mq.addListener) mq.addListener(place);
+    })();
 
     /* --- calculs --- */
     function durs() { return durees(st.s); }
