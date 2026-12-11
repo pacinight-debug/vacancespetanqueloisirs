@@ -26,7 +26,7 @@
       formule: "Formule", choose_dur: "Formule (durée du séjour) *", from_pp: "à partir de", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
-      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
+      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale (facultatif)",
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs. Vous pouvez changer le type de chambre et indiquer qui dort où : le prix suit.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
@@ -73,7 +73,7 @@
       formule: "Package", choose_dur: "Package (length of stay) *", from_pp: "from", no_after: "No extra night is possible after this holiday.",
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
-      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
+      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address (optional)",
       rooms_hint: "We suggest rooms based on the number of travellers. You can change the room type and say who sleeps where: the price follows.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
@@ -561,8 +561,55 @@
     function setSejour(s) {
       st.s = s; $("#r-steps", box).hidden = !s; if (!s) { renderTicket(); return; }
       st.dur = maxN(); st.arr = s.date_debut; st.dep = endDate(); st.teams = {};
-      renderDates(); syncPeople(); st.rooms = autoRooms(); render();
+      renderDates(); syncPeople(); st.rooms = autoRooms(); render(); proposerReprise();
     }
+
+    /* --- sauvegarde du bulletin dans le navigateur du client (7 jours, effacée à l'envoi) --- */
+    var SAUV_JOURS = 7, enAttente = false, tSauv = null;
+    function cleSauv() { return "vpl_bulletin_" + (st.s ? st.s.id : ""); }
+    function lireSauv() {
+      if (ADM || !st.s) return null;
+      try { var d = JSON.parse(localStorage.getItem(cleSauv()) || "null"); if (!d || Date.now() - d.t > SAUV_JOURS * 864e5) { localStorage.removeItem(cleSauv()); return null; } return d; } catch (e) { return null; }
+    }
+    function sauver() {
+      if (ADM || !st.s || enAttente) return;
+      clearTimeout(tSauv);
+      tSauv = setTimeout(function () {
+        var rempli = st.people.some(function (p) { return p.nom || p.prenom || p.tel || p.email; }) || st.rooms.some(function (r) { return r.occ.length; }) || $("#r-mail", box).value.trim() || $("#r-msg", box).value.trim();
+        try {
+          if (!rempli) { localStorage.removeItem(cleSauv()); return; }
+          localStorage.setItem(cleSauv(), JSON.stringify({ t: Date.now(), dur: st.dur, arr: st.arr, dep: st.dep, people: st.people, rooms: st.rooms, teams: st.teams, mail: $("#r-mail", box).value, msg: $("#r-msg", box).value }));
+        } catch (e) {}
+      }, 300);
+    }
+    function effacerSauv() { clearTimeout(tSauv); try { localStorage.removeItem(cleSauv()); } catch (e) {} }
+    function proposerReprise() {
+      var d = lireSauv(), old = $(".reprise", box); if (old) old.remove();
+      if (!d) return;
+      enAttente = true;
+      var bar = document.createElement("div"); bar.className = "reprise";
+      var quand = new Date(d.t), jour = quand.toLocaleDateString(LOC(), { day: "numeric", month: "long" }), h = quand.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
+      bar.innerHTML = "<span>📝 " + esc(t("resume_q")(jour, h)) + '</span><span class="btns"><button type="button" class="b1" data-rep="1">' + t("resume_yes") + '</button><button type="button" class="b2" data-rep="0">' + t("resume_no") + "</button></span>";
+      var first = $("#resa .step", box); first.parentNode.insertBefore(bar, first);
+      bar.onclick = function (e) {
+        var b = e.target.closest("[data-rep]"); if (!b) return;
+        bar.remove(); enAttente = false;
+        if (b.dataset.rep === "1") reprendre(d); else { effacerSauv(); }
+      };
+    }
+    function reprendre(d) {
+      var ds = durs();
+      if (d.dur && ds.indexOf(d.dur) >= 0) st.dur = d.dur;
+      if (d.arr) st.arr = d.arr; if (d.dep) st.dep = d.dep;
+      renderDates();
+      if (d.people && d.people.length) { $("#r-nb", box).value = d.people.length; st.people = d.people; syncPeople(); }
+      if (d.rooms && d.rooms.length) st.rooms = d.rooms.map(function (r) { return { t: r.t, occ: (r.occ || []).filter(function (i) { return i < n(); }) }; });
+      st.teams = d.teams || {};
+      $("#r-mail", box).value = d.mail || ""; $("#r-msg", box).value = d.msg || "";
+      render();
+    }
+    // Si le client commence à remplir sans répondre, on considère qu'il recommence
+    function finAttente(e) { if (!enAttente || (e.target.closest && e.target.closest(".reprise"))) return; var b = $(".reprise", box); if (b) b.remove(); enAttente = false; }
     function renderDates() {
       var s = st.s, d1 = s.date_debut, end = endDate(), arr = [], dep = [];
       var avant = Math.max(0, Math.min(4, Number(s.nuits_avant) || 0)), apres = Math.max(0, Math.min(4, Number(s.nuits_apres) || 0));
@@ -704,7 +751,7 @@
     }
     function ordre() { return (st.s && st.s.cheque_ordre) || cfg.cheque_ordre || "VPL"; }
     function chequeSteps() { return t("cheque_steps")(esc(ordre()), esc(cfg.cheque_adresse)).map(function (x) { return "<li>" + x + "</li>"; }).join(""); }
-    function render() { fixRoomTypes(); syncNbch(); renderPrices(); renderRooms(); renderTeams(); renderTicket(); renderCheque(); }
+    function render() { fixRoomTypes(); syncNbch(); sauver(); renderPrices(); renderRooms(); renderTeams(); renderTicket(); renderCheque(); }
 
     /* --- événements --- */
     if (!locked) $("#r-sej", box).onchange = function (e) { setSejour(open.find(function (s) { return s.id === e.target.value; }) || null); };
@@ -712,11 +759,14 @@
     $("#r-dur", box).onchange = function (e) { st.dur = Number(e.target.value); st.dep = addDays(st.s.date_debut, st.dur); renderDates(); render(); };
     $("#r-dep", box).onchange = function (e) { st.dep = e.target.value; render(); };
     $("#r-nb", box).oninput = function () { var before = n(); syncPeople(); if (n() !== before) { st.rooms = autoRooms(); } render(); };
-    $("#r-mail", box).oninput = function () { delete this.dataset.auto; };
+    $("#r-mail", box).oninput = function () { delete this.dataset.auto; sauver(); };
+    $("#r-msg", box).addEventListener("input", sauver);
+    ["input", "change"].forEach(function (ev) { f.addEventListener(ev, finAttente, true); });
+    f.addEventListener("click", function (e) { if (e.target.closest("button") && !e.target.closest(".reprise")) finAttente(e); }, true);
     $("#r-people", box).oninput = function (e) {
       var b = e.target.closest(".box"); if (!b) return; st.people[+b.dataset.i][e.target.dataset.k] = e.target.value; e.target.classList.remove("bad");
       if (b.dataset.i === "0" && e.target.dataset.k === "email") { var cm = $("#r-mail", box); if (!cm.value || cm.dataset.auto) { cm.value = e.target.value; cm.dataset.auto = "1"; } }
-      renderRooms(); renderTeams(); renderTicket();
+      renderRooms(); renderTeams(); renderTicket(); sauver();
     };
     $("#r-rooms", box).onchange = function (e) {
       var b = e.target.closest(".box"); var r = st.rooms[+b.dataset.r];
@@ -742,7 +792,7 @@
     };
     $("#r-teams", box).oninput = function (e) {
       var s = e.target; if (!s.classList.contains("t-name")) return; var row = st.teams[s.dataset.t][+s.dataset.row], v = "~" + s.value;
-      if (s.dataset.slot === "r") row.r = v; else row.j[+s.dataset.slot] = v;
+      if (s.dataset.slot === "r") row.r = v; else row.j[+s.dataset.slot] = v; sauver();
     };
     $("#r-teams", box).onclick = function (e) {
       var a = e.target.closest("[data-addt]"), d = e.target.closest("[data-delt]");
@@ -827,7 +877,7 @@
         msg("err", t("err") + '<a style="color:#fff" href="mailto:' + esc(mailContact) + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + esc(mailContact) + "</a>");
         btn.disabled = false; btn.innerHTML = label;
       }
-      function done(num) { if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier)); btn.innerHTML = "✔"; }
+      function done(num) { effacerSauv(); if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier)); btn.innerHTML = "✔"; }
       var demande = {
         dossier: dossier, sejour: st.s.id, arrivee: st.arr, depart: st.dep,
         voyageurs: st.people.map(function (p) { return { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; }),
