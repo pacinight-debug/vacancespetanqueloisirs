@@ -753,6 +753,12 @@ collections:
     - name: cheque_adresse
       label: Adresse d'envoi des chèques
       widget: string
+    - name: sup_prix
+      label: Option chambre supérieure — supplément en € par chambre et par nuit
+      hint: Proposée dans chaque chambre du bulletin, « sous réserve de disponibilité ». Vide = 40 € par nuit.
+      widget: number
+      value_type: int
+      required: false
     - name: mention_fr
       label: Message d'avertissement sous le total
       widget: text
