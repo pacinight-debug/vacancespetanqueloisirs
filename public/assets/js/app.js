@@ -1152,6 +1152,11 @@
       // Sur la page d'un séjour, le bouton « Réserver » du menu ouvre le bulletin avec ce séjour déjà choisi
       if (detailEl && id) document.querySelectorAll('.nav a[href="/reserver"]').forEach(function (a) { a.href = "/reserver?sejour=" + encodeURIComponent(id); });
       if (isHome) renderHome(res[3], res[4], res[5]);
+      // Accueil en anglais : titre et description de l'onglet traduits
+      if (isHome && lang === "en") {
+        document.title = "Vacances Pétanque Loisirs · Petanque holidays in Spain";
+        var md_ = document.querySelector('meta[name="description"]'); if (md_) md_.content = "For 18 years we have been organising friendly petanque holidays in Spain: hotel, tournaments and good spirits. Set up your teams and book online.";
+      }
       // Le contenu de l'accueil arrive après le premier saut vers l'ancre : on se recale dessus
       if (isHome && location.hash.length > 1) { var cible = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (cible) setTimeout(function () { cible.scrollIntoView(); }, 60); }
       if (listEl) renderList(listEl, all);
