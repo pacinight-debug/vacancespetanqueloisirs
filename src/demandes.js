@@ -574,14 +574,29 @@ export async function adminDemandes(request, env, url, checkPassword) {
   const today = new Date().toISOString().slice(0, 10);
   const filters = `<div class="filters"><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.xlsx">⬇ Export Excel de tout</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
 
+  // Doublons possibles : même séjour, demandes non annulées, même e-mail, même téléphone ou même nom du 1er voyageur
+  const cle = (r) => {
+    const p0 = (JSON.parse(r.participants || "[]")[0]) || {};
+    const nomc = `${p0.prenom || ""} ${p0.nom || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+    const tel = String(r.telephone || p0.tel || "").replace(/\D/g, "").slice(-9);
+    return [["e-mail", String(r.email || "").trim().toLowerCase()], ["téléphone", tel.length >= 8 ? tel : ""], ["nom", nomc.length >= 4 ? nomc : ""]];
+  };
+  const doublons = {};
+  const actifs = results.filter((r) => r.statut !== "annulee");
+  for (const r of actifs) for (const o of actifs) {
+    if (o.id === r.id || o.sejour_id !== r.sejour_id) continue;
+    const a = cle(r), c = cle(o), pourquoi = a.filter(([k, v], i) => v && v === c[i][1]).map(([k]) => k);
+    if (pourquoi.length) (doublons[r.id] = doublons[r.id] || []).push({ dossier: o.dossier, pourquoi });
+  }
   const cards = results.map((r) => {
     const parts = JSON.parse(r.participants || "[]");
+    const dbl = (doublons[r.id] || []).map((x) => `<div class="warn dbl">⚠️ Doublon possible avec <b>${esc(x.dossier)}</b> (même ${x.pourquoi.join(", même ")}) : comparez les voyageurs, et si le client a refait sa demande, passez l'ancienne en « Annulée ».</div>`).join("");
     const R = resume(r);
     const lib = (STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1];
     const manuel = r.origine && r.origine !== "Site internet";
     const mailWarn = manuel ? "" : !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}
+<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
