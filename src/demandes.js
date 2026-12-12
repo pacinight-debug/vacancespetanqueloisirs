@@ -478,6 +478,29 @@ export async function adminDemandes(request, env, url, checkPassword) {
   if (!env.DB) return page("Demandes de réservation", `<p class="card warn">La base de données n'est pas encore branchée.</p>`);
   await ensureSchema(env);
 
+  // Bulletin imprimable d'une réservation (bouton « Imprimer » de chaque carte)
+  if (path === "/admin/demandes/imprimer") {
+    const r = await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(parseInt(url.searchParams.get("id"), 10) || 0).first();
+    if (!r) return page("Bulletin", `<p class="card warn">Demande introuvable.</p>`);
+    const { sejours, cfg } = await loadData(env, url.origin).catch(() => ({ sejours: [], cfg: {} }));
+    const s = sejours.find((x) => x.id === r.sejour_id) || {};
+    const list = lignes({ d: r, s }, false);
+    const adr = (cfg && cfg.cheque_adresse) || "";
+    const etapes = ["Imprimez ce bulletin.", `Joignez un chèque à l'ordre de <b>${esc(r.cheque_ordre)}</b>.`, `Inscrivez le numéro de dossier <b>${esc(r.dossier)}</b> au dos du chèque.`, adr ? `Envoyez-le à : <b>${esc(adr)}</b>.` : ""].filter(Boolean);
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.dossier)}</title>
+<style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:0 auto;padding:24px}h1{color:#0b2a5b;margin:0}h2{margin:4px 0 18px;font-size:1.2rem}img.logo{width:90px;float:right}
+.statut{color:#555;font-size:.9rem;margin-bottom:14px}.bar{margin:0 0 18px}.bar button{padding:10px 16px;font-size:1rem;border-radius:8px;border:0;background:#f6c431;font-weight:700;cursor:pointer}
+@media print{.bar{display:none}body{padding:0}}</style></head><body>
+<div class="bar"><button onclick="window.print()">🖨 Imprimer</button> <a href="/admin/demandes">← Retour aux demandes</a></div>
+<img class="logo" src="/assets/img/logo.png" alt=""><h1>Vacances Pétanque Loisirs</h1><h2>Bulletin de réservation</h2>
+<p class="statut">Statut : ${esc((STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1])} · ${r.origine && r.origine !== "Site internet" ? "saisie admin (" + esc(r.origine) + ")" : "reçue"} le ${fr(r.cree_le.slice(0, 10))}</p>
+${tableHTML(list)}
+<h3>Payer par chèque</h3><ol>${etapes.map((x) => `<li>${x}</li>`).join("")}</ol>
+<p style="margin-top:40px">Signature :</p>
+<script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`;
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+
   if (path === "/admin/demandes/maj" && request.method === "POST") {
     const f = await request.formData();
     const id = parseInt(f.get("id"), 10);
@@ -615,6 +638,7 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 <input name="note" placeholder="Note interne (ex : chèque reçu le…)" value="${esc(r.note || "")}" style="flex:1;min-width:180px">
 <button type="submit" name="action" value="maj">Enregistrer</button>
 <a class="btn-mod" href="/admin/demandes/saisie?id=${r.id}">✏️ Modifier</a>
+<a class="btn-mod" href="/admin/demandes/imprimer?id=${r.id}" target="_blank" rel="noopener">🖨 Imprimer</a>
 <button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`];
   });
 
