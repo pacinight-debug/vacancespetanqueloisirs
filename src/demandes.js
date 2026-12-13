@@ -51,13 +51,51 @@ async function ensureSchema(env) {
   await env.DB.prepare(SCHEMA).run();
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN detail TEXT").run(); } catch { /* colonne déjà présente */ }
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN origine TEXT").run(); } catch { /* colonne déjà présente */ }
+  try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN attente INTEGER DEFAULT 0").run(); } catch { /* colonne déjà présente */ }
   schemaOk = true;
 }
 
 async function loadData(env, origin) {
   const get = async (p) => (await env.ASSETS.fetch(new Request(origin + p))).json();
   const [s, r, c] = await Promise.all([get("/data/sejours.json"), get("/data/reglages.json").catch(() => ({})), get("/data/chambres.json").catch(() => ({}))]);
-  return { sejours: s.sejours || [], cfg: r || {}, types: (c && c.types) || [] };
+  return { sejours: await marquerComplets(env, s.sejours || []), cfg: r || {}, types: (c && c.types) || [] };
+}
+
+/* Complet automatique : stock de chambres par type (et version supérieure) saisi dans l'admin.
+   Seules les réservations « Payée » (hors liste d'attente) sont décomptées. Un type plein est grisé dans le formulaire ;
+   quand tous les types listés sont pleins, le séjour passe « Complet » (réservation en liste d'attente) */
+const cleStock = (type, sup) => `${type}|${sup ? 1 : 0}`;
+export async function chambresPayees(env) {
+  if (!env.DB) return {};
+  const q = () => env.DB.prepare("SELECT sejour_id, detail FROM demandes WHERE statut = 'payee' AND COALESCE(attente, 0) = 0").all();
+  try {
+    let res; try { res = await q(); } catch { await ensureSchema(env); res = await q(); } // colonne « attente » pas encore créée
+    const out = {};
+    for (const r of res.results) {
+      const det = JSON.parse(r.detail || "null"); if (!det) continue;
+      const m = (out[r.sejour_id] = out[r.sejour_id] || {});
+      for (const c of det.chambres || []) { const k = cleStock(c.type, c.sup); m[k] = (m[k] || 0) + 1; }
+    }
+    return out;
+  } catch { return {}; }
+}
+export function stockSejour(s, payees) {
+  // Uniquement si l'admin a coché « Gérer le complet automatiquement » sur le séjour
+  const lignes = (s.complet_auto_actif === true && Array.isArray(s.chambres_dispo) ? s.chambres_dispo : []).filter((x) => x && x.chambre && x.nombre !== "" && x.nombre != null && !isNaN(Number(x.nombre)));
+  const pay = payees || {};
+  const pleins = lignes.filter((x) => (pay[cleStock(x.chambre, x.superieure)] || 0) >= Number(x.nombre)).map((x) => cleStock(x.chambre, x.superieure));
+  return { lignes, pleins, toutPlein: lignes.length > 0 && pleins.length === lignes.length };
+}
+export async function marquerComplets(env, sejours) {
+  if (!sejours.some((s) => s.complet_auto_actif === true && Array.isArray(s.chambres_dispo) && s.chambres_dispo.length)) return sejours;
+  const pay = await chambresPayees(env);
+  return sejours.map((s) => {
+    const st = stockSejour(s, pay[s.id]);
+    if (!st.lignes.length) return s;
+    const x = { ...s, pleins: st.pleins };
+    if (st.toutPlein && !s.complet) { x.complet = true; x.complet_auto = true; }
+    return x;
+  });
 }
 
 const TYPES_DEFAUT = [
@@ -104,7 +142,7 @@ export async function creerDemande(request, env) {
   const { sejours, cfg, types } = await loadData(env, origin);
   const TYPES = types.length ? types : TYPES_DEFAUT;
   const today = new Date().toISOString().slice(0, 10);
-  const s = adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && !x.complet && (!x.date_fin || x.date_fin >= today));
+  const s = adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && (!x.date_fin || x.date_fin >= today));
   const tf = s && tarif(s, String(b.arrivee || ""), String(b.depart || ""));
   const email = clean(b.email, 120).toLowerCase();
   const voy = (Array.isArray(b.voyageurs) ? b.voyageurs : []).slice(0, 20).map((p) => ({
@@ -131,6 +169,8 @@ export async function creerDemande(request, env) {
     for (const i of r.occ) { if (!Number.isInteger(i) || i < 0 || i >= n || seen.has(i)) return bad(); seen.add(i); }
   }
   if (seen.size !== n) return bad();
+  // Type de chambre plein (stock de l'admin atteint par les réservations payées) : refusé, sauf en liste d'attente
+  if (!adm && !s.complet && Array.isArray(s.pleins) && rooms.some((r) => s.pleins.includes(`${r.type}|${r.sup ? 1 : 0}`))) return json({ ok: false, error: "plein" }, 400);
 
   // Équipes (facultatives)
   const tabs = TABLEAUX[s.equipes] || [];
@@ -186,13 +226,15 @@ export async function creerDemande(request, env) {
     cheque_ordre: ordre, formule: dureeTxt(tf.dur) + (tf.extra ? ` + ${tf.extra} nuit(s) en plus` : ""), anticipee: tf.before,
     arrivee: b.arrivee, depart: b.depart, personnes: n, chambres: rooms.length, participants: JSON.stringify(voy), email, telephone: voy[0].tel,
     club: "", message: cleanText(b.message), total, total_note: totalNote, langue, ip_hash: ipHash, detail: JSON.stringify(detail),
+    // Séjour complet : la demande du client est enregistrée en liste d'attente (hors totaux et export)
+    attente: !adm && s.complet ? 1 : 0,
   };
   if (adm) {
     const st = String(b.statut || "nouvelle");
     d.statut = STATUTS.some(([k]) => k === st) ? st : "nouvelle";
     d.origine = clean(b.origine, 40) || "Autre";
     d.note = cleanText(b.note, 1000);
-    if (ancien) { d.cree_le = ancien.cree_le; d.ip_hash = ancien.ip_hash; d.langue = ancien.langue || langue; if (d.origine === "Site internet") d.origine = ancien.origine || null; }
+    if (ancien) { d.cree_le = ancien.cree_le; d.ip_hash = ancien.ip_hash; d.langue = ancien.langue || langue; if (d.origine === "Site internet") d.origine = ancien.origine || null; d.attente = ancien.attente ? 1 : 0; }
   }
   const cols = Object.keys(d);
   if (ancien) {
@@ -214,8 +256,8 @@ export async function creerDemande(request, env) {
   // Brevo n'envoie que si « envoi_brevo » est coché dans Réglages (sinon la demande est seulement enregistrée)
   const viaBrevo = cfg.envoi_brevo === true;
   const [okAdmin, okClient] = !viaBrevo ? [false, false] : await Promise.all([
-    sendMail(env, { to, replyTo: email, subject: `Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, ...mailAdmin(ctx) }),
-    sendMail(env, { to: email, replyTo: to, subject: langue === "en" ? `Your booking request ${dossier} — Vacances Pétanque Loisirs` : `Votre demande ${dossier} — Vacances Pétanque Loisirs`, ...mailClient(ctx) }),
+    sendMail(env, { to, replyTo: email, subject: `${d.attente ? "[Liste d'attente] " : ""}Nouvelle demande ${dossier} — ${s.titre_fr} (${n} pers.)`, ...mailAdmin(ctx) }),
+    sendMail(env, { to: email, replyTo: to, subject: langue === "en" ? `${d.attente ? "Waiting list — " : ""}Your booking request ${dossier} — Vacances Pétanque Loisirs` : `${d.attente ? "Liste d'attente — " : ""}Votre demande ${dossier} — Vacances Pétanque Loisirs`, ...mailClient(ctx) }),
   ]);
   await env.DB.prepare("UPDATE demandes SET mail_admin = ?, mail_client = ? WHERE dossier = ?").bind(okAdmin ? 1 : 0, okClient ? 1 : 0, dossier).run();
 
@@ -321,11 +363,12 @@ const P = (t, style = "") => `<p style="margin:0 0 12px;${FONT}font-size:14px;co
 
 function mailAdmin(c) {
   const list = lignes(c, false);
-  const html = shellHTML("Nouvelle demande de réservation",
-    tableHTML(list) +
+  const wl = c.d.attente ? "⏳ Liste d'attente : le séjour est complet. Cette demande n'est pas comptée dans les totaux ; vous pourrez la passer en réservation depuis l'admin." : "";
+  const html = shellHTML(wl ? "Nouvelle demande en liste d'attente" : "Nouvelle demande de réservation",
+    (wl ? P(`<b>${esc(wl)}</b>`, "background:#fff1c2;padding:10px 12px;") : "") + tableHTML(list) +
     P(`Chèque à l'ordre de <b>${esc(c.d.cheque_ordre)}</b>. Répondez à cet e-mail pour écrire directement au client.`, "margin-top:16px;") +
     P(`Toutes les demandes : ${c.origin}/admin/demandes`, `color:${MUTED};`));
-  const text = `NOUVELLE DEMANDE DE RÉSERVATION\n\n${tableText(list)}\n\nChèque à l'ordre de ${c.d.cheque_ordre}.\nRépondez à cet e-mail pour écrire directement au client.\nToutes les demandes : ${c.origin}/admin/demandes\n`;
+  const text = `${wl ? "NOUVELLE DEMANDE EN LISTE D'ATTENTE\n" + wl : "NOUVELLE DEMANDE DE RÉSERVATION"}\n\n${tableText(list)}\n\nChèque à l'ordre de ${c.d.cheque_ordre}.\nRépondez à cet e-mail pour écrire directement au client.\nToutes les demandes : ${c.origin}/admin/demandes\n`;
   return { html, text };
 }
 function mailClient(c) {
@@ -346,13 +389,17 @@ function mailClient(c) {
   const q = en ? "Any question? Simply reply to this email." : "Une question ? Répondez simplement à cet e-mail.";
   const stepsHTML = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${FONT}font-size:14px;">` +
     st.map((x, i) => `<tr><td valign="top" width="28" style="padding:4px 0;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:${NAVY};color:${YEL};font-weight:bold;font-size:12px;">${i + 1}</span></td><td valign="top" style="padding:5px 0 5px 6px;color:#1b2433;">${esc(x)}</td></tr>`).join("") + `</table>`;
-  const html = shellHTML(en ? "Your booking request" : "Votre demande de réservation",
-    P(esc(hello)) + P(esc(intro)) + tableHTML(list) +
+  // Liste d'attente (séjour complet) : message clair, pas d'instructions de paiement
+  const wl = !!c.d.attente;
+  const wlTxt = en ? "You are on the waiting list: this is not a confirmed booking. The organisers will contact you if a place becomes available." : "Vous êtes inscrit en liste d'attente, ce n'est pas une réservation confirmée. L'organisation vous contactera si une place se libère.";
+  const wlBox = wl ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr><td style="background:#fff1c2;border:2px solid ${YEL};padding:12px 14px;${FONT}font-size:14px;font-weight:bold;color:#5a3d00;">⏳ ${esc(wlTxt)}</td></tr></table>` : "";
+  const html = shellHTML(wl ? (en ? "Your waiting list request" : "Votre inscription en liste d'attente") : en ? "Your booking request" : "Votre demande de réservation",
+    P(esc(hello)) + wlBox + P(esc(intro)) + tableHTML(list) +
     (dispo ? P(esc(dispo), `margin-top:10px;font-size:12px;color:${MUTED};`) : "") +
-    `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${payTitle}</h2>` + stepsHTML +
+    (wl ? "" : `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${payTitle}</h2>` + stepsHTML) +
     (mention ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="background:#fff4d1;padding:10px 12px;${FONT}font-size:13px;color:#6b4a00;">${esc(mention)}</td></tr></table>` : "") +
     P(esc(q), "margin-top:16px;") + P("Vacances Pétanque Loisirs", "font-weight:bold;"));
-  const text = `${hello}\n\n${intro}\n\n${tableText(list)}\n\n${dispo ? dispo + "\n\n" : ""}${payTitle.toUpperCase()}\n${st.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${mention ? mention + "\n\n" : ""}${q}\n\nVacances Pétanque Loisirs\nwww.vacancespetanqueloisirs.com\n`;
+  const text = `${hello}\n\n${wl ? "⏳ " + wlTxt + "\n\n" : ""}${intro}\n\n${tableText(list)}\n\n${dispo ? dispo + "\n\n" : ""}${wl ? "" : `${payTitle.toUpperCase()}\n${st.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n`}${mention ? mention + "\n\n" : ""}${q}\n\nVacances Pétanque Loisirs\nwww.vacancespetanqueloisirs.com\n`;
   return { html, text };
 }
 
@@ -415,6 +462,8 @@ details.passes>.inside details.dossier{box-shadow:none;border:1px solid #e6dfcf}
 .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fbar button,.fbar a{padding:6px 12px;border-radius:999px;border:2px solid transparent;font-weight:600;font-size:.9rem;background:#fff;color:#0b2a5b;text-decoration:none;cursor:pointer}
 .fbar .f-nouvelle{background:#fff1c2;color:#7a5200}.fbar .f-contactee{background:#dbe8ff;color:#123d8a}.fbar .f-payee{background:#d5f3dc;color:#11612a}.fbar .f-annulee{background:#eee;color:#555}
 .fbar button.on{border-color:#0b2a5b}.fbar a{border:1px solid #d9dee8}
+.tag.attente{background:#ffe2b8;color:#7a3d00}.tag.complet{background:#fdd;color:#a50e0e}.tag.ch-pay{background:#e7f0ff;color:#123d8a}.tag.ch-pay.plein{background:#fdd;color:#a50e0e}
+button.btn-conf{padding:8px 12px;border-radius:8px;background:#d5f3dc;color:#11612a;font-weight:700;border:0;cursor:pointer}
 .card.dem{border-left:6px solid #ccc}.st-nouvelle{border-left-color:#f6c431!important}.st-contactee{border-left-color:#3b7be0!important}.st-payee{border-left-color:#2e9e4f!important}.st-annulee{border-left-color:#bbb!important;opacity:.85}
 .tag.saisie{background:#ede4ff;color:#4b2a8a}.fbar a.f-add{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
 a.btn-mod{padding:8px 12px;border-radius:8px;background:#dbe8ff;color:#123d8a;font-weight:700;text-decoration:none}
@@ -506,6 +555,7 @@ ${tableHTML(list)}
     const id = parseInt(f.get("id"), 10);
     const ligne = await env.DB.prepare("SELECT sejour_id FROM demandes WHERE id = ?").bind(id).first();
     if (f.get("action") === "supprimer") await env.DB.prepare("DELETE FROM demandes WHERE id = ?").bind(id).run();
+    else if (f.get("action") === "confirmer") await env.DB.prepare("UPDATE demandes SET attente = 0 WHERE id = ?").bind(id).run();
     else {
       const st = String(f.get("statut"));
       if (STATUTS.some(([k]) => k === st)) await env.DB.prepare("UPDATE demandes SET statut = ?, note = ? WHERE id = ?").bind(st, cleanText(f.get("note"), 1000), id).run();
@@ -545,7 +595,7 @@ ${tableHTML(list)}
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=42"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=43"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
@@ -555,7 +605,8 @@ ${tableHTML(list)}
 
   if (path === "/admin/demandes.xlsx" || path === "/admin/demandes.csv" || path === "/admin/demandes/export") {
     const sid = url.searchParams.get("sejour") || "";
-    const { results } = await (sid ? env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? ORDER BY cree_le DESC").bind(sid) : env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC")).all();
+    // Les demandes en liste d'attente ne sont pas exportées (ni comptées) tant qu'elles ne sont pas passées en réservation
+    const { results } = await (sid ? env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? AND COALESCE(attente, 0) = 0 ORDER BY cree_le DESC").bind(sid) : env.DB.prepare("SELECT * FROM demandes WHERE COALESCE(attente, 0) = 0 ORDER BY cree_le DESC")).all();
     const lib = (k) => (STATUTS.find(([x]) => x === k) || ["", k])[1];
     const cols = [
       { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Origine", min: 12 }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
@@ -619,7 +670,7 @@ ${tableHTML(list)}
     const manuel = r.origine && r.origine !== "Site internet";
     const mailWarn = manuel ? "" : !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
+<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}${r.attente ? `<span class="tag attente">⏳ Liste d'attente</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
@@ -637,6 +688,7 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 <select name="statut">${STATUTS.map(([k, l]) => `<option value="${k}"${k === r.statut ? " selected" : ""}>${l}</option>`).join("")}</select>
 <input name="note" placeholder="Note interne (ex : chèque reçu le…)" value="${esc(r.note || "")}" style="flex:1;min-width:180px">
 <button type="submit" name="action" value="maj">Enregistrer</button>
+${r.attente ? `<button type="submit" name="action" value="confirmer" class="btn-conf" onclick="return confirm('Passer la demande ${esc(r.dossier)} de la liste d\'attente en réservation normale ? Elle comptera alors dans les totaux et l\'export.')">✅ Passer en réservation</button>` : ""}
 <a class="btn-mod" href="/admin/demandes/saisie?id=${r.id}">✏️ Modifier</a>
 <a class="btn-mod" href="/admin/demandes/imprimer?id=${r.id}" target="_blank" rel="noopener">🖨 Imprimer</a>
 <button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`];
@@ -644,7 +696,7 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
 
   // Un dossier par séjour (ordre des dates), les séjours terminés rangés dans « Séjours passés »
   const groupes = new Map();
-  for (const s of [...sejours].sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)))) groupes.set(s.id, { id: s.id, titre: s.titre_fr, debut: s.date_debut, fin: s.date_fin, items: [] });
+  for (const s of [...sejours].sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)))) groupes.set(s.id, { id: s.id, titre: s.titre_fr, debut: s.date_debut, fin: s.date_fin, items: [], complet: !!s.complet, auto: !!s.complet_auto, stock: stockSejour(s).lignes });
   for (const [r, html] of cards) {
     if (!groupes.has(r.sejour_id)) groupes.set(r.sejour_id, { id: r.sejour_id, titre: r.sejour_titre + " (séjour retiré du site)", debut: r.arrivee, fin: r.depart, items: [] });
     groupes.get(r.sejour_id).items.push([r, html]);
@@ -653,13 +705,20 @@ ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\
   const ajout = (g) => (connus.has(g.id) ? `<a class="f-add" href="/admin/demandes/saisie?sejour=${encodeURIComponent(g.id)}">➕ Ajouter une réservation</a>` : "");
   const dossier = (g) => {
     const n = {}; let voy = 0;
-    for (const [r] of g.items) { n[r.statut] = (n[r.statut] || 0) + 1; if (r.statut !== "annulee") voy += r.personnes || 0; }
+    let att = 0; const pay = {};
+    for (const [r] of g.items) {
+      if (r.attente) { att++; continue; }
+      n[r.statut] = (n[r.statut] || 0) + 1; if (r.statut !== "annulee") voy += r.personnes || 0;
+      if (r.statut === "payee") { const det = JSON.parse(r.detail || "null"); for (const c of (det && det.chambres) || []) { const k = `${c.type}|${c.sup ? 1 : 0}`; pay[k] = (pay[k] || 0) + 1; } }
+    }
+    const stockTxt = (g.stock || []).map((x) => { const k = `${x.chambre}|${x.superieure ? 1 : 0}`, p = pay[k] || 0, plein = p >= Number(x.nombre); return `<span class="tag ch-pay${plein ? " plein" : ""}" title="Chambres payées / disponibles">🛏️ ${esc(x.chambre)}${x.superieure ? " supérieure" : ""} ${p}/${Number(x.nombre)}${plein ? " complet" : ""}</span>`; }).join(" ");
+    const etat = (g.complet ? `<span class="tag complet">🔴 Complet${g.auto ? " (auto)" : ""}</span> ` : "") + stockTxt + (att ? ` <span class="tag attente">⏳ ${att} en attente</span>` : "");
     const pastilles = STATUTS.filter(([k]) => n[k]).map(([k, l]) => `<span class="tag ${k}" title="${l}">${ICONE[k]} ${n[k]}</span>`).join(" ");
     const bandeau = `<div class="fbar"><button type="button" data-f="" class="on">Toutes (${g.items.length})</button>` +
       STATUTS.map(([k, l]) => `<button type="button" data-f="${k}" class="f-${k}">${ICONE[k]} ${l}s (${n[k] || 0})</button>`).join("") +
       `<a href="/admin/demandes.xlsx?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a>${ajout(g)}</div>`;
     return `<details class="dossier" id="s-${esc(g.id)}"><summary><span class="ico"></span><span class="t"><b>${esc(g.titre)}</b><small>${g.debut ? `${fr(g.debut)} → ${fr(g.fin)}` : ""}</small></span>
-<span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${pastilles}</span></summary>
+<span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${etat} ${pastilles}</span></summary>
 <div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>${ajout(g) ? `<div class="fbar">${ajout(g)}</div>` : ""}`}</div></details>`;
   };
   const tous = [...groupes.values()];

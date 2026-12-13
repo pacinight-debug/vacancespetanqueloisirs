@@ -9,7 +9,7 @@
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 import { brouillons } from "./brouillons.js";
-import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN } from "./demandes.js";
+import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN, marquerComplets } from "./demandes.js";
 import { aCompter, compter, compterAdmin, noter, purgerStats } from "./stats.js";
 import { traduire } from "./traduction.js";
 
@@ -24,6 +24,16 @@ export default {
     // Brouillons de l'admin et aperçu du site avec les modifications non publiées (session admin obligatoire)
     if (url.pathname === "/api/brouillon" || url.pathname === "/api/brouillons" || url.pathname === "/api/apercu") return brouillons(request, env, url);
     if (url.pathname === "/api/demande" && request.method === "POST") return creerDemande(request, env);
+    // Liste des séjours : ajoute « Complet » automatiquement quand toutes les chambres disponibles sont payées
+    if (url.pathname === "/data/sejours.json" && request.method === "GET") {
+      const r = await env.ASSETS.fetch(request);
+      if (!r.ok) return r;
+      try {
+        const data = await r.json();
+        if (Array.isArray(data.sejours)) data.sejours = await marquerComplets(env, data.sejours);
+        return new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" } });
+      } catch { return env.ASSETS.fetch(request); }
+    }
     if (url.pathname.startsWith("/admin/demandes")) {
       return adminDemandes(request, env, url, async (email, password) => {
         const allowed = String(env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);

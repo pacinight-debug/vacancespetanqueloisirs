@@ -7,7 +7,7 @@
     fr: {
       nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver", nav_contactpage: "Contact",
       tagline: "Séjours pétanque • Concours • Convivialité",
-      per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", see_full: "Voir le séjour", full: "Complet",
+      per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", see_full: "Réserver en liste d'attente", full: "Complet", wl_send: "➤ Réserver en liste d'attente", wl_opt: "complet, liste d'attente", full_banner: "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.", wl_form: "Séjour complet : votre demande sera enregistrée en liste d'attente. Ce n'est pas une réservation confirmée.", wl_ok: " Vous êtes inscrit en liste d'attente : l'organisation vous contactera si une place se libère.",
       no_sejour: "Aucun séjour pétanque n'est ouvert à la réservation pour le moment. Revenez bientôt !",
       from_to: function (a, b) { return "Du " + a + " au " + b; },
       days_nights: function (n) { return (n + 1) + " jours / " + n + " nuit" + (n > 1 ? "s" : ""); },
@@ -27,7 +27,7 @@
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
       nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
-      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", r_dates: "Dates :", r_arr: "arrivée", r_dep: "départ", n_before: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " avant"; }, n_after: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " après"; }, room_total: "Total chambre :", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
+      last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_full: "complet pour ce type de chambre", sup_only: "seule la chambre supérieure reste disponible pour ce type", err_full: "Un type de chambre choisi vient d'être complet : merci d'en choisir un autre.", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", r_dates: "Dates :", r_arr: "arrivée", r_dep: "départ", n_before: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " avant"; }, n_after: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " après"; }, room_total: "Total chambre :", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs, ainsi que de créer la composition des chambres.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
       too_many: "Trop de personnes : 3 maximum par chambre. Décochez un voyageur ou ajoutez une chambre.", empty_room: "Cochez les voyageurs qui dorment dans cette chambre.", greyed: "Les noms grisés sont déjà dans une autre chambre (les cocher ici les déplace dans cette chambre).", unroomed: function (n) { return n + " voyageur" + (n > 1 ? "s" : "") + " sans chambre : cochez les noms dans les chambres ci-dessous."; }, in_room: function (n) { return "Déjà dans la chambre " + n; },
@@ -55,7 +55,7 @@
     en: {
       nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book", nav_contactpage: "Contact",
       tagline: "Petanque holidays • Tournaments • Friendship",
-      per_pers: "€/person", base_double: "based on a double room", see: "Book", see_full: "View holiday", full: "Fully booked",
+      per_pers: "€/person", base_double: "based on a double room", see: "Book", see_full: "Join the waiting list", full: "Fully booked", wl_send: "➤ Join the waiting list", wl_opt: "fully booked, waiting list", full_banner: "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.", wl_form: "Fully booked: your request will be recorded on the waiting list. It is not a confirmed booking.", wl_ok: " You are on the waiting list: the organisers will contact you if a place becomes available.",
       no_sejour: "No petanque holiday is open for booking at the moment. Check back soon!",
       from_to: function (a, b) { return a + " to " + b; },
       days_nights: function (n) { return (n + 1) + " days / " + n + " night" + (n > 1 ? "s" : ""); },
@@ -74,7 +74,7 @@
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
       nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
-      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", r_dates: "Dates:", r_arr: "arrival", r_dep: "departure", n_before: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " before"; }, n_after: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " after"; }, room_total: "Room total:", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
+      last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_full: "fully booked for this room type", sup_only: "only the superior room is still available for this type", err_full: "One of the room types you chose is now fully booked: please choose another one.", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", r_dates: "Dates:", r_arr: "arrival", r_dep: "departure", n_before: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " before"; }, n_after: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " after"; }, room_total: "Room total:", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
       rooms_hint: "We suggest rooms based on the number of travellers, and let you set up who shares each room.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
       too_many: "Too many people: 3 maximum per room. Untick a traveller or add a room.", empty_room: "Tick the travellers sleeping in this room.", greyed: "Greyed-out names are already in another room (ticking them here moves them to this room).", unroomed: function (n) { return n + " traveller" + (n > 1 ? "s" : "") + " without a room: tick the names in the rooms below."; }, in_room: function (n) { return "Already in room " + n; },
@@ -398,6 +398,7 @@
     }).join("");
     el.innerHTML = '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
       '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
+      (s.complet ? '<div class="complet-banner">⏳ ' + esc(L(s, "complet_texte") || t("full_banner")) + ' <a href="#reserver">' + esc(t("see_full")) + " ›</a></div>" : "") +
       "<h1>" + pet(esc(L(s, "titre"))) + "</h1>" +
       '<p class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</p>" +
       '<p class="meta">' + (s.organisateur ? "<span>" + t("org") + " <b>" + esc(s.organisateur) + "</b></span>" : "") +
@@ -411,6 +412,10 @@
       (rows ? "<h2>" + t("prices") + '</h2><div class="table-wrap"><table class="tarifs">' + rows + '</table></div><p class="tarif-note">' + t("dispo") + "</p>" : "") +
       conditionsHTML(cfg || {}) +
       "</div></div></div>";
+    if (s.complet) {
+      var cta = document.querySelector(".mobile-cta"); if (cta) cta.textContent = t("see_full");
+      var h2 = document.querySelector("#reserver .section-title span"); if (h2) h2.textContent = t("see_full");
+    }
   }
 
   /* ---------- Formulaire de réservation ---------- */
@@ -424,11 +429,9 @@
     function tname(code) { return L(tinfo(code), "nom") || code; }
     function capa(code) { return Number(tinfo(code).capacite) || 2; }
 
-    var open = sejours.filter(function (s) { return !s.complet; });
+    // Les séjours complets restent réservables, en liste d'attente
+    var open = sejours.slice();
     var locked = preselect ? sejours.find(function (s) { return s.id === preselect; }) : null;
-    if (locked && locked.complet && !ADM) {
-      box.innerHTML = '<div class="empty">' + t("full_msg") + '<a href="mailto:' + esc(mailContact) + '">' + esc(mailContact) + "</a></div>"; return;
-    }
     if (preselect && !locked) { box.innerHTML = ""; return; }
     if (!open.length) { box.innerHTML = '<div class="empty">' + t("no_sejour") + "</div>"; return; }
 
@@ -440,7 +443,7 @@
       '<section class="step"><h3><span class="n">1</span>' + t("s_sejour") + "</h3>" +
       (locked ? '<div class="lock"><div>' + esc(L(locked, "titre")) + "<small>" + rangesHTML(locked) + "</small></div></div>"
         : '<label class="l" for="r-sej">' + t("sejour_label") + '</label><select id="r-sej"><option value="">' + t("choose") + "</option>" +
-          open.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(L(s, "titre")) + " (" + fmtDate(s.date_debut) + ")</option>"; }).join("") + "</select>") +
+          open.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(L(s, "titre")) + " (" + fmtDate(s.date_debut) + ")" + (s.complet ? " — " + t("wl_opt") : "") + "</option>"; }).join("") + "</select>") +
       "</section>" +
       '<div id="r-steps" hidden>' +
       '<section class="step"><h3><span class="n">2</span>' + t("s_dates") + '</h3><p class="hint">' + t("dates_hint") + "</p>" +
@@ -540,8 +543,11 @@
       var h = t("rooms_range")(rg[0], rg[1]); $("#r-nbch-h", box).textContent = h; $("#r-nbch-h", box).hidden = !h;
     }
     // Types proposés pour une chambre : une personne seule → individuelle uniquement ; sinon assez de places
+    // Stock de chambres (admin) : variante pleine = réservations payées ≥ chambres disponibles
+    function plein(ty, sup) { return !ADM && !(st.s && st.s.complet) && (st.s && st.s.pleins || []).indexOf(ty + "|" + (sup ? 1 : 0)) >= 0; }
+    function typePlein(ty) { return plein(ty, 0) && plein(ty, 1); }
     function allowed(r) {
-      var A = types(), k = r.occ.length;
+      var A = types().filter(function (x) { return !typePlein(x); }), k = r.occ.length;
       if (k === 1 && A.indexOf("individuelle") >= 0) return ["individuelle"];
       // Type adapté au nombre de personnes cochées : 2 → double/twin (pas de triple), 3 → triple…
       if (k === 0) return A;
@@ -561,9 +567,16 @@
     function setSejour(s) {
       st.s = s; $("#r-steps", box).hidden = !s; if (!s) { renderTicket(); return; }
       st.dur = maxN(); st.arr = s.date_debut; st.dep = endDate(); st.teams = {};
+      majAttente();
       renderDates(); syncPeople(); st.rooms = autoRooms(); render(); proposerReprise();
     }
 
+    // Séjour complet : bandeau dans le formulaire et bouton « Réserver en liste d'attente »
+    function majAttente() {
+      var wl = !!(st.s && st.s.complet && !ADM), old = $(".wl-note", box); if (old) old.remove();
+      var btn = $("#resa [type=submit]", box); if (btn && !ADM) btn.innerHTML = wl ? t("wl_send") : t("send");
+      if (wl) { var nt = document.createElement("div"); nt.className = "wl-note"; nt.textContent = "⏳ " + t("wl_form"); var sp = $("#r-steps", box); sp.parentNode.insertBefore(nt, sp); }
+    }
     /* --- sauvegarde du bulletin dans le navigateur du client (7 jours, effacée à l'envoi) --- */
     var SAUV_JOURS = 7, enAttente = false, tSauv = null;
     function cleSauv() { return "vpl_bulletin_" + (st.s ? st.s.id : ""); }
@@ -660,12 +673,13 @@
         return '<div class="box" data-r="' + ri + '"><h4>🛏️ ' + t("room") + " " + (ri + 1) + " <em>" + r.occ.length + "/" + capa(r.t) + " " + t("places") + "</em>" +
           (st.rooms.length > 1 ? '<button type="button" class="r-trash" data-delr="' + ri + '" title="' + esc(t("del_this_room")) + '" aria-label="' + esc(t("del_this_room")) + '">🗑️</button>' : "") + "</h4>" +
           '<div class="opts">' + (function () { var ok = allowed(r); return A.map(function (ty) {
-            var p = perPerson(ty), dis = ok.indexOf(ty) < 0;
+            var p = perPerson(ty), dis = ok.indexOf(ty) < 0, tp = typePlein(ty);
             // Toutes les chambres sont affichées ; celles qui ne conviennent pas au nombre de personnes cochées sont grisées avec la raison
             return '<label class="opt' + (dis ? " off" : "") + '"><input type="radio" name="r-rt' + ri + '" value="' + esc(ty) + '"' + (r.t === ty ? " checked" : "") + (dis ? " disabled" : "") + "><b>" + esc(tname(ty)) + "</b><span>" + (p != null ? money(p) + " / pers." : "") + "</span>" +
-              '<small class="why">' + (dis ? "🚫 " : "👥 ") + esc(t("room_for")(capa(ty))) + "</small></label>";
+              '<small class="why">' + (tp ? "🚫 " + esc(t("full")) : (dis ? "🚫 " : "👥 ") + esc(t("room_for")(capa(ty)))) + "</small></label>";
           }).join(""); })() + "</div>" +
-          '<label class="sup-opt"><input type="checkbox" data-sup="1"' + (r.sup ? " checked" : "") + '> <span><b>⭐ ' + esc(t("sup_opt")) + " +" + money(supPrix()) + t("sup_pn") + "</b><small>" + esc(t("sup_res")) + "</small></span></label>" +
+          (function () { if (plein(r.t, 0) && !plein(r.t, 1)) r.sup = true; if (plein(r.t, 1) && !plein(r.t, 0)) r.sup = false; return ""; })() +
+          '<label class="sup-opt' + (plein(r.t, 0) || plein(r.t, 1) ? " lock" : "") + '"><input type="checkbox" data-sup="1"' + (r.sup ? " checked" : "") + (plein(r.t, 0) || plein(r.t, 1) ? " disabled" : "") + '> <span><b>⭐ ' + esc(t("sup_opt")) + " +" + money(supPrix()) + t("sup_pn") + "</b><small>" + esc(plein(r.t, 1) ? t("sup_full") : plein(r.t, 0) ? t("sup_only") : t("sup_res")) + "</small></span></label>" +
           (function () {
             var x = rExtra(r), xp = 0, fx = fo(r.t); if (x) xp = (perPersonR(r) - (perPerson(r.t) || 0)) * r.occ.length + (r.sup ? supPrix() * x : 0);
             return '<div class="r-dates"><span class="rd-l">📅 ' + esc(t("r_dates")) + '</span><label>' + esc(t("r_arr")) + ' <input type="date" data-rd="av" value="' + rArr(r) + '" max="' + st.arr + '"></label><label>' + esc(t("r_dep")) + ' <input type="date" data-rd="ap" value="' + rDep(r) + '" min="' + st.dep + '"></label></div>' +
@@ -925,7 +939,7 @@
         msg("err", t("err") + '<a style="color:#fff" href="mailto:' + esc(mailContact) + "?subject=" + encodeURIComponent(dossier) + "&body=" + encodeURIComponent(recap()) + '">' + esc(mailContact) + "</a>");
         btn.disabled = false; btn.innerHTML = label;
       }
-      function done(num) { effacerSauv(); if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier)); btn.innerHTML = "✔"; }
+      function done(num) { effacerSauv(); if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier) + (st.s && st.s.complet && !ADM ? esc(t("wl_ok")) : "")); btn.innerHTML = "✔"; }
       var demande = {
         dossier: dossier, sejour: st.s.id, arrivee: st.arr, depart: st.dep,
         voyageurs: st.people.map(function (p) { return { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; }),
@@ -944,6 +958,7 @@
             if (j.ok && ADM) { location.href = "/admin/demandes?ok=" + encodeURIComponent(j.dossier) + "#s-" + encodeURIComponent(st.s.id); return; }
             if (j.ok) return done(j.dossier);
             if (j.error === "champs") { msg("err", t("err_fields")); btn.disabled = false; btn.innerHTML = label; return; }
+            if (j.error === "plein") { msg("err", t("err_full")); btn.disabled = false; btn.innerHTML = label; return; }
             fail();
           });
         })

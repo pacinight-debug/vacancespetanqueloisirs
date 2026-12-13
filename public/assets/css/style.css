@@ -490,3 +490,9 @@ body:has(.apercu-bar){padding-bottom:60px}
   .resa .teams-t td[data-l]::before{content:attr(data-l);display:block;font-size:.85rem;font-weight:600;color:#5a6577;margin-bottom:3px}
   .resa .teams-t select,.resa .teams-t input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 }
+
+/* Séjour complet : liste d'attente */
+.complet-banner{background:#fff1c2;border:2px solid #e7b928;color:#5a3d00;border-radius:12px;padding:14px 16px;margin:0 0 16px;font-weight:600;font-size:1.05rem;line-height:1.5}
+.complet-banner a{color:#0b2a5b;white-space:nowrap}
+.resa .wl-note{background:#fff1c2;border:1.5px solid #e7b928;color:#5a3d00;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+.resa .sup-opt.lock{cursor:default;opacity:.85}

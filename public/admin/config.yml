@@ -45,9 +45,52 @@ collections:
         default: true
       - name: complet
         label: Complet
-        hint: Affiche « Complet » et bloque la réservation.
+        hint: Affiche « Complet » sur le site. Les clients peuvent encore réserver, mais en liste d'attente.
         widget: boolean
         default: false
+      - name: complet_auto_actif
+        label: Gérer le complet automatiquement (selon le nombre de chambres)
+        hint: Si coché, le séjour utilise la liste « Chambres disponibles par type » ci-dessous. Sinon, seul l'interrupteur « Complet » compte.
+        widget: boolean
+        default: false
+        required: false
+      - name: chambres_dispo
+        label: Chambres disponibles par type (si « Gérer le complet automatiquement » est coché)
+        label_singular: type de chambre
+        hint: Seules les réservations au statut « Payée » sont décomptées. Un type plein est grisé « Complet » dans le formulaire ; quand tous les types listés sont pleins, le séjour passe automatiquement en « Complet » (liste d'attente). Un type absent de la liste n'a pas de limite.
+        widget: list
+        required: false
+        summary: '{{fields.chambre}}{{fields.superieure}} : {{fields.nombre}}'
+        fields:
+        - name: chambre
+          label: Type de chambre
+          widget: relation
+          collection: reglages
+          file: chambres
+          value_field: types.*.code
+          search_fields:
+          - types.*.nom_fr
+          display_fields:
+          - types.*.nom_fr
+        - name: superieure
+          label: Chambre supérieure (+40 €/nuit)
+          widget: boolean
+          default: false
+          required: false
+        - name: nombre
+          label: Nombre de chambres disponibles
+          widget: number
+          value_type: int
+          min: 0
+      - name: complet_texte_fr
+        label: Texte affiché en haut de la page quand le séjour est complet (facultatif)
+        hint: "Vide = « Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère. »"
+        widget: text
+        required: false
+      - name: complet_texte_en
+        label: Texte « complet » en anglais
+        widget: text
+        required: false
       - name: date_debut
         label: Date d'arrivée (début normal du séjour)
         widget: datetime
