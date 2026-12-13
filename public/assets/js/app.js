@@ -365,8 +365,9 @@
     if (!sejours.length) { el.innerHTML = '<div class="empty">' + t("no_sejour") + "</div>"; return; }
     el.innerHTML = sejours.map(function (s) {
       return '<a class="sejour-card" href="/sejour?id=' + encodeURIComponent(s.id) + '">' +
+        (s.complet ? '<span class="ruban-complet">' + esc(t("full")) + "</span>" : "") +
         '<img src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="" loading="lazy">' +
-        '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
+        '<div class="body">' +
         (s.organisateur ? '<span class="org">' + t("org") + " " + esc(s.organisateur) + "</span>" : "") +
         "<h3>" + pet(esc(L(s, "titre"))) + "</h3>" +
         '<span class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</span>" +
@@ -396,8 +397,9 @@
     var rubs = (s.rubriques || []).filter(function (r) { return L(r, "titre") || L(r, "texte"); }).map(function (r) {
       return '<div class="rubrique">' + (L(r, "titre") ? "<h2>" + pet(esc(L(r, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(r, "texte")) + "</div></div>";
     }).join("");
-    el.innerHTML = '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
-      '<div class="body">' + (s.complet ? '<span class="badge">' + t("full") + "</span>" : "") +
+    el.innerHTML = (s.complet ? '<span class="ruban-complet grand">' + esc(t("full")) + "</span>" : "") +
+      '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
+      '<div class="body">' +
       (s.complet ? '<div class="complet-banner">⏳ ' + esc(L(s, "complet_texte") || t("full_banner")) + ' <a href="#reserver">' + esc(t("see_full")) + " ›</a></div>" : "") +
       "<h1>" + pet(esc(L(s, "titre"))) + "</h1>" +
       '<p class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</p>" +

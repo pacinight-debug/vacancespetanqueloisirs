@@ -496,3 +496,11 @@ body:has(.apercu-bar){padding-bottom:60px}
 .complet-banner a{color:#0b2a5b;white-space:nowrap}
 .resa .wl-note{background:#fff1c2;border:1.5px solid #e7b928;color:#5a3d00;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
 .resa .sup-opt.lock{cursor:default;opacity:.85}
+
+/* Ruban « Complet » en diagonale dans le coin de la photo */
+.sejour-card,.detail-main{position:relative}
+.ruban-complet{position:absolute;z-index:3;pointer-events:none;top:30px;right:-62px;width:240px;padding:9px 0;transform:rotate(35deg);
+  background:linear-gradient(90deg,#c8102e,#e0392b);color:#fff;font:800 20px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);border-top:2px solid rgba(255,255,255,.55);border-bottom:2px solid rgba(255,255,255,.55)}
+.ruban-complet.grand{top:58px;right:-74px;width:320px;padding:12px 0;font-size:26px}
+@media (max-width:600px){.ruban-complet.grand{top:30px;right:-66px;width:250px;padding:9px 0;font-size:20px}}
