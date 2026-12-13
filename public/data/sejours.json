@@ -73,7 +73,9 @@
         "Pension complète Repas sous forme de buffet",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     },
     {
       "alerte_fr": "",
@@ -159,7 +161,9 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     },
     {
       "alerte_fr": "",
@@ -221,7 +225,9 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     },
     {
       "alerte_fr": "",
@@ -283,7 +289,9 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     },
     {
       "alerte_fr": "",
@@ -369,7 +377,9 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     },
     {
       "alerte_fr": "",
@@ -431,7 +441,9 @@
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL",
         "Pension complète Repas sous forme de buffet"
-      ]
+      ],
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
     }
   ]
 }

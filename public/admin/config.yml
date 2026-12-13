@@ -83,13 +83,15 @@ collections:
           value_type: int
           min: 0
       - name: complet_texte_fr
-        label: Texte affiché en haut de la page quand le séjour est complet (facultatif)
-        hint: "Vide = « Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère. »"
+        label: Texte affiché en haut de la page du séjour quand il est complet
+        hint: C'est exactement ce texte que les visiteurs voient dans le bandeau jaune en haut de la page du séjour. Modifiez-le ici si besoin.
         widget: text
+        default: "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère."
         required: false
       - name: complet_texte_en
-        label: Texte « complet » en anglais
+        label: Le même texte en anglais
         widget: text
+        default: "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
         required: false
       - name: date_debut
         label: Date d'arrivée (début normal du séjour)
