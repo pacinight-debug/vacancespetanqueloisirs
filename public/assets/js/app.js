@@ -464,8 +464,11 @@
       '<label class="l" for="r-mail">' + (ADM ? "Adresse e-mail de contact (facultatif)" : t("email")) + '</label><input id="r-mail" type="email" autocomplete="email" placeholder="exemple@mail.fr"><p class="hint">' + t("email_hint") + "</p>" +
       '<label class="l" for="r-msg">' + t("msg") + '</label><textarea id="r-msg" rows="3" placeholder="' + esc(t("msg_ph")) + '"></textarea>' +
       (ADM ? '<div class="adm-box"><h4>🔒 Réservé à l\'admin</h4><div class="grid2"><div><label class="l" for="r-statut">Statut</label><select id="r-statut">' +
-          [["nouvelle", "🟡 Nouvelle"], ["contactee", "🔵 Contactée"], ["payee", "🟢 Payée"], ["annulee", "⚪ Annulée"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></div>" +
+          [["nouvelle", "🟡 Nouvelle"], ["contactee", "🔵 Contactée"], ["payee", "🟢 Payée"], ["offerte", "🎁 Offerte (0 €)"], ["annulee", "⚪ Annulée"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></div>" +
           '<div><label class="l" for="r-orig">Origine de la réservation</label><select id="r-orig">' + (ADM.edit && !ADM.edit.origine ? ["Site internet"] : []).concat(["Téléphone", "Bulletin papier", "Sur place", "E-mail", "Autre"]).map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></div></div>" +
+          // Geste commercial : remise en € ou en %, avec un motif (le statut « Offerte » met tout le séjour à 0 €)
+          '<div class="grid2"><div><label class="l" for="r-rem">Remise (facultatif)</label><div style="display:flex;gap:8px"><input id="r-rem" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" style="flex:1"><select id="r-remu" style="width:auto"><option value="eur">€</option><option value="pct">%</option></select></div></div>' +
+          '<div><label class="l" for="r-remm">Motif de la remise</label><input id="r-remm" maxlength="120" placeholder="Ex : gagnant du concours, partenaire…"></div></div>' +
           '<label class="l" for="r-note">Note interne (non visible par le client)</label><textarea id="r-note" rows="2" placeholder="Ex : chèque reçu le…"></textarea>' +
           '<label class="l consent"><input type="checkbox" id="r-sendmail"> Envoyer le récapitulatif par e-mail au client</label><input type="checkbox" id="r-ok" checked hidden></div>'
         : '<label class="l consent"><input type="checkbox" id="r-ok"> ' + t("consent") + "</label>") +
@@ -793,12 +796,15 @@
     function renderTicket() {
       if (!st.s) { $("#r-tot", box).textContent = "—"; $("#r-sum", box).innerHTML = ""; $("#r-lines", box).innerHTML = ""; return; }
       var c = calc(), tt = totals(), unplaced = n() - tt.lines.length;
-      $("#r-tot", box).textContent = money(tt.total);
+      var rm = remise(tt.total);
+      $("#r-tot", box).textContent = rm.offert ? money(0) : money(tt.total - rm.montant);
+      var remTxt = rm.offert ? "🎁 Séjour offert (prix normal " + money(tt.total) + ")" : rm.montant ? "🏷️ Remise" + (rm.motif ? " (" + rm.motif + ")" : "") + " : −" + money(rm.montant) + " sur " + money(tt.total) : "";
       $("#r-sum", box).innerHTML = esc(L(st.s, "titre")) + "<br>" + esc(cap1(dayLabel(st.arr))) + " → " + esc(dayLabel(st.dep)) + "<br>" +
         t("days_nights")(c.dur) + (c.extra ? " + " + t("n_more")(c.extra).replace("*", "") + " (" + nights(st.arr, st.dep) + " " + t("nights") + ")" : "") + "<br>" +
         n() + " " + t("n_voy") + " · " + st.rooms.length + " " + t("n_rooms") +
         (unplaced ? '<br><span style="color:var(--yellow)">' + unplaced + " " + t("unplaced") + "</span>" : "") +
         (tt.unk ? '<br><span style="color:var(--yellow)">+ ' + t("extra_tc") + "</span>" : "") +
+        (remTxt ? '<br><span style="color:var(--yellow)">' + esc(remTxt) + "</span>" : "") +
         "<br><small>" + t("dossier") + " : <b>" + dossier + "</b></small>";
       // Une ligne par chambre : occupants, nombre de personnes × prix par personne = total de la chambre
       var N = names();
@@ -810,6 +816,13 @@
           (rExtra(r) ? "<small>🕐 " + esc(rDates(r)) + "</small>" : "") +
           '<small class="rl-calc">' + r.occ.length + " × " + money(pp) + (extraUnknownR(r) ? " +" : "") + (supRoom(r) ? " + " + (supNuits() + rExtra(r)) + " × " + money(supPrix()) + " (" + t("sup_line") + ")" : "") + "</small></span><b>" + money(pp * r.occ.length + supRoom(r)) + "</b></li>";
       }).join("");
+    }
+    // Admin : remise (en € ou %) et statut « Offerte » ; même calcul que sur le serveur
+    function remise(brut) {
+      if (!ADM) return { offert: false, montant: 0 };
+      var v = Math.max(0, parseFloat(String($("#r-rem", box).value).replace(",", ".")) || 0), u = $("#r-remu", box).value;
+      var m = u === "pct" ? Math.round(brut * Math.min(v, 100)) / 100 : Math.min(v, brut);
+      return { offert: $("#r-statut", box).value === "offerte", montant: m, valeur: v, unite: u, motif: $("#r-remm", box).value.trim() };
     }
     function renderCheque() {
       var cb = $("#r-cheque", box); if (ADM || !cfg.cheque_adresse || !st.s) { cb.innerHTML = ""; return; }
@@ -827,6 +840,7 @@
     $("#r-nb", box).oninput = function () { var before = n(); syncPeople(); if (n() !== before) { st.rooms = autoRooms(); } render(); };
     $("#r-mail", box).oninput = function () { delete this.dataset.auto; sauver(); };
     $("#r-msg", box).addEventListener("input", sauver);
+    if (ADM) ["#r-rem", "#r-remu", "#r-remm", "#r-statut"].forEach(function (q) { $(q, box).addEventListener("input", renderTicket); $(q, box).addEventListener("change", renderTicket); });
     ["input", "change"].forEach(function (ev) { f.addEventListener(ev, finAttente, true); });
     f.addEventListener("click", function (e) { if (e.target.closest("button") && !e.target.closest(".reprise")) finAttente(e); }, true);
     $("#r-people", box).oninput = function (e) {
@@ -1016,6 +1030,7 @@
       };
       if (ADM) {
         demande.admin = true; demande.id = ADM.edit ? ADM.edit.id : null; demande.statut = $("#r-statut", box).value; demande.origine = $("#r-orig", box).value;
+        var rmx = remise(0); demande.remise = rmx.valeur ? { valeur: rmx.valeur, unite: rmx.unite, motif: rmx.motif } : null;
         demande.note = $("#r-note", box).value; demande.envoyer_mail = $("#r-sendmail", box).checked;
       }
       fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demande) })
@@ -1058,6 +1073,7 @@
       });
       $("#r-mail", box).value = E.email || ""; $("#r-msg", box).value = E.message || "";
       $("#r-statut", box).value = E.statut || "nouvelle"; if (E.origine) $("#r-orig", box).value = E.origine; $("#r-note", box).value = E.note || "";
+      if (E.remise) { $("#r-rem", box).value = E.remise.valeur || ""; $("#r-remu", box).value = E.remise.unite === "pct" ? "pct" : "eur"; $("#r-remm", box).value = E.remise.motif || ""; }
       render();
     }
   }

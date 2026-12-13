@@ -3,11 +3,12 @@ import { statsHTML, remettreAZero } from "./stats.js";
 // Demandes de réservation : enregistrement dans la base D1 (binding DB),
 // e-mails via Brevo (secret BREVO_API_KEY) et page /admin/demandes.
 
-const ICONE = { nouvelle: "🟡", contactee: "🔵", payee: "🟢", annulee: "⚪" };
+const ICONE = { nouvelle: "🟡", contactee: "🔵", payee: "🟢", offerte: "🎁", annulee: "⚪" };
 const STATUTS = [
   ["nouvelle", "Nouvelle"],
   ["contactee", "Contactée"],
   ["payee", "Payée"],
+  ["offerte", "Offerte"],
   ["annulee", "Annulée"],
 ];
 
@@ -30,6 +31,9 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 const clean = (v, max = 200) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const cleanText = (v, max = 2000) => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max);
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Montant dû : 0 € pour une réservation « Offerte » (le total enregistré tient déjà compte d'une remise éventuelle)
+const du = (r) => (r.statut === "offerte" ? 0 : Number(r.total) || 0);
+const remiseTxt = (rm, en) => rm ? `−${eur(rm.montant)}${rm.unite === "pct" ? ` (${String(rm.valeur).replace(".", ",")} %)` : ""}${rm.motif ? ` — ${rm.motif}` : ""}` : "";
 
 function addDays(iso, n) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function nights(a, b) { return Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5); }
@@ -67,7 +71,7 @@ async function loadData(env, origin) {
 const cleStock = (type, sup) => `${type}|${sup ? 1 : 0}`;
 export async function chambresPayees(env) {
   if (!env.DB) return {};
-  const q = () => env.DB.prepare("SELECT sejour_id, detail FROM demandes WHERE statut = 'payee' AND COALESCE(attente, 0) = 0").all();
+  const q = () => env.DB.prepare("SELECT sejour_id, detail FROM demandes WHERE statut IN ('payee', 'offerte') AND COALESCE(attente, 0) = 0").all();
   try {
     let res; try { res = await q(); } catch { await ensureSchema(env); res = await q(); } // colonne « attente » pas encore créée
     const out = {};
@@ -209,7 +213,15 @@ export async function creerDemande(request, env) {
       ...(x ? { av: r.av, ap: r.ap, arrivee: addDays(b.arrivee, -r.av), depart: addDays(b.depart, r.ap) } : {}),
       ...(r.sup ? { sup: true, sup_nuits: nbNuits + x, sup_prix: supPrix, sup_montant: supPrix * (nbNuits + x) } : {}) };
   });
-  const total = chambres.reduce((a, r) => a + r.prix * r.occ.length + (r.sup_montant || 0), 0);
+  const brut = chambres.reduce((a, r) => a + r.prix * r.occ.length + (r.sup_montant || 0), 0);
+  // Remise accordée par l'admin (en € ou en %), avec son motif
+  let remise = null;
+  if (adm && b.remise && Number(b.remise.valeur) > 0) {
+    const unite = b.remise.unite === "pct" ? "pct" : "eur", valeur = Math.round(Number(b.remise.valeur) * 100) / 100;
+    const montant = unite === "pct" ? Math.round(brut * Math.min(valeur, 100)) / 100 : Math.min(valeur, brut);
+    remise = { valeur, unite, motif: clean(b.remise.motif, 120), montant, brut };
+  }
+  const total = brut - (remise ? remise.montant : 0);
   const totalNote = chambres.some((r) => r.inconnu) ? "nuits supplémentaires à confirmer" : "";
   const ordre = s.cheque_ordre || cfg.cheque_ordre || "VPL";
   const langue = b.langue === "en" ? "en" : "fr";
@@ -222,7 +234,7 @@ export async function creerDemande(request, env) {
     dossier = "VPL-" + new Date().getFullYear() + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map((x) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
   }
 
-  const detail = { chambres, equipes, nuits_avant: tf.before, nuits_apres: tf.after, duree: tf.dur };
+  const detail = { chambres, equipes, nuits_avant: tf.before, nuits_apres: tf.after, duree: tf.dur, ...(remise ? { remise } : {}) };
   const d = {
     dossier, cree_le: new Date().toISOString(), sejour_id: s.id, sejour_titre: s.titre_fr, organisateur: s.organisateur || "VPL",
     cheque_ordre: ordre, formule: dureeTxt(tf.dur) + (tf.extra ? ` + ${tf.extra} nuit(s) en plus` : ""), anticipee: tf.before,
@@ -335,7 +347,10 @@ function lignes(c, en) {
     ...(R.equipes.length ? [[L[7], R.equipes]] : []),
     [L[8], [d.email]],
     ...(d.message ? [[L[9], [d.message]]] : []),
-    [L[10], [eur(d.total) + (d.total_note ? ` + ${en ? "extra nights to be confirmed" : d.total_note}` : "")], true],
+    ...(det.remise ? [[en ? "Discount" : "Remise", [remiseTxt(det.remise, en) + (en ? ` (price before discount ${eur(det.remise.brut)})` : ` (prix avant remise ${eur(det.remise.brut)})`)]]] : []),
+    d.statut === "offerte"
+      ? [L[10], [`${eur(0)} — ${en ? "stay offered" : "séjour offert"}`], true]
+      : [L[10], [eur(d.total) + (d.total_note ? ` + ${en ? "extra nights to be confirmed" : d.total_note}` : "")], true],
   ];
 }
 function tableHTML(list) {
@@ -392,16 +407,18 @@ function mailClient(c) {
   const stepsHTML = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${FONT}font-size:14px;">` +
     st.map((x, i) => `<tr><td valign="top" width="28" style="padding:4px 0;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:${NAVY};color:${YEL};font-weight:bold;font-size:12px;">${i + 1}</span></td><td valign="top" style="padding:5px 0 5px 6px;color:#1b2433;">${esc(x)}</td></tr>`).join("") + `</table>`;
   // Liste d'attente (séjour complet) : message clair, pas d'instructions de paiement
-  const wl = !!c.d.attente;
+  const wl = !!c.d.attente, offert = c.d.statut === "offerte";
+  const ofTxt = en ? "Your stay is offered by the organisers: there is nothing to pay." : "Votre séjour vous est offert par l'organisation : vous n'avez rien à payer.";
+  const ofBox = offert ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr><td style="background:#e9f7ec;border:2px solid #2e9e4f;padding:12px 14px;${FONT}font-size:14px;font-weight:bold;color:#11612a;">🎁 ${esc(ofTxt)}</td></tr></table>` : "";
   const wlTxt = en ? "You are on the waiting list: this is not a confirmed booking. The organisers will contact you if a place becomes available." : "Vous êtes inscrit en liste d'attente, ce n'est pas une réservation confirmée. L'organisation vous contactera si une place se libère.";
   const wlBox = wl ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;"><tr><td style="background:#fff1c2;border:2px solid ${YEL};padding:12px 14px;${FONT}font-size:14px;font-weight:bold;color:#5a3d00;">⏳ ${esc(wlTxt)}</td></tr></table>` : "";
   const html = shellHTML(wl ? (en ? "Your waiting list request" : "Votre inscription en liste d'attente") : en ? "Your booking request" : "Votre demande de réservation",
-    P(esc(hello)) + wlBox + P(esc(intro)) + tableHTML(list) +
+    P(esc(hello)) + wlBox + ofBox + P(esc(intro)) + tableHTML(list) +
     (dispo ? P(esc(dispo), `margin-top:10px;font-size:12px;color:${MUTED};`) : "") +
-    (wl ? "" : `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${payTitle}</h2>` + stepsHTML) +
+    (wl || offert ? "" : `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${payTitle}</h2>` + stepsHTML) +
     (mention ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="background:#fff4d1;padding:10px 12px;${FONT}font-size:13px;color:#6b4a00;">${esc(mention)}</td></tr></table>` : "") +
     P(esc(q), "margin-top:16px;") + P("Vacances Pétanque Loisirs", "font-weight:bold;"));
-  const text = `${hello}\n\n${wl ? "⏳ " + wlTxt + "\n\n" : ""}${intro}\n\n${tableText(list)}\n\n${dispo ? dispo + "\n\n" : ""}${wl ? "" : `${payTitle.toUpperCase()}\n${st.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n`}${mention ? mention + "\n\n" : ""}${q}\n\nVacances Pétanque Loisirs\nwww.vacancespetanqueloisirs.com\n`;
+  const text = `${hello}\n\n${wl ? "⏳ " + wlTxt + "\n\n" : ""}${offert ? "🎁 " + ofTxt + "\n\n" : ""}${intro}\n\n${tableText(list)}\n\n${dispo ? dispo + "\n\n" : ""}${wl || offert ? "" : `${payTitle.toUpperCase()}\n${st.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n`}${mention ? mention + "\n\n" : ""}${q}\n\nVacances Pétanque Loisirs\nwww.vacancespetanqueloisirs.com\n`;
   return { html, text };
 }
 
@@ -444,7 +461,7 @@ main{padding:16px;max-width:1200px;margin:0 auto}
 .card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(7,29,64,.08);padding:14px 16px;margin-bottom:12px}
 .top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.top b{color:#0b2a5b;font-size:1.05rem}
 .muted{color:#5b6575;font-size:.9rem}.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700}
-.nouvelle{background:#fff1c2;color:#7a5200}.contactee{background:#dbe8ff;color:#123d8a}.payee{background:#d5f3dc;color:#11612a}.annulee{background:#eee;color:#555}
+.nouvelle{background:#fff1c2;color:#7a5200}.contactee{background:#dbe8ff;color:#123d8a}.payee{background:#d5f3dc;color:#11612a}.offerte{background:#efe3fb;color:#5b2a8a}.remise{background:#fde7d4;color:#8a4210}.annulee{background:#eee;color:#555}
 details{margin-top:8px}summary{cursor:pointer;color:#1a4f9c;font-weight:600}
 table{border-collapse:collapse;margin-top:6px}td{padding:4px 10px 4px 0;vertical-align:top}
 form.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -462,11 +479,11 @@ details.dossier[open]>summary{border-bottom:1px solid #ece6d8}
 details.dossier>.inside{padding:12px;background:#fbf8f1;border-radius:0 0 12px 12px}
 details.passes>.inside details.dossier{box-shadow:none;border:1px solid #e6dfcf}
 .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.fbar button,.fbar a{padding:6px 12px;border-radius:999px;border:2px solid transparent;font-weight:600;font-size:.9rem;background:#fff;color:#0b2a5b;text-decoration:none;cursor:pointer}
-.fbar .f-nouvelle{background:#fff1c2;color:#7a5200}.fbar .f-contactee{background:#dbe8ff;color:#123d8a}.fbar .f-payee{background:#d5f3dc;color:#11612a}.fbar .f-annulee{background:#eee;color:#555}
+.fbar .f-nouvelle{background:#fff1c2;color:#7a5200}.fbar .f-contactee{background:#dbe8ff;color:#123d8a}.fbar .f-payee{background:#d5f3dc;color:#11612a}.fbar .f-offerte{background:#efe3fb;color:#5b2a8a}.fbar .f-annulee{background:#eee;color:#555}
 .fbar button.on{border-color:#0b2a5b}.fbar a{border:1px solid #d9dee8}
 .tag.attente{background:#ffe2b8;color:#7a3d00}.tag.complet{background:#fdd;color:#a50e0e}.tag.ch-pay{background:#e7f0ff;color:#123d8a}.tag.ch-pay.plein{background:#fdd;color:#a50e0e}
 button.btn-conf{padding:8px 12px;border-radius:8px;background:#d5f3dc;color:#11612a;font-weight:700;border:0;cursor:pointer}
-.card.dem{border-left:6px solid #ccc}.st-nouvelle{border-left-color:#f6c431!important}.st-contactee{border-left-color:#3b7be0!important}.st-payee{border-left-color:#2e9e4f!important}.st-annulee{border-left-color:#bbb!important;opacity:.85}
+.card.dem{border-left:6px solid #ccc}.st-nouvelle{border-left-color:#f6c431!important}.st-contactee{border-left-color:#3b7be0!important}.st-payee{border-left-color:#2e9e4f!important}.st-offerte{border-left-color:#8e4fd0!important}.st-annulee{border-left-color:#bbb!important;opacity:.85}
 .tag.saisie{background:#ede4ff;color:#4b2a8a}.fbar a.f-add{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
 a.btn-mod{padding:8px 12px;border-radius:8px;background:#dbe8ff;color:#123d8a;font-weight:700;text-decoration:none}
 .pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
@@ -546,7 +563,7 @@ export async function adminDemandes(request, env, url, checkPassword) {
 <img class="logo" src="/assets/img/logo.png" alt=""><h1>Vacances Pétanque Loisirs</h1><h2>Bulletin de réservation</h2>
 <p class="statut">Statut : ${esc((STATUTS.find(([k]) => k === r.statut) || ["", r.statut])[1])} · ${r.origine && r.origine !== "Site internet" ? "saisie admin (" + esc(r.origine) + ")" : "reçue"} le ${fr(r.cree_le.slice(0, 10))}</p>
 ${tableHTML(list)}
-<h3>Payer par chèque</h3><ol>${etapes.map((x) => `<li>${x}</li>`).join("")}</ol>
+${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3>Payer par chèque</h3><ol>${etapes.map((x) => `<li>${x}</li>`).join("")}</ol>`}
 <p style="margin-top:40px">Signature :</p>
 <script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`;
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -583,7 +600,7 @@ ${tableHTML(list)}
       if (!r) return page("Réservation introuvable", `<p class="card warn">Cette demande n'existe plus.</p>`);
       const det = JSON.parse(r.detail || "null") || {};
       sejour = r.sejour_id;
-      edit = { id: r.id, dossier: r.dossier, arrivee: r.arrivee, depart: r.depart, voyageurs: JSON.parse(r.participants || "[]"), chambres: det.chambres || [], equipes: det.equipes || [],
+      edit = { id: r.id, dossier: r.dossier, arrivee: r.arrivee, depart: r.depart, voyageurs: JSON.parse(r.participants || "[]"), chambres: det.chambres || [], equipes: det.equipes || [], remise: det.remise || null,
         email: r.email, message: r.message, statut: r.statut, origine: r.origine || null, note: r.note || "" };
     }
     const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
@@ -597,7 +614,7 @@ ${tableHTML(list)}
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=50"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=51"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
@@ -614,12 +631,12 @@ ${tableHTML(list)}
       { titre: "Dossier" }, { titre: "Date de la demande", min: 17 }, { titre: "Statut" }, { titre: "Origine", min: 12 }, { titre: "Séjour", max: 40, retour: true }, { titre: "Organisateur" },
       { titre: "Formule", max: 32, retour: true }, { titre: "Arrivée", min: 12 }, { titre: "Départ", min: 12 }, { titre: "Voyageurs (nb)", type: "nombre" }, { titre: "Chambres (nb)", type: "nombre" },
       { titre: "Voyageurs", max: 34, retour: true }, { titre: "Téléphone", min: 14, retour: true }, { titre: "E-mail", max: 36, retour: true }, { titre: "Adresse", max: 45, retour: true },
-      { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true }, { titre: "Message", largeur: 60, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
+      { titre: "Détail chambres", max: 55, retour: true }, { titre: "Équipes", max: 50, retour: true }, { titre: "Message", largeur: 60, retour: true }, { titre: "Remise", max: 40, retour: true }, { titre: "Total estimé", type: "euro", min: 14 },
       { titre: "Chèque à l'ordre de", max: 30 }, { titre: "Note interne", largeur: 40, retour: true },
     ];
     const lines = results.map((r) => { const R = resume(r); return [r.dossier, fr(r.cree_le.slice(0, 10)) + " " + r.cree_le.slice(11, 16), lib(r.statut), r.origine || "Site internet", r.sejour_titre, r.organisateur, r.formule, fr(r.arrivee), fr(r.depart), r.personnes, r.chambres,
       ...((v) => [v.map((p) => `${p.prenom} ${String(p.nom || "").toUpperCase()}`), v.map((p) => p.tel || "—"), v.map((p) => p.email || "—"), v.map((p) => p.adresse || "—")].map((c) => c.join("\n")))(JSON.parse(r.participants || "[]")),
-      R.chambres.join("\n"), R.equipes.join("\n"), r.message || "", r.total, r.cheque_ordre, r.note || ""]; });
+      R.chambres.join("\n"), R.equipes.join("\n"), r.message || "", r.statut === "offerte" ? `Offerte (prix normal ${eur((R.det && R.det.remise && R.det.remise.brut) || r.total)})` : remiseTxt(R.det && R.det.remise), du(r), r.cheque_ordre, r.note || ""]; });
     // Ligne TOTAL (demandes annulées non comptées) : voyageurs, chambres par type, montant
     const actives = results.filter((r) => r.statut !== "annulee");
     const parType = {};
@@ -630,7 +647,7 @@ ${tableHTML(list)}
     total[ix("Voyageurs (nb)")] = actives.reduce((a, r) => a + (r.personnes || 0), 0);
     total[ix("Chambres (nb)")] = actives.reduce((a, r) => a + (r.chambres || 0), 0);
     total[ix("Détail chambres")] = Object.entries(parType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} : ${n}`).join("\n");
-    total[ix("Total estimé")] = actives.reduce((a, r) => a + (r.total || 0), 0);
+    total[ix("Total estimé")] = actives.reduce((a, r) => a + du(r), 0);
     // Nom : séjour + date du voyage (jj-mm-aaaa) + date et heure de l'export (heure de Paris), pour ne pas écraser l'export précédent
     const maintenant = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
     const exporte = `export-${maintenant.day}-${maintenant.month}-${maintenant.year}-${maintenant.hour}h${maintenant.minute}`;
@@ -672,7 +689,7 @@ ${tableHTML(list)}
     const manuel = r.origine && r.origine !== "Site internet";
     const mailWarn = manuel ? "" : !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${r.personnes} pers. · ${eur(r.total)}</span>${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}${r.attente ? `<span class="tag attente">⏳ Liste d'attente</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
+<span>${r.personnes} pers. · ${eur(du(r))}</span>${R.det && R.det.remise && r.statut !== "offerte" ? `<span class="tag remise">🏷️ Remise −${eur(R.det.remise.montant)}</span>` : ""}${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}${r.attente ? `<span class="tag attente">⏳ Liste d'attente</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
@@ -683,7 +700,8 @@ ${R.equipes.length ? `<tr><td class="muted">Équipes</td><td>${R.equipes.map(esc
 <tr><td class="muted">Téléphone</td><td><a href="tel:${esc(r.telephone)}">${esc(r.telephone)}</a></td></tr>
 ${r.club ? `<tr><td class="muted">Club</td><td>${esc(r.club)}</td></tr>` : ""}
 ${r.message ? `<tr><td class="muted">Message</td><td>${esc(r.message).replace(/\n/g, "<br>")}</td></tr>` : ""}
-<tr><td class="muted">Total estimé</td><td>${eur(r.total)}${r.total_note ? " + " + esc(r.total_note) : ""}</td></tr>
+${R.det && R.det.remise ? `<tr><td class="muted">Remise</td><td>${esc(remiseTxt(R.det.remise))} (prix avant remise ${eur(R.det.remise.brut)})</td></tr>` : ""}
+<tr><td class="muted">Total estimé</td><td>${r.statut === "offerte" ? `${eur(0)} — séjour offert (prix normal ${eur(r.total)})` : eur(r.total) + (r.total_note ? " + " + esc(r.total_note) : "")}</td></tr>
 <tr><td class="muted">Chèque à l'ordre de</td><td>${esc(r.cheque_ordre)} (${esc(r.organisateur)})</td></tr>
 </table></details>
 <form class="inline" method="post" action="/admin/demandes/maj"><input type="hidden" name="id" value="${r.id}">
@@ -711,7 +729,7 @@ ${r.attente ? `<button type="submit" name="action" value="confirmer" class="btn-
     for (const [r] of g.items) {
       if (r.attente) { att++; continue; }
       n[r.statut] = (n[r.statut] || 0) + 1; if (r.statut !== "annulee") voy += r.personnes || 0;
-      if (r.statut === "payee") { const det = JSON.parse(r.detail || "null"); for (const c of (det && det.chambres) || []) { const k = `${c.type}|${c.sup ? 1 : 0}`; pay[k] = (pay[k] || 0) + 1; } }
+      if (r.statut === "payee" || r.statut === "offerte") { const det = JSON.parse(r.detail || "null"); for (const c of (det && det.chambres) || []) { const k = `${c.type}|${c.sup ? 1 : 0}`; pay[k] = (pay[k] || 0) + 1; } }
     }
     const stockTxt = (g.stock || []).map((x) => { const k = `${x.chambre}|${x.superieure ? 1 : 0}`, p = pay[k] || 0, plein = p >= Number(x.nombre); return `<span class="tag ch-pay${plein ? " plein" : ""}" title="Chambres payées / disponibles">🛏️ ${esc(x.chambre)}${x.superieure ? " supérieure" : ""} ${p}/${Number(x.nombre)}${plein ? " complet" : ""}</span>`; }).join(" ");
     const etat = (g.complet ? `<span class="tag complet">🔴 Complet${g.auto ? " (auto)" : ""}</span> ` : "") + stockTxt + (att ? ` <span class="tag attente">⏳ ${att} en attente</span>` : "");
