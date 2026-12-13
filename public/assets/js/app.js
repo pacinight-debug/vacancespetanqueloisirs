@@ -657,7 +657,18 @@
       var en = lang === "en", f = function (k, lab, a) { return '<label class="l">' + lab + ' *</label><input data-k="' + k + '"' + (i ? ' name="vpl-' + k + i + '"' : "") + ' value="' + esc(p[k] || "") + '" autocomplete="' + ac(a) + '">'; };
       return f("rue", en ? "No. and street" : "N° et rue", "address-line1") +
         '<div class="grid2"><div>' + f("cp", en ? "Postcode" : "Code postal", "postal-code") + "</div><div>" + f("ville", en ? "City" : "Ville", "address-level2") + "</div></div>" +
-        f("pays", en ? "Country" : "Pays", "country-name");
+        paysHTML(p.pays, i, ac);
+    }
+    // Pays : liste déroulante, France présélectionnée, pays voisins en tête puis tous les pays (noms enregistrés en français)
+    var PAYS_TOP = ["FR", "BE", "CH", "LU", "ES", "MC", "IT", "DE", "NL", "GB"], PAYS_ALL = "AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GF GH GM GN GP GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MQ MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NZ OM PA PE PF PG PH PK PL PT PY QA RE RO RS RU RW SA SC SD SE SG SI SK SL SM SN SO SR SV SY TD TG TH TJ TN TR TT TW TZ UA UG US UY UZ VA VE VN YT ZA ZM ZW".split(" ");
+    function nomPays(c, lg) { try { return new Intl.DisplayNames([lg], { type: "region" }).of(c); } catch (e) { return c; } }
+    function paysHTML(v, i, ac) {
+      var en = lang === "en", opt = function (c) { var fr = nomPays(c, "fr"); return '<option value="' + esc(fr) + '"' + (fr === v ? " selected" : "") + ">" + esc(en ? nomPays(c, "en") : fr) + "</option>"; };
+      var reste = PAYS_ALL.filter(function (c) { return PAYS_TOP.indexOf(c) < 0; }).sort(function (a, b) { return nomPays(a, en ? "en" : "fr").localeCompare(nomPays(b, en ? "en" : "fr"), en ? "en" : "fr"); });
+      var connu = PAYS_ALL.some(function (c) { return nomPays(c, "fr") === v; });
+      return '<label class="l">' + (en ? "Country" : "Pays") + ' *</label><select data-k="pays"' + (i ? ' name="vpl-pays' + i + '"' : "") + ' autocomplete="' + ac("country-name") + '">' +
+        (v && !connu ? '<option selected value="' + esc(v) + '">' + esc(v) + "</option>" : "") +
+        PAYS_TOP.map(opt).join("") + '<option disabled>──────────</option>' + reste.map(opt).join("") + "</select>";
     }
     function joinAdr(p) {
       var pays = String(p.pays || "").trim(), l2 = (String(p.cp || "").trim() + " " + String(p.ville || "").trim()).trim();
