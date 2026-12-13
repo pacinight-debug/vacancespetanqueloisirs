@@ -651,9 +651,21 @@
     }
 
     /* --- voyageurs --- */
+    // En test : adresse découpée en n° et rue, code postal, ville, pays (tous obligatoires, sans vérification de format)
+    var ADR4 = !!window.VPL_SUGG && !ADM, ADR_K = ["rue", "cp", "ville", "pays"];
+    function adr4HTML(p, i, ac) {
+      var en = lang === "en", f = function (k, lab, a) { return '<label class="l">' + lab + ' *</label><input data-k="' + k + '"' + (i ? ' name="vpl-' + k + i + '"' : "") + ' value="' + esc(p[k] || "") + '" autocomplete="' + ac(a) + '">'; };
+      return f("rue", en ? "No. and street" : "N° et rue", "address-line1") +
+        '<div class="grid2"><div>' + f("cp", en ? "Postcode" : "Code postal", "postal-code") + "</div><div>" + f("ville", en ? "City" : "Ville", "address-level2") + "</div></div>" +
+        f("pays", en ? "Country" : "Pays", "country-name");
+    }
+    function joinAdr(p) {
+      var pays = String(p.pays || "").trim(), l2 = (String(p.cp || "").trim() + " " + String(p.ville || "").trim()).trim();
+      return [String(p.rue || "").trim(), l2, /^france$/i.test(pays) ? "" : pays].filter(Boolean).join(", ");
+    }
     function syncPeople() {
       var k = Math.max(1, Math.min(20, parseInt($("#r-nb", box).value, 10) || 1));
-      while (st.people.length < k) st.people.push({ nom: "", prenom: "", tel: "", email: "", adresse: "" });
+      while (st.people.length < k) st.people.push(ADR4 ? { nom: "", prenom: "", tel: "", email: "", adresse: "", rue: "", cp: "", ville: "", pays: "France" } : { nom: "", prenom: "", tel: "", email: "", adresse: "" });
       st.people.length = k;
       $("#r-people", box).innerHTML = st.people.map(function (p, i) {
         // Voyageurs 2+ : pas de saisie automatique du navigateur (« off » est ignoré par Chrome) ; en test, un mot inconnu la coupe pour laisser la place à notre liste
@@ -663,7 +675,7 @@
           '<div><label class="l">' + t("first") + '</label><input data-k="prenom" value="' + esc(p.prenom) + '" autocomplete="' + ac("given-name") + '"></div></div>' +
           '<div class="grid2"><div><label class="l">' + t("phone") + '</label><input data-k="tel" type="tel" value="' + esc(p.tel) + '" autocomplete="' + ac("tel") + '"></div>' +
           '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="' + (i && window.VPL_SUGG ? 'text" inputmode="email" name="vpl-m' + i + '" spellcheck="false" autocapitalize="off' : "email") + '" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
-          '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse"' + (i && window.VPL_SUGG ? ' name="vpl-a' + i + '"' : "") + ' value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '"></div>';
+          (ADR4 ? adr4HTML(p, i, ac) : '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse"' + (i && window.VPL_SUGG ? ' name="vpl-a' + i + '"' : "") + ' value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '">') + "</div>";
       }).join("");
     }
 
@@ -807,7 +819,8 @@
     ["input", "change"].forEach(function (ev) { f.addEventListener(ev, finAttente, true); });
     f.addEventListener("click", function (e) { if (e.target.closest("button") && !e.target.closest(".reprise")) finAttente(e); }, true);
     $("#r-people", box).oninput = function (e) {
-      var b = e.target.closest(".box"); if (!b) return; st.people[+b.dataset.i][e.target.dataset.k] = e.target.value; e.target.classList.remove("bad");
+      var b = e.target.closest(".box"); if (!b) return; var pe = st.people[+b.dataset.i]; pe[e.target.dataset.k] = e.target.value; e.target.classList.remove("bad");
+      if (ADR4 && ADR_K.indexOf(e.target.dataset.k) >= 0) pe.adresse = joinAdr(pe);
       if (b.dataset.i === "0" && e.target.dataset.k === "email") { var cm = $("#r-mail", box); if (!cm.value || cm.dataset.auto) { cm.value = e.target.value; cm.dataset.auto = "1"; } }
       renderRooms(); renderTeams(); renderTicket(); sauver();
     };
@@ -815,12 +828,13 @@
     if (window.VPL_SUGG) (function () {
       var pp = $("#r-people", box), dd = null, cible = null;
       function fermer() { if (dd) dd.remove(); dd = null; cible = null; }
-      function ouvrir(inp) {
+      function ouvrir(inp, tape) {
         fermer();
-        var b = inp.closest(".box"), k = inp.dataset.k, i = +b.dataset.i, vu = {}, q = inp.value.trim().toLowerCase(), items = [];
+        var b = inp.closest(".box"), k = inp.dataset.k, i = +b.dataset.i, vu = {}, q = tape ? inp.value.trim().toLowerCase() : "", items = [];
         st.people.forEach(function (p, j) {
           var v = String(p[k] || "").trim(), cle = v.toLowerCase();
-          if (j === i || !v || vu[cle] || cle === q || (q && cle.indexOf(q) < 0)) return;
+          if (k === "rue") { v = String(p.adresse || "").trim(); cle = v.toLowerCase(); if (!String(p.rue || "").trim()) return; }
+          if (j === i || !v || vu[cle] || cle === String(st.people[i][k === "rue" ? "adresse" : k] || "").trim().toLowerCase() || (q && cle.indexOf(q) < 0)) return;
           vu[cle] = 1; items.push({ v: v, qui: (p.prenom + " " + p.nom).trim(), j: j });
         });
         if (!items.length) return;
@@ -832,14 +846,21 @@
         dd.addEventListener("mousedown", function (e) { e.preventDefault(); }); // garde le curseur dans le champ
         dd.addEventListener("click", function (e) {
           var it = e.target.closest(".sugg-it"); if (!it) return;
-          inp.value = items[+it.dataset.n].v; fermer();
+          var x = items[+it.dataset.n]; fermer();
+          if (inp.dataset.k === "rue") { // un clic remplit n° et rue, code postal, ville et pays
+            var src = st.people[x.j], dst = st.people[+b.dataset.i];
+            ADR_K.forEach(function (kk) { dst[kk] = src[kk] || ""; var el = b.querySelector('[data-k="' + kk + '"]'); if (el) { el.value = dst[kk]; el.classList.remove("bad"); } });
+            dst.adresse = joinAdr(dst); sauver(); return;
+          }
+          inp.value = x.v;
           inp.dispatchEvent(new Event("input", { bubbles: true }));
         });
         inp.after(dd); cible = inp;
       }
-      function champ(e) { var x = e.target; return x && x.matches && x.matches('input[data-k="email"],input[data-k="adresse"]') ? x : null; }
-      pp.addEventListener("focusin", function (e) { var x = champ(e); if (x) ouvrir(x); });
-      pp.addEventListener("input", function (e) { var x = champ(e); if (x && document.activeElement === x) ouvrir(x); });
+      function champ(e) { var x = e.target; return x && x.matches && x.matches('input[data-k="email"],input[data-k="adresse"],input[data-k="rue"]') ? x : null; }
+      pp.addEventListener("focusin", function (e) { var x = champ(e); if (x) ouvrir(x, false); });
+      pp.addEventListener("click", function (e) { var x = champ(e); if (x && !dd) ouvrir(x, false); }); // champ déjà actif : un nouveau clic rouvre la liste
+      pp.addEventListener("input", function (e) { var x = champ(e); if (x && document.activeElement === x) ouvrir(x, true); });
       pp.addEventListener("focusout", function (e) { if (champ(e) === cible) setTimeout(function () { if (cible && document.activeElement !== cible) fermer(); }, 200); });
       pp.addEventListener("keydown", function (e) { if (e.key === "Escape") fermer(); });
     })();
@@ -898,7 +919,7 @@
       var ok = true;
       box.querySelectorAll("#r-people input").forEach(function (i) {
         var k = i.dataset.k, v = i.value.trim();
-        var bad = ((ADM ? ["nom", "prenom"] : ["nom", "prenom", "tel", "email", "adresse"]).indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+        var bad = ((ADM ? ["nom", "prenom"] : ["nom", "prenom", "tel", "email", "adresse"].concat(ADR4 ? ADR_K : [])).indexOf(k) >= 0 && !v) || (k === "email" && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
         i.classList.toggle("bad", !!bad); if (bad) ok = false;
       });
       var m = $("#r-mail", box), badM = !(ADM && !m.value.trim()) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim());
