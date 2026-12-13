@@ -810,6 +810,38 @@
       if (b.dataset.i === "0" && e.target.dataset.k === "email") { var cm = $("#r-mail", box); if (!cm.value || cm.dataset.auto) { cm.value = e.target.value; cm.dataset.auto = "1"; } }
       renderRooms(); renderTeams(); renderTicket(); sauver();
     };
+    // Suggestions (en test) : dans l'e-mail ou l'adresse d'un voyageur, propose ce qui a déjà été saisi pour les autres voyageurs ; un clic remplit le champ
+    if (window.VPL_SUGG) (function () {
+      var pp = $("#r-people", box), dd = null, cible = null;
+      function fermer() { if (dd) dd.remove(); dd = null; cible = null; }
+      function ouvrir(inp) {
+        fermer();
+        var b = inp.closest(".box"), k = inp.dataset.k, i = +b.dataset.i, vu = {}, q = inp.value.trim().toLowerCase(), items = [];
+        st.people.forEach(function (p, j) {
+          var v = String(p[k] || "").trim(), cle = v.toLowerCase();
+          if (j === i || !v || vu[cle] || cle === q || (q && cle.indexOf(q) < 0)) return;
+          vu[cle] = 1; items.push({ v: v, qui: (p.prenom + " " + p.nom).trim(), j: j });
+        });
+        if (!items.length) return;
+        var tactile = window.matchMedia && matchMedia("(hover: none)").matches;
+        dd = document.createElement("div"); dd.className = "sugg";
+        dd.innerHTML = '<div class="sugg-hd">' + (lang === "en" ? "Already entered · " + (tactile ? "tap" : "click") + " to fill" : "Déjà saisi · " + (tactile ? "touchez" : "cliquez") + " pour remplir") + "</div>" +
+          items.map(function (x, n) { return '<button type="button" class="sugg-it" data-n="' + n + '"><b>' + esc(x.v) + "</b><small>" + esc(x.qui ? x.qui + " (" + t("voyageur").toLowerCase() + " " + (x.j + 1) + ")" : t("voyageur") + " " + (x.j + 1)) + "</small></button>"; }).join("");
+        dd.style.top = (inp.offsetTop + inp.offsetHeight + 4) + "px"; dd.style.left = inp.offsetLeft + "px"; dd.style.width = inp.offsetWidth + "px";
+        dd.addEventListener("mousedown", function (e) { e.preventDefault(); }); // garde le curseur dans le champ
+        dd.addEventListener("click", function (e) {
+          var it = e.target.closest(".sugg-it"); if (!it) return;
+          inp.value = items[+it.dataset.n].v; fermer();
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        inp.after(dd); cible = inp;
+      }
+      function champ(e) { var x = e.target; return x && x.matches && x.matches('input[data-k="email"],input[data-k="adresse"]') ? x : null; }
+      pp.addEventListener("focusin", function (e) { var x = champ(e); if (x) ouvrir(x); });
+      pp.addEventListener("input", function (e) { var x = champ(e); if (x && document.activeElement === x) ouvrir(x); });
+      pp.addEventListener("focusout", function (e) { if (champ(e) === cible) setTimeout(function () { if (cible && document.activeElement !== cible) fermer(); }, 200); });
+      pp.addEventListener("keydown", function (e) { if (e.key === "Escape") fermer(); });
+    })();
     $("#r-rooms", box).onchange = function (e) {
       var b = e.target.closest(".box"); var r = st.rooms[+b.dataset.r];
       if (e.target.dataset.sup) { r.sup = e.target.checked; renderRooms(); renderTicket(); sauver(); return; }

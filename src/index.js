@@ -23,6 +23,10 @@ export default {
     }
     // Brouillons de l'admin et aperçu du site avec les modifications non publiées (session admin obligatoire)
     if (url.pathname === "/api/brouillon" || url.pathname === "/api/brouillons" || url.pathname === "/api/apercu") return brouillons(request, env, url);
+    // Page de test des suggestions e-mail / adresse : visible seulement avec la session admin
+    if (/^\/reserver-test(\.html|\/)?$/.test(url.pathname) && !(await readSession(request, env))) {
+      return new Response(null, { status: 303, headers: { Location: "/admin/demandes?next=/reserver-test", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/demande" && request.method === "POST") return creerDemande(request, env);
     // Liste des séjours : ajoute « Complet » automatiquement quand toutes les chambres disponibles sont payées
     if (url.pathname === "/data/sejours.json" && request.method === "GET") {
