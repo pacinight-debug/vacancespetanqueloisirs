@@ -652,7 +652,7 @@
 
     /* --- voyageurs --- */
     // Adresse découpée en n° et rue, code postal, ville, pays (tous obligatoires, sans vérification de format)
-    var ADR4 = !ADM, ADR_K = ["rue", "cp", "ville", "pays"];
+    var ADR4 = true, ADR_K = ["rue", "cp", "ville", "pays"];
     function adr4HTML(p, i, ac) {
       var en = lang === "en", f = function (k, lab, a) { return '<label class="l">' + lab + ' *</label><input data-k="' + k + '"' + (i ? ' name="vpl-' + k + i + '"' : "") + ' value="' + esc(p[k] || "") + '" autocomplete="' + ac(a) + '">'; };
       return f("rue", en ? "No. and street" : "N° et rue", "address-line1") +
@@ -1009,7 +1009,7 @@
       function done(num) { effacerSauv(); if (num) dossier = num; renderTicket(); msg("ok", t("ok")(dossier) + (st.s && st.s.complet && !ADM ? esc(t("wl_ok")) : "")); btn.innerHTML = "✔"; }
       var demande = {
         dossier: dossier, sejour: st.s.id, arrivee: st.arr, depart: st.dep,
-        voyageurs: st.people.map(function (p) { return { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; }),
+        voyageurs: st.people.map(function (p) { var o = { nom: p.nom.trim(), prenom: p.prenom.trim(), tel: p.tel.trim(), email: p.email.trim(), adresse: p.adresse.trim() }; if (ADR4 && (p.rue || p.cp || p.ville)) ADR_K.forEach(function (k) { o[k] = String(p[k] || "").trim(); }); return o; }),
         chambres: st.rooms.map(function (r) { return { type: r.t, occ: r.occ.slice().sort(function (a, b) { return a - b; }), sup: !!r.sup, av: rAv(r), ap: rAp(r) }; }),
         equipes: teamsOut(), email: mail, message: $("#r-msg", box).value, consentement: $("#r-ok", box).checked, langue: lang, botcheck: f.botcheck.checked,
         total_affiche: tt.total
@@ -1047,7 +1047,8 @@
         var nn = nights(d1, E.depart); st.dur = ds.indexOf(nn) >= 0 ? nn : maxN();
       }
       renderDates();
-      var P = (E.voyageurs || []).map(function (p) { return { nom: p.nom || "", prenom: p.prenom || "", tel: p.tel || "", email: p.email || "", adresse: p.adresse || "" }; });
+      // Ancienne réservation (adresse sur une ligne) : l'adresse s'affiche dans « N° et rue », à répartir à la main si besoin
+      var P = (E.voyageurs || []).map(function (p) { var parts = p.rue || p.cp || p.ville; return { nom: p.nom || "", prenom: p.prenom || "", tel: p.tel || "", email: p.email || "", adresse: p.adresse || "", rue: parts ? p.rue || "" : p.adresse || "", cp: p.cp || "", ville: p.ville || "", pays: parts ? p.pays || "" : "France" }; });
       if (P.length) { $("#r-nb", box).value = P.length; st.people = P; syncPeople(); }
       if (E.chambres && E.chambres.length) st.rooms = E.chambres.map(function (r) { return { t: r.type, occ: (r.occ || []).slice(), sup: !!r.sup, av: +r.av || 0, ap: +r.ap || 0 }; });
       st.teams = {};

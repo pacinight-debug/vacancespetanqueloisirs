@@ -148,6 +148,8 @@ export async function creerDemande(request, env) {
   const voy = (Array.isArray(b.voyageurs) ? b.voyageurs : []).slice(0, 20).map((p) => ({
     nom: clean(p && p.nom, 80), prenom: clean(p && p.prenom, 80), tel: clean(p && p.tel, 30),
     email: clean(p && p.email, 120).toLowerCase(), adresse: clean(p && p.adresse, 200),
+    // Adresse découpée (n° et rue, code postal, ville, pays) gardée pour pouvoir la modifier ensuite dans l'admin
+    ...(p && (p.rue || p.cp || p.ville) ? { rue: clean(p.rue, 150), cp: clean(p.cp, 20), ville: clean(p.ville, 80), pays: clean(p.pays, 60) } : {}),
   }));
   const n = voy.length;
   const bad = () => json({ ok: false, error: "champs" }, 400);
@@ -595,7 +597,7 @@ ${tableHTML(list)}
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=49"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=50"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
