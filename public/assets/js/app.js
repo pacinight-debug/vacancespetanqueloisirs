@@ -656,13 +656,14 @@
       while (st.people.length < k) st.people.push({ nom: "", prenom: "", tel: "", email: "", adresse: "" });
       st.people.length = k;
       $("#r-people", box).innerHTML = st.people.map(function (p, i) {
-        var ac = function (v) { return i ? "off" : v; };
+        // Voyageurs 2+ : pas de saisie automatique du navigateur (« off » est ignoré par Chrome) ; en test, un mot inconnu la coupe pour laisser la place à notre liste
+        var ac = function (v) { return i ? (window.VPL_SUGG ? "vpl-" + v : "off") : v; };
         return '<div class="box" data-i="' + i + '"><h4>👤 ' + t("voyageur") + " " + (i + 1) + (i === 0 ? " <em>" + t("main_contact") + "</em>" : "") + "</h4>" +
           '<div class="grid2"><div><label class="l">' + t("last") + '</label><input data-k="nom" value="' + esc(p.nom) + '" autocomplete="' + ac("family-name") + '"></div>' +
           '<div><label class="l">' + t("first") + '</label><input data-k="prenom" value="' + esc(p.prenom) + '" autocomplete="' + ac("given-name") + '"></div></div>' +
           '<div class="grid2"><div><label class="l">' + t("phone") + '</label><input data-k="tel" type="tel" value="' + esc(p.tel) + '" autocomplete="' + ac("tel") + '"></div>' +
-          '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="email" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
-          '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse" value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '"></div>';
+          '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="' + (i && window.VPL_SUGG ? 'text" inputmode="email" name="vpl-m' + i + '" spellcheck="false" autocapitalize="off' : "email") + '" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
+          '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse"' + (i && window.VPL_SUGG ? ' name="vpl-a' + i + '"' : "") + ' value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '"></div>';
       }).join("");
     }
 
