@@ -651,8 +651,8 @@
     }
 
     /* --- voyageurs --- */
-    // En test : adresse découpée en n° et rue, code postal, ville, pays (tous obligatoires, sans vérification de format)
-    var ADR4 = !!window.VPL_SUGG && !ADM, ADR_K = ["rue", "cp", "ville", "pays"];
+    // Adresse découpée en n° et rue, code postal, ville, pays (tous obligatoires, sans vérification de format)
+    var ADR4 = !ADM, ADR_K = ["rue", "cp", "ville", "pays"];
     function adr4HTML(p, i, ac) {
       var en = lang === "en", f = function (k, lab, a) { return '<label class="l">' + lab + ' *</label><input data-k="' + k + '"' + (i ? ' name="vpl-' + k + i + '"' : "") + ' value="' + esc(p[k] || "") + '" autocomplete="' + ac(a) + '">'; };
       return f("rue", en ? "No. and street" : "N° et rue", "address-line1") +
@@ -679,14 +679,14 @@
       while (st.people.length < k) st.people.push(ADR4 ? { nom: "", prenom: "", tel: "", email: "", adresse: "", rue: "", cp: "", ville: "", pays: "France" } : { nom: "", prenom: "", tel: "", email: "", adresse: "" });
       st.people.length = k;
       $("#r-people", box).innerHTML = st.people.map(function (p, i) {
-        // Voyageurs 2+ : pas de saisie automatique du navigateur (« off » est ignoré par Chrome) ; en test, un mot inconnu la coupe pour laisser la place à notre liste
-        var ac = function (v) { return i ? (window.VPL_SUGG ? "vpl-" + v : "off") : v; };
+        // Voyageurs 2+ : pas de saisie automatique du navigateur (« off » est ignoré par Chrome) ; un mot inconnu la coupe pour laisser la place à notre liste
+        var ac = function (v) { return i ? "vpl-" + v : v; };
         return '<div class="box" data-i="' + i + '"><h4>👤 ' + t("voyageur") + " " + (i + 1) + (i === 0 ? " <em>" + t("main_contact") + "</em>" : "") + "</h4>" +
           '<div class="grid2"><div><label class="l">' + t("last") + '</label><input data-k="nom" value="' + esc(p.nom) + '" autocomplete="' + ac("family-name") + '"></div>' +
           '<div><label class="l">' + t("first") + '</label><input data-k="prenom" value="' + esc(p.prenom) + '" autocomplete="' + ac("given-name") + '"></div></div>' +
           '<div class="grid2"><div><label class="l">' + t("phone") + '</label><input data-k="tel" type="tel" value="' + esc(p.tel) + '" autocomplete="' + ac("tel") + '"></div>' +
-          '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="' + (i && window.VPL_SUGG ? 'text" inputmode="email" name="vpl-m' + i + '" spellcheck="false" autocapitalize="off' : "email") + '" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
-          (ADR4 ? adr4HTML(p, i, ac) : '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse"' + (i && window.VPL_SUGG ? ' name="vpl-a' + i + '"' : "") + ' value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '">') + "</div>";
+          '<div><label class="l">' + t("mail_opt") + '</label><input data-k="email" type="' + (i ? 'text" inputmode="email" name="vpl-m' + i + '" spellcheck="false" autocapitalize="off' : "email") + '" value="' + esc(p.email) + '" autocomplete="' + ac("email") + '"></div></div>' +
+          (ADR4 ? adr4HTML(p, i, ac) : '<label class="l">' + t("addr_opt") + '</label><input data-k="adresse"' + (i ? ' name="vpl-a' + i + '"' : "") + ' value="' + esc(p.adresse) + '" autocomplete="' + ac("street-address") + '">') + "</div>";
       }).join("");
     }
 
@@ -835,8 +835,8 @@
       if (b.dataset.i === "0" && e.target.dataset.k === "email") { var cm = $("#r-mail", box); if (!cm.value || cm.dataset.auto) { cm.value = e.target.value; cm.dataset.auto = "1"; } }
       renderRooms(); renderTeams(); renderTicket(); sauver();
     };
-    // Suggestions (en test) : dans l'e-mail ou l'adresse d'un voyageur, propose ce qui a déjà été saisi pour les autres voyageurs ; un clic remplit le champ
-    if (window.VPL_SUGG) (function () {
+    // Suggestions : dans l'e-mail ou l'adresse d'un voyageur, propose ce qui a déjà été saisi pour les autres voyageurs ; un clic remplit le champ
+    (function () {
       var pp = $("#r-people", box), dd = null, cible = null;
       function fermer() { if (dd) dd.remove(); dd = null; cible = null; }
       function ouvrir(inp, tape) {
