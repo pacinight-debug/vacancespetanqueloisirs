@@ -2,6 +2,8 @@
   "sejours": [
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [
         {
           "titre_fr": "Programme du séjour",
@@ -42,13 +44,14 @@
           "libelle_en": "5 days / 4 nights — Triple room"
         }
       ],
-      "complet": false,
+      "complet": true,
       "dotation": "12 110 €",
       "description_en": "📅 5 days / 4 nights, full board\n\n🏨 Hotel DON ANGEL 3*, Santa Susanna\n\n⚪ Men’s Triples tournament (ages 55+) \n\n⚪ Women’s Doubles tournament (ages 50+)\n\n🏆 Total prize pool: €12,110",
       "remplacant": true,
       "actif": true,
       "date_debut": "2027-04-26",
       "description_fr": "📅 5 jours / 4 nuits en pension complète\n\n🏨 Hôtel DON ANGEL 3*  Santa Susanna\n\n⚪ Concours Masculin Triplettes + de 55ans \n\n⚪ Concours Féminin doublettes + de 50ans\n\n🏆 Dotation : 12 110 €",
+      "complet_auto_actif": false,
       "nuits_apres": 0,
       "nuits_avant": 2,
       "organisateur": "APE",
@@ -73,12 +76,12 @@
         "Pension complète Repas sous forme de buffet",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     },
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [],
       "formules": [
         {
@@ -161,12 +164,12 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     },
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [],
       "formules": [
         {
@@ -225,12 +228,12 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     },
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [],
       "formules": [
         {
@@ -289,12 +292,12 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     },
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [],
       "formules": [
         {
@@ -377,12 +380,12 @@
         "Pension complète",
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     },
     {
       "alerte_fr": "",
+      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
+      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
       "rubriques": [],
       "formules": [
         {
@@ -441,9 +444,7 @@
         "Concours de pétanque et dotation",
         "Ambiance conviviale et esprit VPL",
         "Pension complète Repas sous forme de buffet"
-      ],
-      "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
+      ]
     }
   ]
 }
