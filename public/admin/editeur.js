@@ -108,6 +108,19 @@
     appliquer();
   });
 
+  // Croix ✕ d'un séjour : on demande confirmation avant de le supprimer
+  document.addEventListener("click", function (e) {
+    if (!document.body.classList.contains("vpl-sej")) return;
+    var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    var tb = b.parentElement; if (!tb || !/TopBar/.test(String(tb.className)) || b !== tb.lastElementChild || b === tb.firstElementChild) return;
+    var it = tb.closest("[class*=SortableListItem]"); if (!it || it.parentElement.closest("[class*=SortableListItem]")) return;
+    var i = items().indexOf(it), list = donnees() || [], s = list[i] || {};
+    var nom = s.titre_fr || "Nouveau séjour";
+    if (!window.confirm("Supprimer le séjour « " + nom + " »" + (s.date_debut ? " du " + fr(s.date_debut) : "") + " ?\n\nTant que vous ne cliquez pas sur « Publier », le site en ligne ne change pas.")) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    } else { ouvertPour = -1; signature = ""; }
+  }, true);
+
   var ouverture = 0, ouvertPour = -1;
   function appliquer() {
     var ici = PAGE.test(location.hash);

@@ -44,8 +44,10 @@
   st.textContent = "#vpl-brouillons a,#vpl-brouillons button{background:#fff;color:#071d40;border:0;border-radius:999px;padding:4px 11px;font:700 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}" +
     "#vpl-brouillons button.dng{background:#fde2e1;color:#a50e0e}#vpl-brouillons .moi{background:#0b2a5b;color:#fff}" +
     "body.vpl-bb{padding-top:var(--vpl-bb,0px)}body.vpl-bb [class*=AppHeaderContainer],body.vpl-bb [class*=EditorContainer] [class*=ToolbarContainer]{top:var(--vpl-bb,0px)!important}" +
-    ".vpl-save{margin:0 0 0 8px;border:0;border-radius:6px;background:#f6c431;color:#071d40;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
-    ".vpl-prev{margin:0 8px;border:0;border-radius:6px;background:#0b2a5b;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}";
+    ".vpl-save{margin:0 0 0 6px;border:0;border-radius:6px;background:#f6c431;color:#071d40;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
+    ".vpl-prev{margin:0 6px;border:0;border-radius:6px;background:#0b2a5b;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
+    "[class*=ToolbarSubSectionFirst],[class*=ToolbarSectionMain]{flex-wrap:nowrap!important}" +
+    "@media (max-width:1350px){.vpl-lx{display:none}.vpl-save,.vpl-prev{padding:0 10px;font-size:13px}}";
   document.head.appendChild(st);
   var liste = [], etat = { cle: null };
   function afficher() {
@@ -133,11 +135,13 @@
   // « 💾 Enregistrer sans publier » : garde le brouillon tout de suite (le site ne change pas)
   function sauverMaintenant(b) {
     var k = cle(), c = k && ctxDe(k), data = c && donnees(c); if (!data) return;
-    var txt = JSON.stringify(data), ok = function () { b.textContent = "✅ Brouillon enregistré"; setTimeout(function () { b.textContent = "💾 Enregistrer sans publier"; }, 2500); afficher(); };
-    if (txt === etat.base) { b.textContent = "Aucune modification"; setTimeout(function () { b.textContent = "💾 Enregistrer sans publier"; }, 2000); return; }
+    var txt = JSON.stringify(data), ok = function () { b.textContent = "✅ Enregistré"; setTimeout(function () { b.innerHTML = LBL_SAVE; }, 2500); afficher(); };
+    if (txt === etat.base) { b.textContent = "Rien à enregistrer"; setTimeout(function () { b.innerHTML = LBL_SAVE; }, 2000); return; }
     etat.dernier = txt; b.textContent = "Enregistrement…"; enregistrer(k, data).then(ok);
   }
 
+  // Sur un écran étroit, « sans publier » est masqué pour que « Publier » reste sur la même ligne
+  var LBL_SAVE = '💾 Enregistrer<span class="vpl-lx"> sans publier</span>';
   /* ---------- Boutons « 💾 Enregistrer sans publier » et « 👁 Prévisualiser » à côté de « Publier » ---------- */
   function poserBouton() {
     if (!cle()) return;
@@ -152,7 +156,7 @@
     b.title = "Voir le site avec vos modifications, avant de publier";
     b.onclick = function (e) { e.preventDefault(); previsualiser(); };
     var sv = document.createElement("button");
-    sv.type = "button"; sv.className = "vpl-save"; sv.textContent = "💾 Enregistrer sans publier";
+    sv.type = "button"; sv.className = "vpl-save"; sv.innerHTML = LBL_SAVE;
     sv.title = "Garder vos modifications en brouillon : le site ne change pas tant que vous ne cliquez pas sur « Publier »";
     sv.onclick = function (e) { e.preventDefault(); sauverMaintenant(sv); };
     hote.parentNode.insertBefore(sv, hote.previousSibling && hote.previousSibling.className === "vpl-prev" ? hote.previousSibling : hote);
