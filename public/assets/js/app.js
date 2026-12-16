@@ -14,7 +14,7 @@
       back: "← Tous les séjours", included: "Ce qui est inclus", prices: "Formules et tarifs",
       not_found: "Ce séjour est introuvable.", org: "Organisé par", dotation: "Dotation",
       formule_col: "Formule", price_col: "Prix / pers.", night_col: "Nuit sup. / pers.*", to_confirm: "à confirmer",
-      dispo: "*Sous réserve de disponibilité.",
+      dispo: "*Sous réserve de disponibilité.", famille: "Chambres familiales disponibles sur demande : contactez-nous.",
       conditions: "Conditions", c_pay: "Paiement", c_cancel: "Annulation", c_tax: "Taxe de séjour",
       gallery: "Voir les photos", close: "Fermer ✕", no_photos: "Les photos arrivent bientôt !",
       /* formulaire */
@@ -62,7 +62,7 @@
       back: "← All holidays", included: "What's included", prices: "Packages and prices",
       not_found: "This holiday could not be found.", org: "Organised by", dotation: "Prize money",
       formule_col: "Package", price_col: "Price / person", night_col: "Extra night / person*", to_confirm: "to be confirmed",
-      dispo: "*Subject to availability.",
+      dispo: "*Subject to availability.", famille: "Family rooms available on request: please contact us.",
       conditions: "Terms", c_pay: "Payment", c_cancel: "Cancellation", c_tax: "Tourist tax",
       gallery: "See the photos", close: "Close ✕", no_photos: "Photos coming soon!",
       s_sejour: "Holiday", s_dates: "Arrival and departure dates", s_prices: "Packages for these dates", s_people: "Travellers",
@@ -453,7 +453,7 @@
       '<label class="l">' + t("arrival") + '</label><div class="opts" id="r-arr"></div>' +
       '<label class="l">' + t("departure") + '</label><div class="opts" id="r-dep"></div><div id="r-dnote"></div></section>' +
       '<section class="step"><h3><span class="n">3</span>' + t("s_prices") + '</h3><p class="hint">' + t("prices_hint") + "</p>" +
-      '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("dispo") + "</p></section>" +
+      '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("dispo") + '<br>' + t("famille") + "</p></section>" +
       '<section class="step"><h3><span class="n">4</span>' + t("s_people") + "</h3>" +
       '<div class="grid2"><div><label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"></div>' +
       '<div><label class="l" for="r-nbch">' + t("nb_rooms") + '</label><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div></section>' +
