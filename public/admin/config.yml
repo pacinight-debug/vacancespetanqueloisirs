@@ -259,11 +259,11 @@ collections:
           value_type: float
           min: 0
           required: false
-        - name: visible_site
-          label: Afficher sur le site
-          hint: 'Décochez pour une chambre sur demande (ex : familiale / quadruple) : elle ne sera proposée que dans la saisie de réservation de l''espace admin.'
+        - name: masquer_site
+          label: Réservée à l'admin (masquée sur le site)
+          hint: 'Laisser décoché pour les formules normales. Cochez pour une chambre sur demande (ex : familiale / quadruple) : elle ne sera proposée que dans la saisie de réservation de l''espace admin.'
           widget: boolean
-          default: true
+          default: false
           required: false
       - name: nuits_avant
         label: 'Formulaire : nuits possibles AVANT le séjour (0 à 4)'

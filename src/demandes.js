@@ -149,7 +149,7 @@ export async function creerDemande(request, env) {
   const today = new Date().toISOString().slice(0, 10);
   const s0 = adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && (!x.date_fin || x.date_fin >= today));
   // Sur le site, les formules non affichées (case « Afficher sur le site » décochée) ne sont pas réservables
-  const s = s0 && !adm ? { ...s0, formules: (s0.formules || []).filter((f) => f.visible_site !== false) } : s0;
+  const s = s0 && !adm ? { ...s0, formules: (s0.formules || []).filter((f) => f.visible_site !== false && f.masquer_site !== true) } : s0;
   const tf = s && tarif(s, String(b.arrivee || ""), String(b.depart || ""));
   const email = clean(b.email, 120).toLowerCase();
   const voy = (Array.isArray(b.voyageurs) ? b.voyageurs : []).slice(0, 20).map((p) => ({
@@ -735,7 +735,7 @@ $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onc
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=54"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=55"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {

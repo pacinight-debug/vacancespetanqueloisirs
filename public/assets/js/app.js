@@ -1247,7 +1247,7 @@
     isHome ? opt("/data/accueil.json") : null, isHome ? opt("/data/rubriques.json") : null, isHome ? opt("/data/infos.json") : null])
     .then(function (res) {
       // Formules décochées « Afficher sur le site » (ex : chambre familiale sur demande) : seulement dans la saisie admin
-      if (!ADM) (res[0].sejours || []).forEach(function (s) { s.formules = (s.formules || []).filter(function (f) { return f.visible_site !== false; }); });
+      if (!ADM) (res[0].sejours || []).forEach(function (s) { s.formules = (s.formules || []).filter(function (f) { return f.visible_site !== false && f.masquer_site !== true; }); });
       var all = visibleSejours(res[0].sejours), cfg = res[1] || {};
       var id = params.get("id");
       // Sur la page d'un séjour, le bouton « Réserver » du menu ouvre le bulletin avec ce séjour déjà choisi
