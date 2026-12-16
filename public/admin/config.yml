@@ -43,6 +43,112 @@ collections:
         label: Visible sur le site
         widget: boolean
         default: true
+      - name: organisateur
+        label: Organisateur
+        widget: select
+        options:
+        - VPL
+        - APE
+        - G.O.M.
+        default: VPL
+      - name: cheque_ordre
+        label: Chèque à l'ordre de
+        hint: VPL, APE… (vide = celui des Réglages)
+        widget: string
+        required: false
+      - name: dotation
+        label: Dotation
+        hint: 'Ex : 9 320 €'
+        widget: string
+        required: false
+      - name: id
+        label: Identifiant technique (adresse de la page)
+        hint: 'Sans espace ni accent, ex : mai-2027. À ne pas changer une fois le séjour en ligne.'
+        widget: string
+        pattern:
+        - ^[a-z0-9-]+$
+        - Minuscules, chiffres et tirets uniquement
+      - name: date_debut
+        label: Date d'arrivée (début normal du séjour)
+        widget: datetime
+        date_format: DD/MM/YYYY
+        time_format: false
+        format: YYYY-MM-DD
+        picker_utc: true
+      - name: date_fin
+        label: Date de départ (fin normale du séjour)
+        widget: datetime
+        date_format: DD/MM/YYYY
+        time_format: false
+        format: YYYY-MM-DD
+        picker_utc: true
+      - name: nuits_avant
+        label: 'Formulaire : nuits possibles AVANT le séjour (0 à 4)'
+        hint: Arrivée anticipée proposée au client. Maximum 4.
+        widget: number
+        value_type: int
+        min: 0
+        max: 4
+        default: 2
+      - name: nuits_apres
+        label: 'Formulaire : nuits possibles APRÈS le séjour (0 à 4)'
+        hint: 0 = pas de départ après la date prévue.
+        widget: number
+        value_type: int
+        min: 0
+        max: 4
+        default: 0
+      - name: formules
+        label: Formules et tarifs
+        label_singular: formule
+        hint: Une ligne par durée et par type de chambre. Le prix affiché sur la fiche est celui de la chambre double de chaque durée.
+        widget: list
+        collapsed: true
+        summary: '{{fields.chambre | upper}} · {{fields.nuits}} nuits · {{fields.prix}} € / pers. · nuit sup. {{fields.prix_nuit_sup}} € · {{fields.masquer_site | ternary(''🔒 admin seulement'', ''✅ sur le site'')}}'
+        fields:
+        - name: libelle_fr
+          label: Intitulé
+          hint: 'Ex : 5 jours / 4 nuits — Chambre double'
+          widget: string
+        - name: libelle_en
+          label: Intitulé en anglais
+          widget: string
+          required: false
+        - name: chambre
+          label: Type de chambre
+          hint: La liste se modifie dans Réglages › Types de chambre.
+          widget: relation
+          collection: reglages
+          file: chambres
+          value_field: types.*.code
+          search_fields:
+          - types.*.nom_fr
+          display_fields:
+          - types.*.nom_fr
+        - name: nuits
+          label: Nombre de nuits
+          hint: 'Ex : 4 pour « 5 jours / 4 nuits ».'
+          widget: number
+          value_type: int
+          min: 1
+        - name: prix
+          label: Prix par personne (€)
+          widget: number
+          value_type: float
+          min: 0
+        - name: prix_nuit_sup
+          label: Nuit supplémentaire par personne (€)
+          hint: 'Laisser vide si inconnu : le site affichera « à confirmer ».'
+          widget: number
+          value_type: float
+          min: 0
+          required: false
+        - name: masquer_site
+          label: Réservée à l'admin (masquée sur le site)
+          hint: 'Laisser décoché pour les formules normales. Cochez pour une chambre sur demande (ex : familiale / quadruple) : elle ne sera proposée que dans la saisie de réservation de l''espace admin.'
+          widget: boolean
+          default: false
+          required: false
       - name: complet
         label: Complet
         hint: Affiche « Complet » sur le site. Les clients peuvent encore réserver, mais en liste d'attente.
@@ -93,42 +199,6 @@ collections:
         widget: text
         default: "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available."
         required: false
-      - name: date_debut
-        label: Date d'arrivée (début normal du séjour)
-        widget: datetime
-        date_format: DD/MM/YYYY
-        time_format: false
-        format: YYYY-MM-DD
-        picker_utc: true
-      - name: date_fin
-        label: Date de départ (fin normale du séjour)
-        widget: datetime
-        date_format: DD/MM/YYYY
-        time_format: false
-        format: YYYY-MM-DD
-        picker_utc: true
-      - name: image
-        label: Photo principale
-        widget: image
-        required: false
-      - name: organisateur
-        label: Organisateur
-        widget: select
-        options:
-        - VPL
-        - APE
-        - G.O.M.
-        default: VPL
-      - name: cheque_ordre
-        label: Chèque à l'ordre de
-        hint: VPL, APE… (vide = celui des Réglages)
-        widget: string
-        required: false
-      - name: dotation
-        label: Dotation
-        hint: 'Ex : 9 320 €'
-        widget: string
-        required: false
       - widget: markdown
         required: true
         buttons: &id001
@@ -140,7 +210,6 @@ collections:
         editor_components: &id002 []
         modes: &id003
         - rich_text
-        - raw
         name: resume_fr
         label: Résumé (carte sur l'accueil)
       - widget: markdown
@@ -214,73 +283,10 @@ collections:
           modes: *id003
           name: texte_en
           label: Texte en anglais
-      - name: formules
-        label: Formules et tarifs
-        label_singular: formule
-        hint: Une ligne par durée et par type de chambre. Le prix affiché sur la fiche est celui de la chambre double de chaque durée.
-        widget: list
-        collapsed: true
-        summary: '{{fields.libelle_fr}} — {{fields.prix}} €'
-        fields:
-        - name: libelle_fr
-          label: Intitulé
-          hint: 'Ex : 5 jours / 4 nuits — Chambre double'
-          widget: string
-        - name: libelle_en
-          label: Intitulé en anglais
-          widget: string
-          required: false
-        - name: chambre
-          label: Type de chambre
-          hint: La liste se modifie dans Réglages › Types de chambre.
-          widget: relation
-          collection: reglages
-          file: chambres
-          value_field: types.*.code
-          search_fields:
-          - types.*.nom_fr
-          display_fields:
-          - types.*.nom_fr
-        - name: nuits
-          label: Nombre de nuits
-          hint: 'Ex : 4 pour « 5 jours / 4 nuits ».'
-          widget: number
-          value_type: int
-          min: 1
-        - name: prix
-          label: Prix par personne (€)
-          widget: number
-          value_type: float
-          min: 0
-        - name: prix_nuit_sup
-          label: Nuit supplémentaire par personne (€)
-          hint: 'Laisser vide si inconnu : le site affichera « à confirmer ».'
-          widget: number
-          value_type: float
-          min: 0
-          required: false
-        - name: masquer_site
-          label: Réservée à l'admin (masquée sur le site)
-          hint: 'Laisser décoché pour les formules normales. Cochez pour une chambre sur demande (ex : familiale / quadruple) : elle ne sera proposée que dans la saisie de réservation de l''espace admin.'
-          widget: boolean
-          default: false
-          required: false
-      - name: nuits_avant
-        label: 'Formulaire : nuits possibles AVANT le séjour (0 à 4)'
-        hint: Arrivée anticipée proposée au client. Maximum 4.
-        widget: number
-        value_type: int
-        min: 0
-        max: 4
-        default: 2
-      - name: nuits_apres
-        label: 'Formulaire : nuits possibles APRÈS le séjour (0 à 4)'
-        hint: 0 = pas de départ après la date prévue.
-        widget: number
-        value_type: int
-        min: 0
-        max: 4
-        default: 0
+      - name: image
+        label: Photo principale
+        widget: image
+        required: false
       - name: alerte_fr
         label: 'Formulaire : message d''avertissement (facultatif)'
         hint: 'Ex : festival bruyant avant le séjour. S''affiche sur la fiche et sous les dates.'
@@ -308,13 +314,6 @@ collections:
         widget: boolean
         default: false
         required: false
-      - name: id
-        label: Identifiant technique (adresse de la page)
-        hint: 'Sans espace ni accent, ex : mai-2027. À ne pas changer une fois le séjour en ligne.'
-        widget: string
-        pattern:
-        - ^[a-z0-9-]+$
-        - Minuscules, chiffres et tirets uniquement
 - name: accueil
   label: 🏠 Page d'accueil
   description: Bandeau, 18 ans de l'association, rubriques photos et galeries, liste à puces, infos pratiques.
