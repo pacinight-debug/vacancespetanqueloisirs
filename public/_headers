@@ -2,3 +2,5 @@
   Cache-Control: no-cache
 /admin/*
   X-Robots-Tag: noindex
+/admin/config.yml
+  Cache-Control: no-cache
