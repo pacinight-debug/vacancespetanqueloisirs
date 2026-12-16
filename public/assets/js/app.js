@@ -26,7 +26,7 @@
       formule: "Formule", choose_dur: "Formule (durée du séjour) *", from_pp: "à partir de", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
-      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", add_person: "+ Ajouter un voyageur", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
+      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", add_person: "+ Ajouter un voyageur", del_person: "Supprimer ce voyageur", del_person_q: function (nm) { return "Supprimer le voyageur « " + nm + " » et ce qui a été saisi pour lui ?"; }, resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_full: "complet pour ce type de chambre", sup_only: "seule la chambre supérieure reste disponible pour ce type", err_full: "Un type de chambre choisi vient d'être complet : merci d'en choisir un autre.", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", r_dates: "Dates :", r_arr: "arrivée", r_dep: "départ", n_before: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " avant"; }, n_after: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " après"; }, room_total: "Total chambre :", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs, ainsi que de créer la composition des chambres.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
@@ -73,7 +73,7 @@
       formule: "Package", choose_dur: "Package (length of stay) *", from_pp: "from", no_after: "No extra night is possible after this holiday.",
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
-      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", add_person: "+ Add a traveller", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
+      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", add_person: "+ Add a traveller", del_person: "Delete this traveller", del_person_q: function (nm) { return "Delete traveller \u201c" + nm + "\u201d and everything entered for them?"; }, resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_full: "fully booked for this room type", sup_only: "only the superior room is still available for this type", err_full: "One of the room types you chose is now fully booked: please choose another one.", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", r_dates: "Dates:", r_arr: "arrival", r_dep: "departure", n_before: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " before"; }, n_after: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " after"; }, room_total: "Room total:", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
       rooms_hint: "We suggest rooms based on the number of travellers, and let you set up who shares each room.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
@@ -686,7 +686,7 @@
       $("#r-people", box).innerHTML = st.people.map(function (p, i) {
         // Voyageurs 2+ : pas de saisie automatique du navigateur (« off » est ignoré par Chrome) ; un mot inconnu la coupe pour laisser la place à notre liste
         var ac = function (v) { return i ? "vpl-" + v : v; };
-        return '<div class="box" data-i="' + i + '"><h4>👤 ' + t("voyageur") + " " + (i + 1) + (i === 0 ? " <em>" + t("main_contact") + "</em>" : "") + "</h4>" +
+        return '<div class="box" data-i="' + i + '"><h4>👤 ' + t("voyageur") + " " + (i + 1) + (i === 0 ? " <em>" + t("main_contact") + "</em>" : "") +  (st.people.length > 1 ? '<button type="button" class="r-trash" data-delp="' + i + '" title="' + esc(t("del_person")) + '" aria-label="' + esc(t("del_person")) + '">🗑️</button>' : "") + "</h4>" +
           '<div class="grid2"><div><label class="l">' + t("last") + '</label><input data-k="nom" value="' + esc(p.nom) + '" autocomplete="' + ac("family-name") + '"></div>' +
           '<div><label class="l">' + t("first") + '</label><input data-k="prenom" value="' + esc(p.prenom) + '" autocomplete="' + ac("given-name") + '"></div></div>' +
           '<div class="grid2"><div><label class="l">' + t("phone") + '</label><input data-k="tel" type="tel" value="' + esc(p.tel) + '" autocomplete="' + ac("tel") + '"></div>' +
@@ -868,6 +868,22 @@
         v = Math.max(Number(el.min) || 1, Math.min(Number(el.max) || 20, v)); if (String(v) === el.value) return;
         el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
       };
+    });
+    // 🗑️ d'un voyageur : on retire ce voyageur précis ; les suivants remontent d'un rang, chambres et équipes suivent
+    $("#r-people", box).addEventListener("click", function (e) {
+      var d = e.target.closest("[data-delp]"); if (!d || n() < 2) return;
+      var x = +d.dataset.delp, p = st.people[x], nm = names()[x];
+      var rempli = ["nom", "prenom", "tel", "email", "rue", "cp", "ville", "adresse"].some(function (k) { return String(p[k] || "").trim(); });
+      if (rempli && !window.confirm(t("del_person_q")(nm))) return;
+      st.people.splice(x, 1);
+      var sh = function (i) { return i > x ? i - 1 : i; };
+      st.rooms = st.rooms.filter(function (r) { var had = r.occ.length; r.occ = r.occ.filter(function (i) { return i !== x; }).map(sh); return !had || r.occ.length || st.rooms.length < 2; });
+      Object.keys(st.teams || {}).forEach(function (k) { st.teams[k].forEach(function (row) {
+        var f = function (v) { return v === "" || v.charAt(0) === "~" ? v : +v === x ? "" : String(sh(+v)); };
+        row.j = row.j.map(f); row.r = f(row.r || "");
+      }); });
+      if (!st.rooms.length) st.rooms = autoRooms();
+      $("#r-nb", box).value = n(); syncPeople(); render();
     });
     $("#r-addp", box).onclick = function () {
       var el = $("#r-nb", box); if (n() >= 20) return; el.value = n() + 1; majVoyageurs();

@@ -521,3 +521,5 @@ body:has(.apercu-bar){padding-bottom:60px}
 .resa button.cpt-b{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:var(--yellow);font:800 1.6rem/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .resa button.cpt-b:hover{background:var(--navy-dark)}
 #r-addp{margin-top:4px}
+#r-people .box h4{justify-content:flex-start;align-items:center}
+#r-people .box h4 .r-trash{margin-left:auto}
