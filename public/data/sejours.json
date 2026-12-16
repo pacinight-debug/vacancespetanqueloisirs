@@ -42,6 +42,15 @@
           "prix_nuit_sup": 55,
           "prix": 360,
           "libelle_en": "5 days / 4 nights — Triple room"
+        },
+        {
+          "visible_site": false,
+          "libelle_fr": "5 jours / 4 nuits — Chambre quadruple",
+          "libelle_en": "5 days / 4 nights — Quadruple room",
+          "chambre": "quadruple",
+          "nuits": 2,
+          "prix": 300,
+          "prix_nuit_sup": 40
         }
       ],
       "complet": false,
