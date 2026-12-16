@@ -108,7 +108,7 @@
     appliquer();
   });
 
-  var ouverture = 0;
+  var ouverture = 0, ouvertPour = -1;
   function appliquer() {
     var ici = PAGE.test(location.hash);
     document.body.classList.toggle("vpl-sej", ici);
@@ -123,15 +123,23 @@
     if (bar) bar.setAttribute("data-vpl-cache", "1");
     var it = its[choix]; if (!it) return;
     // Séjour replié : on l'ouvre (un seul clic, pas en boucle)
+    // (on regarde le bloc des champs lui-même, pas un champ : nos blocs repliés cachent les champs)
     var lab = it.querySelector('label[for^="titre_fr-field-"]');
-    if (!lab || !lab.offsetParent) {
-      if (Date.now() - ouverture > 1500) { var t = it.querySelector("[class*=TopBar] button"); if (t) { ouverture = Date.now(); t.click(); } }
+    var cc = lab && lab.closest("[class*=ControlContainer]");
+    var champs = cc && cc.parentElement;
+    var visible = champs && champs.getClientRects().length > 0;
+    if (!visible) {
+      if (ouvertPour !== choix && Date.now() - ouverture > 1500) {
+        var t = it.querySelector("[class*=TopBar] button");
+        if (t) { ouverture = Date.now(); ouvertPour = choix; t.click(); }
+      }
       return;
     }
+    ouvertPour = choix;
     ranger(it);
   }
   var t1 = null;
   new MutationObserver(function () { clearTimeout(t1); t1 = setTimeout(appliquer, 120); }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("hashchange", function () { signature = ""; setTimeout(appliquer, 50); });
+  window.addEventListener("hashchange", function () { signature = ""; ouvertPour = -1; setTimeout(appliquer, 50); });
   setInterval(appliquer, 1500);
 })();
