@@ -15,6 +15,7 @@ export const FICHIERS = {
   "pages/infos-pratiques": { data: "/data/pages/infos-pratiques.json", nom: "Page Informations pratiques", page: "/informations-pratiques" },
   "reglages/reglages": { data: "/data/reglages.json", nom: "Réglages (contact, paiement)", page: "/#sejours" },
   "reglages/chambres": { data: "/data/chambres.json", nom: "Types de chambre", page: "/#sejours" },
+  "reglages/modeles_mail": { data: "/data/modeles-mail.json", nom: "Modèles d'e-mails aux clients", page: "/admin/demandes" },
 };
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });

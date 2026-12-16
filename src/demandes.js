@@ -451,7 +451,8 @@ export const MODELES_DEFAUT = [
     sujet_fr: "Votre réservation {dossier} — Vacances Pétanque Loisirs", texte_fr: "Bonjour {prenom},\n\n\n\nVacances Pétanque Loisirs",
     sujet_en: "Your booking {dossier} — Vacances Pétanque Loisirs", texte_en: "Hello {prenom},\n\n\n\nVacances Pétanque Loisirs" },
 ];
-const modelesMail = (cfg) => (Array.isArray(cfg && cfg.modeles_mail) && cfg.modeles_mail.length ? cfg.modeles_mail : MODELES_DEFAUT);
+// Modèles : Réglages › « Modèles d'e-mails aux clients » (fichier modeles-mail.json)
+const modelesMail = (m) => (m && Array.isArray(m.modeles) && m.modeles.length ? m.modeles : MODELES_DEFAUT);
 function remplirModele(txt, r, s, cfg, en) {
   const p0 = JSON.parse(r.participants || "[]")[0] || {};
   const lg = en ? "en" : "fr";
@@ -643,7 +644,7 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
       await env.DB.prepare("UPDATE demandes SET mails = ? WHERE id = ?").bind(JSON.stringify(h.slice(-50)), id).run();
       return page("Écrire au client", `<div class="card"><p style="font-size:1.1rem;margin-top:0">✅ E-mail « ${esc(sujet)} » envoyé à <b>${esc(dest.join(", "))}</b>.</p><p><a class="btn-mod" href="${retour}">← Retour aux demandes</a></p></div>`);
     }
-    const M = modelesMail(cfg);
+    const M = modelesMail(await env.ASSETS.fetch(new Request(url.origin + "/data/modeles-mail.json")).then((x) => (x.ok ? x.json() : null)).catch(() => null));
     const choisi = Math.max(0, M.findIndex((m) => m.code && m.code === url.searchParams.get("modele")));
     const data = M.map((m) => ({ nom: m.nom || "Modèle", recap: !!m.recap,
       fr: [remplirModele(m.sujet_fr, r, s, cfg, false), remplirModele(m.texte_fr, r, s, cfg, false)],

@@ -1033,7 +1033,11 @@ collections:
       widget: boolean
       default: false
       required: false
-    - name: modeles_mail
+  - name: modeles_mail
+    label: ✉️ Modèles d'e-mails aux clients
+    file: public/data/modeles-mail.json
+    fields:
+    - name: modeles
       label: Modèles d'e-mails aux clients
       label_singular: modèle d'e-mail
       hint: 'Utilisés par le bouton « ✉️ Écrire au client » de la page Demandes (le texte reste modifiable avant chaque envoi). Mots remplacés automatiquement : {prenom} {nom} {dossier} {sejour} {total} {ordre} {adresse_cheque} {arrivee} {depart}'
