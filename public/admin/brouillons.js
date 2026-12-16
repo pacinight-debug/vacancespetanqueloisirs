@@ -9,7 +9,8 @@
     "sejours/sejours": ["Séjours", "/#sejours"], "accueil/accueil": ["Page d'accueil", "/"], "accueil/rubriques": ["Galeries photos", "/#hotel"],
     "accueil/infos": ["Infos pratiques", "/#infos"], "pages/contact": ["Page Contact", "/contact"], "pages/mentions": ["Mentions légales", "/mentions-legales"],
     "pages/confidentialite": ["Confidentialité", "/confidentialite"], "pages/hotel": ["Page Hôtel Don Angel", "/hotel"],
-    "reglages/reglages": ["Réglages", "/#sejours"], "reglages/chambres": ["Types de chambre", "/#sejours"]
+    "reglages/reglages": ["Réglages", "/#sejours"], "reglages/chambres": ["Types de chambre", "/#sejours"],
+    "pages/infos-pratiques": ["Page Informations pratiques", "/informations-pratiques"], "reglages/modeles_mail": ["Modèles d'e-mails", "/"]
   };
   // La sauvegarde locale de Decap ferait doublon avec nos brouillons : on ne pose pas sa question
   var conf0 = window.confirm;
@@ -43,6 +44,7 @@
   st.textContent = "#vpl-brouillons a,#vpl-brouillons button{background:#fff;color:#071d40;border:0;border-radius:999px;padding:4px 11px;font:700 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}" +
     "#vpl-brouillons button.dng{background:#fde2e1;color:#a50e0e}#vpl-brouillons .moi{background:#0b2a5b;color:#fff}" +
     "body.vpl-bb{padding-top:var(--vpl-bb,0px)}body.vpl-bb [class*=AppHeaderContainer],body.vpl-bb [class*=EditorContainer] [class*=ToolbarContainer]{top:var(--vpl-bb,0px)!important}" +
+    ".vpl-save{margin:0 0 0 8px;border:0;border-radius:6px;background:#f6c431;color:#071d40;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
     ".vpl-prev{margin:0 8px;border:0;border-radius:6px;background:#0b2a5b;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}";
   document.head.appendChild(st);
   var liste = [], etat = { cle: null };
@@ -128,7 +130,15 @@
   }
   if (CMS.registerEventListener) ["postSave", "postPublish"].forEach(function (n) { try { CMS.registerEventListener({ name: n, handler: publie }); } catch (e) {} });
 
-  /* ---------- Bouton « 👁 Prévisualiser » à côté de « Publier » ---------- */
+  // « 💾 Enregistrer sans publier » : garde le brouillon tout de suite (le site ne change pas)
+  function sauverMaintenant(b) {
+    var k = cle(), c = k && ctxDe(k), data = c && donnees(c); if (!data) return;
+    var txt = JSON.stringify(data), ok = function () { b.textContent = "✅ Brouillon enregistré"; setTimeout(function () { b.textContent = "💾 Enregistrer sans publier"; }, 2500); afficher(); };
+    if (txt === etat.base) { b.textContent = "Aucune modification"; setTimeout(function () { b.textContent = "💾 Enregistrer sans publier"; }, 2000); return; }
+    etat.dernier = txt; b.textContent = "Enregistrement…"; enregistrer(k, data).then(ok);
+  }
+
+  /* ---------- Boutons « 💾 Enregistrer sans publier » et « 👁 Prévisualiser » à côté de « Publier » ---------- */
   function poserBouton() {
     if (!cle()) return;
     if (document.querySelector(".vpl-prev")) return;
@@ -141,10 +151,23 @@
     b.type = "button"; b.className = "vpl-prev"; b.textContent = "👁 Prévisualiser";
     b.title = "Voir le site avec vos modifications, avant de publier";
     b.onclick = function (e) { e.preventDefault(); previsualiser(); };
+    var sv = document.createElement("button");
+    sv.type = "button"; sv.className = "vpl-save"; sv.textContent = "💾 Enregistrer sans publier";
+    sv.title = "Garder vos modifications en brouillon : le site ne change pas tant que vous ne cliquez pas sur « Publier »";
+    sv.onclick = function (e) { e.preventDefault(); sauverMaintenant(sv); };
+    hote.parentNode.insertBefore(sv, hote.previousSibling && hote.previousSibling.className === "vpl-prev" ? hote.previousSibling : hote);
     hote.parentNode.insertBefore(b, hote);
   }
+  // Decap affiche « Modifications non enregistrées » tant que rien n'est publié : avec un brouillon gardé, on l'indique clairement
+  function corrigerStatut() {
+    if (!cle() || !etat.brouillon || etat.dernier !== JSON.stringify(donnees(ctxDe(cle()) || { entry: {} }) || null)) return;
+    [].slice.call(document.querySelectorAll("header div, header span, [class*=Toolbar] div, [class*=Toolbar] span")).forEach(function (el) {
+      if (el.children.length === 0 && /^modifications non enregistrées$/i.test((el.textContent || "").trim())) { el.textContent = "Brouillon enregistré · non publié"; el.style.color = "#8a6d00"; }
+    });
+  }
   var t1 = null;
-  new MutationObserver(function () { clearTimeout(t1); t1 = setTimeout(poserBouton, 200); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(function () { clearTimeout(t1); t1 = setTimeout(function () { poserBouton(); corrigerStatut(); }, 200); }).observe(document.body, { childList: true, subtree: true });
+  setInterval(corrigerStatut, 1500);
   chargerListe(); setInterval(chargerListe, 60000);
 })();
 
