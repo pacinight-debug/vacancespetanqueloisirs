@@ -505,7 +505,15 @@ function page(title, body) {
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f7f1e5;color:#1b2433}
 header{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header img{width:40px}header b{flex:1;font-size:1.1rem}header a{color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}
-main{padding:16px;max-width:1200px;margin:0 auto}
+main{padding:16px;max-width:1200px;margin:0 auto}main:has(.dwrap){max-width:1500px}
+.dwrap{display:flex;gap:18px;align-items:flex-start}.dside{width:290px;flex:none;position:sticky;top:12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 10px rgba(7,29,64,.08);max-height:calc(100vh - 24px);overflow:auto}
+.dside h3{margin:4px 8px 8px;font-size:.8rem;text-transform:uppercase;color:#5b6575;letter-spacing:.04em}.dside h3.p{margin-top:14px}
+.dside a{display:block;padding:8px 10px;border-radius:8px;margin-bottom:3px;color:#1b2433;text-decoration:none}.dside a b{display:block;font-size:.92rem}.dside a small{color:#5b6575}.dside a.on{background:#0b2a5b;color:#fff}.dside a.on small{color:#c8d3ea}.dside a:hover:not(.on){background:#f3f5f9}
+.dmain{flex:1;min-width:0}.dsel{display:none;width:100%;padding:11px;border-radius:10px;border:1.5px solid #0b2a5b;font-weight:600;margin-bottom:12px;background:#fff}
+section.dossier{display:block}section.dossier[hidden]{display:none}.dhead{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px rgba(7,29,64,.08)}
+.dhead img{width:120px;height:80px;object-fit:cover;border-radius:8px;flex:none}.dhead h2{margin:0 0 4px;font-size:1.25rem;color:#0b2a5b}.dhead .dd{color:#5b6575;margin:0 0 6px}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.kpis div{background:#f7f1e5;border-radius:10px;padding:6px 12px;color:#5b6575;font-size:.85rem}.kpis b{display:block;font-size:1.15rem;color:#0b2a5b}
+@media(max-width:800px){.dwrap{display:block}.dside{display:none}.dsel{display:block}.dhead img{width:80px;height:56px}}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters a{padding:6px 12px;border-radius:999px;background:#fff;color:#0b2a5b;text-decoration:none;font-weight:600;border:1px solid #d9dee8}
 .filters a.on{background:#0b2a5b;color:#fff}
 .card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(7,29,64,.08);padding:14px 16px;margin-bottom:12px}
@@ -838,7 +846,7 @@ ${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?
 
   // Un dossier par séjour (ordre des dates), les séjours terminés rangés dans « Séjours passés »
   const groupes = new Map();
-  for (const s of [...sejours].sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)))) groupes.set(s.id, { id: s.id, titre: s.titre_fr, debut: s.date_debut, fin: s.date_fin, items: [], complet: !!s.complet, auto: !!s.complet_auto, stock: stockSejour(s).lignes });
+  for (const s of [...sejours].sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)))) groupes.set(s.id, { id: s.id, image: s.image || "", titre: s.titre_fr, debut: s.date_debut, fin: s.date_fin, items: [], complet: !!s.complet, auto: !!s.complet_auto, stock: stockSejour(s).lignes });
   for (const [r, html] of cards) {
     if (!groupes.has(r.sejour_id)) groupes.set(r.sejour_id, { id: r.sejour_id, titre: r.sejour_titre + " (séjour retiré du site)", debut: r.arrivee, fin: r.depart, items: [] });
     groupes.get(r.sejour_id).items.push([r, html]);
@@ -854,26 +862,40 @@ ${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?
       if (r.statut === "payee" || r.statut === "offerte") { const det = JSON.parse(r.detail || "null"); for (const c of (det && det.chambres) || []) { const k = `${c.type}|${c.sup ? 1 : 0}`; pay[k] = (pay[k] || 0) + 1; } }
     }
     const stockTxt = (g.stock || []).map((x) => { const k = `${x.chambre}|${x.superieure ? 1 : 0}`, p = pay[k] || 0, plein = p >= Number(x.nombre); return `<span class="tag ch-pay${plein ? " plein" : ""}" title="Chambres payées / disponibles">🛏️ ${esc(x.chambre)}${x.superieure ? " supérieure" : ""} ${p}/${Number(x.nombre)}${plein ? " complet" : ""}</span>`; }).join(" ");
-    const etat = (g.complet ? `<span class="tag complet">🔴 Complet${g.auto ? " (auto)" : ""}</span> ` : "") + stockTxt + (att ? ` <span class="tag attente">⏳ ${att} en attente</span>` : "");
+    const etat = (g.complet ? `<span class="tag complet">🔴 Complet${g.auto ? " (auto)" : ""}</span> ` : "") + stockTxt;
     const pastilles = STATUTS.filter(([k]) => n[k]).map(([k, l]) => `<span class="tag ${k}" title="${l}">${ICONE[k]} ${n[k]}</span>`).join(" ");
     const bandeau = `<div class="fbar"><button type="button" data-f="" class="on">Toutes (${g.items.length})</button>` +
       STATUTS.map(([k, l]) => `<button type="button" data-f="${k}" class="f-${k}">${ICONE[k]} ${l}s (${n[k] || 0})</button>`).join("") +
       `<a href="/admin/demandes.xlsx?sejour=${encodeURIComponent(g.id)}">⬇ Export Excel de ce séjour</a>${ajout(g)}</div>`;
-    return `<details class="dossier" id="s-${esc(g.id)}"><summary><span class="ico"></span><span class="t"><b>${esc(g.titre)}</b><small>${g.debut ? `${fr(g.debut)} → ${fr(g.fin)}` : ""}</small></span>
-<span class="cnt">${g.items.length} demande${g.items.length > 1 ? "s" : ""} · ${voy} voyageur${voy > 1 ? "s" : ""}</span><span class="past">${etat} ${pastilles}</span></summary>
-<div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>${ajout(g) ? `<div class="fbar">${ajout(g)}</div>` : ""}`}</div></details>`;
+    // Résumé chiffré du séjour (demandes en liste d'attente et annulées non comptées dans le total)
+    const comptees = g.items.filter(([r]) => !r.attente && r.statut !== "annulee").map(([r]) => r);
+    const montant = comptees.reduce((t, r) => t + du(r), 0);
+    g.menu = `${g.debut ? fr(g.debut) + " · " : ""}${comptees.length} demande${comptees.length > 1 ? "s" : ""} · ${voy} voy.${g.complet ? " · 🔴" : ""}`;
+    return `<section class="dossier" id="s-${esc(g.id)}" hidden><div class="dhead">${g.image ? `<img src="${esc(g.image)}" alt="">` : ""}<div style="flex:1;min-width:0"><h2>${esc(g.titre)}</h2>
+<p class="dd">${g.debut ? `📅 ${fr(g.debut)} → ${fr(g.fin)}` : ""} ${etat}</p>
+<div class="kpis"><div><b>${comptees.length}</b>demande${comptees.length > 1 ? "s" : ""}</div><div><b>${voy}</b>voyageur${voy > 1 ? "s" : ""}</div><div><b>${eur(montant)}</b>total</div>${att ? `<div><b>${att}</b>en attente</div>` : ""}</div></div></div>
+<div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>${ajout(g) ? `<div class="fbar">${ajout(g)}</div>` : ""}`}</div></section>`;
   };
   const tous = [...groupes.values()];
   const aVenir = tous.filter((g) => !g.fin || g.fin >= today), passes = tous.filter((g) => g.fin && g.fin < today);
-  const arbre = aVenir.map(dossier).join("") +
-    (passes.length ? `<details class="dossier passes" id="s-passes"><summary><span class="ico"></span><span class="t"><b>Séjours passés</b></span><span class="cnt">${passes.length} séjour${passes.length > 1 ? "s" : ""}</span></summary><div class="inside">${passes.reverse().map(dossier).join("")}</div></details>` : "");
+  // Menu des séjours à gauche (liste déroulante sur téléphone) ; un seul séjour affiché à la fois
+  passes.reverse();
+  const sections = aVenir.map(dossier).join("") + passes.map(dossier).join("");
+  const lien = (g) => `<a href="#s-${esc(g.id)}" data-s="s-${esc(g.id)}"><b>${esc(g.titre)}</b><small>${esc(g.menu)}</small></a>`;
+  const opt = (g) => `<option value="s-${esc(g.id)}">${esc(g.titre)} · ${esc(g.menu)}</option>`;
+  const arbre = `<div class="dwrap"><nav class="dside"><h3>Séjours à venir</h3>${aVenir.map(lien).join("") || `<p class="muted" style="margin:0 8px">Aucun</p>`}${passes.length ? `<h3 class="p">🗂️ Séjours passés</h3>${passes.map(lien).join("")}` : ""}</nav>
+<div class="dmain"><select class="dsel" aria-label="Séjour">${aVenir.map(opt).join("")}${passes.length ? `<optgroup label="Séjours passés">${passes.map(opt).join("")}</optgroup>` : ""}</select>${sections || `<p class="card muted">Aucun séjour.</p>`}</div></div>`;
 
   const script = `<script>(function(){
-var K="vpl-dossiers",open=[];try{open=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
-var h=decodeURIComponent(location.hash.slice(1));if(h&&open.indexOf(h)<0)open.push(h);
-document.querySelectorAll("details.dossier").forEach(function(d){
-  if(open.indexOf(d.id)>=0){d.open=true;var p=d.parentElement.closest("details.dossier");if(p)p.open=true;}
-  d.addEventListener("toggle",function(){var i=open.indexOf(d.id);if(d.open&&i<0)open.push(d.id);if(!d.open&&i>=0)open.splice(i,1);try{localStorage.setItem(K,JSON.stringify(open))}catch(e){}});
+var secs=[].slice.call(document.querySelectorAll("section.dossier")),sel=document.querySelector(".dsel");
+function montre(id,haut){var s=document.getElementById(id);if(!s||!s.matches("section.dossier"))s=secs[0];if(!s)return;
+  secs.forEach(function(x){x.hidden=x!==s});document.querySelectorAll(".dside a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-s")===s.id)});
+  if(sel)sel.value=s.id;try{localStorage.setItem("vpl-sejour",s.id)}catch(e){}if(haut)window.scrollTo(0,0);}
+var h=decodeURIComponent(location.hash.slice(1)),m="";try{m=localStorage.getItem("vpl-sejour")||""}catch(e){}
+montre(h||m,false);
+window.addEventListener("hashchange",function(){montre(decodeURIComponent(location.hash.slice(1)),true)});
+if(sel)sel.onchange=function(){location.hash=sel.value};
+secs.forEach(function(d){
   var bar=d.querySelector(":scope>.inside>.fbar");if(!bar)return;
   function applique(f){bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-f")===f)});var vis=0;
     d.querySelectorAll(":scope>.inside>.dem").forEach(function(c){var ok=!f||c.getAttribute("data-statut")===f;c.hidden=!ok;if(ok)vis++;});
@@ -881,7 +903,6 @@ document.querySelectorAll("details.dossier").forEach(function(d){
   bar.querySelectorAll("button").forEach(function(b){b.onclick=function(){applique(b.getAttribute("data-f"))}});
   var f0="";try{f0=localStorage.getItem("vpl-f-"+d.id)||""}catch(e){}if(f0)applique(f0);
 });
-if(h){var el=document.getElementById(h);if(el)el.scrollIntoView();}
 })();</script>`;
   const okDos = url.searchParams.get("ok");
   const okMsg = okDos && /^VPL-\d{4}-[A-Z0-9]{5}$/.test(okDos) ? `<div class="card" style="background:#d5f3dc;color:#11612a;font-weight:600">✔ Réservation ${esc(okDos)} enregistrée.</div>` : "";
