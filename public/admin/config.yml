@@ -1033,6 +1033,47 @@ collections:
       widget: boolean
       default: false
       required: false
+    - name: modeles_mail
+      label: Modèles d'e-mails aux clients
+      label_singular: modèle d'e-mail
+      hint: 'Utilisés par le bouton « ✉️ Écrire au client » de la page Demandes (le texte reste modifiable avant chaque envoi). Mots remplacés automatiquement : {prenom} {nom} {dossier} {sejour} {total} {ordre} {adresse_cheque} {arrivee} {depart}'
+      widget: list
+      collapsed: true
+      summary: '{{fields.nom}}'
+      required: false
+      fields:
+      - name: nom
+        label: Nom du modèle
+        widget: string
+      - name: code
+        label: Proposé automatiquement
+        widget: select
+        options:
+        - label: Non
+          value: ''
+        - label: Après « Passer en réservation » (liste d'attente)
+          value: place_liberee
+        default: ''
+        required: false
+      - name: recap
+        label: Joindre le récapitulatif de la réservation (coché par défaut)
+        widget: boolean
+        default: false
+        required: false
+      - name: sujet_fr
+        label: Sujet
+        widget: string
+      - name: texte_fr
+        label: Texte
+        widget: text
+      - name: sujet_en
+        label: Sujet en anglais
+        widget: string
+        required: false
+      - name: texte_en
+        label: Texte en anglais
+        widget: text
+        required: false
   - name: chambres
     label: Types de chambre
     file: public/data/chambres.json

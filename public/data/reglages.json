@@ -12,5 +12,52 @@
   "taxe_fr": "La taxe de séjour est à régler directement à l'hôtel.",
   "taxe_en": "The tourist tax is paid directly at the hotel.",
   "brevo_expiration": "2027-12-09",
-  "envoi_brevo": true
+  "envoi_brevo": true,
+  "modeles_mail": [
+    {
+      "nom": "Place libérée (liste d'attente → réservation)",
+      "code": "place_liberee",
+      "recap": true,
+      "sujet_fr": "Bonne nouvelle : une place s'est libérée — {dossier}",
+      "texte_fr": "Bonjour {prenom},\n\nBonne nouvelle : une place s'est libérée pour le séjour « {sejour} ». Votre demande n° {dossier}, qui était en liste d'attente, est maintenant une réservation.\n\nPour la confirmer, merci de nous envoyer votre règlement de {total} par chèque à l'ordre de {ordre}, en inscrivant le numéro de dossier {dossier} au dos, à l'adresse suivante : {adresse_cheque}.\n\nÀ très bientôt !\nVacances Pétanque Loisirs",
+      "sujet_en": "Good news: a place has become available — {dossier}",
+      "texte_en": "Hello {prenom},\n\nGood news: a place has become available for « {sejour} ». Your request no. {dossier}, which was on the waiting list, is now a booking.\n\nTo confirm it, please send your payment of {total} by cheque payable to {ordre}, with the booking number {dossier} written on the back, to: {adresse_cheque}.\n\nSee you soon!\nVacances Pétanque Loisirs"
+    },
+    {
+      "nom": "Paiement reçu",
+      "code": "",
+      "recap": false,
+      "sujet_fr": "Paiement reçu — {dossier}",
+      "texte_fr": "Bonjour {prenom},\n\nNous avons bien reçu votre règlement pour le séjour « {sejour} » (dossier n° {dossier}). Votre réservation est confirmée.\n\nMerci et à très bientôt !\nVacances Pétanque Loisirs",
+      "sujet_en": "Payment received — {dossier}",
+      "texte_en": "Hello {prenom},\n\nWe have received your payment for « {sejour} » (booking no. {dossier}). Your booking is confirmed.\n\nThank you and see you soon!\nVacances Pétanque Loisirs"
+    },
+    {
+      "nom": "Rappel de paiement",
+      "code": "",
+      "recap": true,
+      "sujet_fr": "Rappel : règlement de votre séjour — {dossier}",
+      "texte_fr": "Bonjour {prenom},\n\nSauf erreur de notre part, nous n'avons pas encore reçu le règlement de votre séjour « {sejour} » (dossier n° {dossier}, {total}).\n\nMerci de nous envoyer votre chèque à l'ordre de {ordre}, avec le numéro de dossier au dos, à l'adresse suivante : {adresse_cheque}.\n\nSi vous l'avez déjà envoyé, merci de ne pas tenir compte de ce message.\nVacances Pétanque Loisirs",
+      "sujet_en": "Reminder: payment for your stay — {dossier}",
+      "texte_en": "Hello {prenom},\n\nUnless we are mistaken, we have not yet received the payment for « {sejour} » (booking no. {dossier}, {total}).\n\nPlease send your cheque payable to {ordre}, with the booking number on the back, to: {adresse_cheque}.\n\nIf you have already sent it, please disregard this message.\nVacances Pétanque Loisirs"
+    },
+    {
+      "nom": "Informations avant le départ",
+      "code": "",
+      "recap": true,
+      "sujet_fr": "Votre séjour approche — {sejour}",
+      "texte_fr": "Bonjour {prenom},\n\nVotre séjour « {sejour} » approche : arrivée le {arrivee}, départ le {depart}.\n\nVous trouverez toutes les informations pratiques sur notre site : www.vacancespetanqueloisirs.com/informations-pratiques\n\nÀ très bientôt !\nVacances Pétanque Loisirs",
+      "sujet_en": "Your stay is coming up — {sejour}",
+      "texte_en": "Hello {prenom},\n\nYour stay « {sejour} » is coming up: arrival on {arrivee}, departure on {depart}.\n\nYou will find all the practical information on our website: www.vacancespetanqueloisirs.com/informations-pratiques\n\nSee you soon!\nVacances Pétanque Loisirs"
+    },
+    {
+      "nom": "Message libre",
+      "code": "",
+      "recap": false,
+      "sujet_fr": "Votre réservation {dossier} — Vacances Pétanque Loisirs",
+      "texte_fr": "Bonjour {prenom},\n\n\n\nVacances Pétanque Loisirs",
+      "sujet_en": "Your booking {dossier} — Vacances Pétanque Loisirs",
+      "texte_en": "Hello {prenom},\n\n\n\nVacances Pétanque Loisirs"
+    }
+  ]
 }

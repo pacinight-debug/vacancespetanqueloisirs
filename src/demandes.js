@@ -56,6 +56,7 @@ async function ensureSchema(env) {
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN detail TEXT").run(); } catch { /* colonne déjà présente */ }
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN origine TEXT").run(); } catch { /* colonne déjà présente */ }
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN attente INTEGER DEFAULT 0").run(); } catch { /* colonne déjà présente */ }
+  try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN mails TEXT").run(); } catch { /* colonne déjà présente */ }
   schemaOk = true;
 }
 
@@ -424,6 +425,52 @@ function mailClient(c) {
   return { html, text };
 }
 
+/* ---------- E-mails au client depuis l'admin : modèles (Réglages › Modèles d'e-mails), modifiables avant l'envoi ---------- */
+export const MODELES_DEFAUT = [
+  { nom: "Place libérée (liste d'attente → réservation)", code: "place_liberee", recap: true,
+    sujet_fr: "Bonne nouvelle : une place s'est libérée — {dossier}",
+    texte_fr: "Bonjour {prenom},\n\nBonne nouvelle : une place s'est libérée pour le séjour « {sejour} ». Votre demande n° {dossier}, qui était en liste d'attente, est maintenant une réservation.\n\nPour la confirmer, merci de nous envoyer votre règlement de {total} par chèque à l'ordre de {ordre}, en inscrivant le numéro de dossier {dossier} au dos, à l'adresse suivante : {adresse_cheque}.\n\nÀ très bientôt !\nVacances Pétanque Loisirs",
+    sujet_en: "Good news: a place has become available — {dossier}",
+    texte_en: "Hello {prenom},\n\nGood news: a place has become available for « {sejour} ». Your request no. {dossier}, which was on the waiting list, is now a booking.\n\nTo confirm it, please send your payment of {total} by cheque payable to {ordre}, with the booking number {dossier} written on the back, to: {adresse_cheque}.\n\nSee you soon!\nVacances Pétanque Loisirs" },
+  { nom: "Paiement reçu", code: "", recap: false,
+    sujet_fr: "Paiement reçu — {dossier}",
+    texte_fr: "Bonjour {prenom},\n\nNous avons bien reçu votre règlement pour le séjour « {sejour} » (dossier n° {dossier}). Votre réservation est confirmée.\n\nMerci et à très bientôt !\nVacances Pétanque Loisirs",
+    sujet_en: "Payment received — {dossier}",
+    texte_en: "Hello {prenom},\n\nWe have received your payment for « {sejour} » (booking no. {dossier}). Your booking is confirmed.\n\nThank you and see you soon!\nVacances Pétanque Loisirs" },
+  { nom: "Rappel de paiement", code: "", recap: true,
+    sujet_fr: "Rappel : règlement de votre séjour — {dossier}",
+    texte_fr: "Bonjour {prenom},\n\nSauf erreur de notre part, nous n'avons pas encore reçu le règlement de votre séjour « {sejour} » (dossier n° {dossier}, {total}).\n\nMerci de nous envoyer votre chèque à l'ordre de {ordre}, avec le numéro de dossier au dos, à l'adresse suivante : {adresse_cheque}.\n\nSi vous l'avez déjà envoyé, merci de ne pas tenir compte de ce message.\nVacances Pétanque Loisirs",
+    sujet_en: "Reminder: payment for your stay — {dossier}",
+    texte_en: "Hello {prenom},\n\nUnless we are mistaken, we have not yet received the payment for « {sejour} » (booking no. {dossier}, {total}).\n\nPlease send your cheque payable to {ordre}, with the booking number on the back, to: {adresse_cheque}.\n\nIf you have already sent it, please disregard this message.\nVacances Pétanque Loisirs" },
+  { nom: "Informations avant le départ", code: "", recap: true,
+    sujet_fr: "Votre séjour approche — {sejour}",
+    texte_fr: "Bonjour {prenom},\n\nVotre séjour « {sejour} » approche : arrivée le {arrivee}, départ le {depart}.\n\nVous trouverez toutes les informations pratiques sur notre site : www.vacancespetanqueloisirs.com/informations-pratiques\n\nÀ très bientôt !\nVacances Pétanque Loisirs",
+    sujet_en: "Your stay is coming up — {sejour}",
+    texte_en: "Hello {prenom},\n\nYour stay « {sejour} » is coming up: arrival on {arrivee}, departure on {depart}.\n\nYou will find all the practical information on our website: www.vacancespetanqueloisirs.com/informations-pratiques\n\nSee you soon!\nVacances Pétanque Loisirs" },
+  { nom: "Message libre", code: "", recap: false,
+    sujet_fr: "Votre réservation {dossier} — Vacances Pétanque Loisirs", texte_fr: "Bonjour {prenom},\n\n\n\nVacances Pétanque Loisirs",
+    sujet_en: "Your booking {dossier} — Vacances Pétanque Loisirs", texte_en: "Hello {prenom},\n\n\n\nVacances Pétanque Loisirs" },
+];
+const modelesMail = (cfg) => (Array.isArray(cfg && cfg.modeles_mail) && cfg.modeles_mail.length ? cfg.modeles_mail : MODELES_DEFAUT);
+function remplirModele(txt, r, s, cfg, en) {
+  const p0 = JSON.parse(r.participants || "[]")[0] || {};
+  const lg = en ? "en" : "fr";
+  const v = { prenom: p0.prenom || "", nom: String(p0.nom || "").toUpperCase(), dossier: r.dossier, sejour: (en && s && s.titre_en) || r.sejour_titre, total: eur(du(r)),
+    ordre: r.cheque_ordre || (cfg && cfg.cheque_ordre) || "VPL", adresse_cheque: (cfg && cfg.cheque_adresse) || "", arrivee: jour(r.arrivee, lg), depart: jour(r.depart, lg) };
+  return String(txt || "").replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+}
+function mailLibre(r, s, sujet, texte, recap) {
+  const en = r.langue === "en";
+  const corps = String(texte).split(/\n{2,}/).map((para) => P(esc(para).replace(/\n/g, "<br>"))).join("");
+  const list = recap ? lignes({ d: r, s: s || {} }, en) : null;
+  const titreR = en ? "Your booking summary" : "Récapitulatif de votre réservation";
+  const html = shellHTML(sujet, corps + (list ? `<h2 style="margin:18px 0 8px;${FONT}font-size:17px;color:${NAVY};">${titreR}</h2>` + tableHTML(list) : ""));
+  const text = `${texte}\n${list ? `\n${titreR.toUpperCase()}\n${tableText(list)}\n` : ""}\nwww.vacancespetanqueloisirs.com\n`;
+  return { html, text };
+}
+const histoMails = (r) => { try { return JSON.parse(r.mails || "[]"); } catch { return []; } };
+const heureParis = (iso) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)).replace(" ", " à ");
+
 /* ---------- Session admin (cookie signé) ---------- */
 const hex = (t) => [...new TextEncoder().encode(t)].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function hmac(key, data) {
@@ -571,12 +618,64 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
 
+  // Écrire au client : modèle au choix, sujet et texte modifiables, récapitulatif joint ou non
+  if (path === "/admin/demandes/mail") {
+    const post = request.method === "POST";
+    const f = post ? await request.formData() : null;
+    const id = parseInt(post ? f.get("id") : url.searchParams.get("id"), 10) || 0;
+    const r = await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(id).first();
+    if (!r) return page("Écrire au client", `<p class="card warn">Demande introuvable. <a href="/admin/demandes">Retour aux demandes</a></p>`);
+    const { sejours, cfg } = await loadData(env, url.origin).catch(() => ({ sejours: [], cfg: {} }));
+    const s = sejours.find((x) => x.id === r.sejour_id) || {};
+    const retour = "/admin/demandes#s-" + encodeURIComponent(r.sejour_id);
+    const nomClient = (() => { const p0 = JSON.parse(r.participants || "[]")[0] || {}; return `${p0.prenom || ""} ${String(p0.nom || "").toUpperCase()}`.trim(); })();
+    if (post) {
+      const sujet = clean(f.get("sujet"), 200), texte = cleanText(f.get("texte"), 8000), modele = clean(f.get("modele_nom"), 80) || "Message", recap = f.get("recap") === "1";
+      if (!EMAIL_RE.test(r.email || "")) return page("Écrire au client", `<p class="card warn">Ce dossier n'a pas d'adresse e-mail valide. <a href="${retour}">Retour aux demandes</a></p>`);
+      if (!sujet || !texte) return page("Écrire au client", `<p class="card warn">Le sujet et le texte sont obligatoires. <a href="javascript:history.back()">Revenir au message</a></p>`);
+      if (cfg.envoi_brevo !== true) return page("Écrire au client", `<p class="card warn">L'envoi des e-mails est désactivé (Réglages › « Envoyer les e-mails avec Brevo »). <a href="javascript:history.back()">Revenir au message</a></p>`);
+      const ok = await sendMail(env, { to: r.email, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: sujet, ...mailLibre(r, s, sujet, texte, recap) });
+      if (!ok) return page("Écrire au client", `<p class="card warn">L'e-mail n'a pas pu être envoyé (Brevo). Réessayez dans un instant. <a href="javascript:history.back()">Revenir au message</a></p>`);
+      const h = histoMails(r); h.push({ date: new Date().toISOString(), modele, sujet });
+      await env.DB.prepare("UPDATE demandes SET mails = ? WHERE id = ?").bind(JSON.stringify(h.slice(-50)), id).run();
+      return page("Écrire au client", `<div class="card"><p style="font-size:1.1rem;margin-top:0">✅ E-mail « ${esc(sujet)} » envoyé à <b>${esc(r.email)}</b>.</p><p><a class="btn-mod" href="${retour}">← Retour aux demandes</a></p></div>`);
+    }
+    const M = modelesMail(cfg);
+    const choisi = Math.max(0, M.findIndex((m) => m.code && m.code === url.searchParams.get("modele")));
+    const data = M.map((m) => ({ nom: m.nom || "Modèle", recap: !!m.recap,
+      fr: [remplirModele(m.sujet_fr, r, s, cfg, false), remplirModele(m.texte_fr, r, s, cfg, false)],
+      en: [remplirModele(m.sujet_en || m.sujet_fr, r, s, cfg, true), remplirModele(m.texte_en || m.texte_fr, r, s, cfg, true)] }));
+    const apres = url.searchParams.get("apres") === "confirmer";
+    const h = histoMails(r);
+    return page("Écrire au client", `${apres ? `<div class="card" style="background:#d5f3dc"><b>✅ La demande ${esc(r.dossier)} est passée en réservation.</b> Voulez-vous prévenir le client ? Relisez le message ci-dessous, modifiez-le si besoin, puis envoyez-le. Sinon, cliquez sur « Ne pas envoyer ».</div>` : ""}
+<form class="card mailf" method="post" action="/admin/demandes/mail"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="modele_nom" id="m-nom">
+<p style="margin-top:0">À : <b>${esc(nomClient)}</b> &lt;${esc(r.email || "pas d'adresse e-mail")}&gt; · dossier ${esc(r.dossier)} · ${esc(r.sejour_titre)}</p>
+${h.length ? `<p class="muted">Déjà envoyés : ${h.map((x) => `${esc(x.modele)} (${esc(heureParis(x.date))})`).join(" · ")}</p>` : ""}
+<div class="mrow"><label>Modèle<br><select id="m-mod">${data.map((m, i) => `<option value="${i}"${i === choisi ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</select></label>
+<label>Langue<br><select id="m-lang"><option value="fr"${r.langue === "en" ? "" : " selected"}>Français</option><option value="en"${r.langue === "en" ? " selected" : ""}>Anglais</option></select></label></div>
+<label>Sujet<br><input name="sujet" id="m-sujet" required></label>
+<label>Message<br><textarea name="texte" id="m-texte" rows="14" required></textarea></label>
+<label class="chk"><input type="checkbox" name="recap" value="1" id="m-recap"> Joindre le récapitulatif de la réservation (voyageurs, chambres, total)</label>
+<p class="muted">L'e-mail part de contact@vacancespetanqueloisirs.com ; si le client répond, sa réponse arrive sur ${esc(cfg.email_contact || "contact@vacancespetanqueloisirs.com")}.</p>
+<div class="mrow"><button type="submit" class="btn-conf" onclick="return confirm('Envoyer cet e-mail à ${esc(r.email || "")} ?')">✉️ Envoyer l'e-mail</button><a class="btn-mod" href="${retour}">${apres ? "Ne pas envoyer" : "Annuler"}</a></div></form>
+<style>.mailf label{display:block;margin:0 0 12px;font-weight:600}.mailf input:not([type=checkbox]),.mailf textarea{width:100%;box-sizing:border-box;font-weight:400}.mailf .chk{font-weight:400}.mrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.mrow label{flex:0 1 auto}</style>
+<script>(function(){var D=${JSON.stringify(data).replace(/</g, "\\u003c")},$=function(i){return document.getElementById(i)},modif=false;
+function fill(){var m=D[+$("m-mod").value],l=$("m-lang").value;$("m-sujet").value=m[l][0];$("m-texte").value=m[l][1];$("m-recap").checked=m.recap;$("m-nom").value=m.nom;modif=false;}
+function chg(e){if(modif&&!confirm("Remplacer le texte que vous avez modifié par le modèle ?")){return;}fill();}
+$("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onchange=chg;$("m-lang").onchange=chg;fill();})();</script>`);
+  }
+
   if (path === "/admin/demandes/maj" && request.method === "POST") {
     const f = await request.formData();
     const id = parseInt(f.get("id"), 10);
     const ligne = await env.DB.prepare("SELECT sejour_id FROM demandes WHERE id = ?").bind(id).first();
     if (f.get("action") === "supprimer") await env.DB.prepare("DELETE FROM demandes WHERE id = ?").bind(id).run();
-    else if (f.get("action") === "confirmer") await env.DB.prepare("UPDATE demandes SET attente = 0 WHERE id = ?").bind(id).run();
+    else if (f.get("action") === "confirmer") {
+      await env.DB.prepare("UPDATE demandes SET attente = 0 WHERE id = ?").bind(id).run();
+      // Propose tout de suite de prévenir le client (« Place libérée »), avec la possibilité de ne pas envoyer
+      const c = await env.DB.prepare("SELECT email FROM demandes WHERE id = ?").bind(id).first();
+      if (c && EMAIL_RE.test(c.email || "")) return new Response(null, { status: 303, headers: { Location: `/admin/demandes/mail?id=${id}&modele=place_liberee&apres=confirmer` } });
+    }
     else {
       const st = String(f.get("statut"));
       if (STATUTS.some(([k]) => k === st)) await env.DB.prepare("UPDATE demandes SET statut = ?, note = ? WHERE id = ?").bind(st, cleanText(f.get("note"), 1000), id).run();
@@ -691,7 +790,7 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
     const manuel = r.origine && r.origine !== "Site internet";
     const mailWarn = manuel ? "" : !r.mail_admin || !r.mail_client ? `<div class="warn">⚠️ E-mail non envoyé${!r.mail_client ? " au client" : ""}${!r.mail_admin ? (!r.mail_client ? " ni" : "") + " à contact@" : ""}.</div>` : "";
     return [r, `<div class="card dem st-${esc(r.statut)}" data-statut="${esc(r.statut)}"><div class="top"><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib)}</span><b>${esc(parts[0] ? parts[0].prenom + " " + parts[0].nom.toUpperCase() : r.email)}</b>
-<span>${r.personnes} pers. · ${eur(du(r))}</span>${R.det && R.det.remise && r.statut !== "offerte" ? `<span class="tag remise">🏷️ Remise −${eur(R.det.remise.montant)}</span>` : ""}${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}${r.attente ? `<span class="tag attente">⏳ Liste d'attente</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}
+<span>${r.personnes} pers. · ${eur(du(r))}</span>${R.det && R.det.remise && r.statut !== "offerte" ? `<span class="tag remise">🏷️ Remise −${eur(R.det.remise.montant)}</span>` : ""}${manuel ? `<span class="tag saisie">✍️ saisie admin · ${esc(r.origine)}</span>` : ""}${r.attente ? `<span class="tag attente">⏳ Liste d'attente</span>` : ""}<span class="muted">${esc(r.dossier)} · ${manuel ? "saisie" : "reçue"} le ${fr(r.cree_le.slice(0, 10))} à ${r.cree_le.slice(11, 16)} UTC</span></div>${mailWarn}${dbl}${histoMails(r).map((x) => `<div class="muted histo">✉️ ${esc(x.modele)} envoyé le ${esc(heureParis(x.date))}</div>`).join("")}
 <details><summary>Détails</summary><table>
 <tr><td class="muted">Formule</td><td>${esc(r.formule)}</td></tr>
 <tr><td class="muted">Dates</td><td>${esc(jour(r.arrivee))} → ${esc(jour(r.depart))}${r.anticipee ? ` (arrivée ${r.anticipee} nuit(s) en avance)` : ""}</td></tr>
@@ -710,9 +809,10 @@ ${R.det && R.det.remise ? `<tr><td class="muted">Remise</td><td>${esc(remiseTxt(
 <select name="statut">${STATUTS.map(([k, l]) => `<option value="${k}"${k === r.statut ? " selected" : ""}>${l}</option>`).join("")}</select>
 <input name="note" placeholder="Note interne (ex : chèque reçu le…)" value="${esc(r.note || "")}" style="flex:1;min-width:180px">
 <button type="submit" name="action" value="maj">Enregistrer</button>
-${r.attente ? `<button type="submit" name="action" value="confirmer" class="btn-conf" onclick="return confirm('Passer la demande ${esc(r.dossier)} de la liste d\'attente en réservation normale ? Elle comptera alors dans les totaux et l\'export.')">✅ Passer en réservation</button>` : ""}
+${r.attente ? `<button type="submit" name="action" value="confirmer" class="btn-conf" onclick="return confirm('Passer la demande ${esc(r.dossier)} de la liste d\'attente en réservation normale ? Elle comptera alors dans les totaux et l\'export. Vous pourrez ensuite prévenir le client par e-mail.')">✅ Passer en réservation</button>` : ""}
 <a class="btn-mod" href="/admin/demandes/saisie?id=${r.id}">✏️ Modifier</a>
 <a class="btn-mod" href="/admin/demandes/imprimer?id=${r.id}" target="_blank" rel="noopener">🖨 Imprimer</a>
+${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?id=${r.id}">✉️ Écrire au client</a>` : ""}
 <button type="submit" name="action" value="supprimer" class="del" onclick="return confirm('Supprimer définitivement la demande ${esc(r.dossier)} ?')">Supprimer</button></form></div>`];
   });
 
