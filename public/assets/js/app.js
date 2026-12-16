@@ -453,7 +453,7 @@
       '<label class="l">' + t("arrival") + '</label><div class="opts" id="r-arr"></div>' +
       '<label class="l">' + t("departure") + '</label><div class="opts" id="r-dep"></div><div id="r-dnote"></div></section>' +
       '<section class="step"><h3><span class="n">3</span>' + t("s_prices") + '</h3><p class="hint">' + t("prices_hint") + "</p>" +
-      '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("dispo") + '<br>' + t("famille") + "</p></section>" +
+      '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("famille") + '<br>' + t("dispo") + "</p></section>" +
       '<section class="step"><h3><span class="n">4</span>' + t("s_people") + "</h3>" +
       '<div class="grid2"><div><label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"></div>' +
       '<div><label class="l" for="r-nbch">' + t("nb_rooms") + '</label><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div></section>' +
