@@ -306,7 +306,7 @@ async function sendMail(env, { to, replyTo, subject, html, text }) {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: [{ email: to }], replyTo: { email: replyTo }, subject, htmlContent: html, textContent: text }),
+      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: (Array.isArray(to) ? to : [to]).map((email) => ({ email })), replyTo: { email: replyTo }, subject, htmlContent: html, textContent: text }),
     });
     if (!r.ok) console.log("Brevo", r.status, (await r.text()).slice(0, 300));
     return r.ok;
@@ -631,14 +631,17 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
     const nomClient = (() => { const p0 = JSON.parse(r.participants || "[]")[0] || {}; return `${p0.prenom || ""} ${String(p0.nom || "").toUpperCase()}`.trim(); })();
     if (post) {
       const sujet = clean(f.get("sujet"), 200), texte = cleanText(f.get("texte"), 8000), modele = clean(f.get("modele_nom"), 80) || "Message", recap = f.get("recap") === "1";
-      if (!EMAIL_RE.test(r.email || "")) return page("Écrire au client", `<p class="card warn">Ce dossier n'a pas d'adresse e-mail valide. <a href="${retour}">Retour aux demandes</a></p>`);
+      // Destinataires : choisis dans la liste (e-mails du dossier) ou saisis à la main
+      const dest = [...new Set(f.getAll("dest").map((x) => clean(x, 120).toLowerCase()).filter(Boolean))].slice(0, 10);
+      const mauvais = dest.filter((x) => !EMAIL_RE.test(x));
+      if (!dest.length || mauvais.length) return page("Écrire au client", `<p class="card warn">${dest.length ? "Adresse e-mail incorrecte : " + esc(mauvais.join(", ")) : "Aucun destinataire."} <a href="javascript:history.back()">Revenir au message</a></p>`);
       if (!sujet || !texte) return page("Écrire au client", `<p class="card warn">Le sujet et le texte sont obligatoires. <a href="javascript:history.back()">Revenir au message</a></p>`);
       if (cfg.envoi_brevo !== true) return page("Écrire au client", `<p class="card warn">L'envoi des e-mails est désactivé (Réglages › « Envoyer les e-mails avec Brevo »). <a href="javascript:history.back()">Revenir au message</a></p>`);
-      const ok = await sendMail(env, { to: r.email, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: sujet, ...mailLibre(r, s, sujet, texte, recap) });
+      const ok = await sendMail(env, { to: dest, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: sujet, ...mailLibre(r, s, sujet, texte, recap) });
       if (!ok) return page("Écrire au client", `<p class="card warn">L'e-mail n'a pas pu être envoyé (Brevo). Réessayez dans un instant. <a href="javascript:history.back()">Revenir au message</a></p>`);
-      const h = histoMails(r); h.push({ date: new Date().toISOString(), modele, sujet });
+      const h = histoMails(r); h.push({ date: new Date().toISOString(), modele, sujet, a: dest });
       await env.DB.prepare("UPDATE demandes SET mails = ? WHERE id = ?").bind(JSON.stringify(h.slice(-50)), id).run();
-      return page("Écrire au client", `<div class="card"><p style="font-size:1.1rem;margin-top:0">✅ E-mail « ${esc(sujet)} » envoyé à <b>${esc(r.email)}</b>.</p><p><a class="btn-mod" href="${retour}">← Retour aux demandes</a></p></div>`);
+      return page("Écrire au client", `<div class="card"><p style="font-size:1.1rem;margin-top:0">✅ E-mail « ${esc(sujet)} » envoyé à <b>${esc(dest.join(", "))}</b>.</p><p><a class="btn-mod" href="${retour}">← Retour aux demandes</a></p></div>`);
     }
     const M = modelesMail(cfg);
     const choisi = Math.max(0, M.findIndex((m) => m.code && m.code === url.searchParams.get("modele")));
@@ -646,10 +649,16 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
       fr: [remplirModele(m.sujet_fr, r, s, cfg, false), remplirModele(m.texte_fr, r, s, cfg, false)],
       en: [remplirModele(m.sujet_en || m.sujet_fr, r, s, cfg, true), remplirModele(m.texte_en || m.texte_fr, r, s, cfg, true)] }));
     const apres = url.searchParams.get("apres") === "confirmer";
+    // E-mails connus du dossier : contact, puis chaque voyageur
+    const adrs = [];
+    const ajoute = (e, qui) => { e = String(e || "").trim().toLowerCase(); if (EMAIL_RE.test(e) && !adrs.some((x) => x[0] === e)) adrs.push([e, qui]); };
+    ajoute(r.email, "contact");
+    JSON.parse(r.participants || "[]").forEach((p, i) => ajoute(p.email, `${p.prenom || ""} ${String(p.nom || "").toUpperCase()}`.trim() || `voyageur ${i + 1}`));
     const h = histoMails(r);
     return page("Écrire au client", `${apres ? `<div class="card" style="background:#d5f3dc"><b>✅ La demande ${esc(r.dossier)} est passée en réservation.</b> Voulez-vous prévenir le client ? Relisez le message ci-dessous, modifiez-le si besoin, puis envoyez-le. Sinon, cliquez sur « Ne pas envoyer ».</div>` : ""}
 <form class="card mailf" method="post" action="/admin/demandes/mail"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="modele_nom" id="m-nom">
-<p style="margin-top:0">À : <b>${esc(nomClient)}</b> &lt;${esc(r.email || "pas d'adresse e-mail")}&gt; · dossier ${esc(r.dossier)} · ${esc(r.sejour_titre)}</p>
+<p style="margin-top:0">Dossier ${esc(r.dossier)} · ${esc(nomClient)} · ${esc(r.sejour_titre)}</p>
+<label>Destinataires</label><div id="m-dest"></div><button type="button" id="m-add" class="btn-mod" style="border:0;margin:0 0 14px">➕ Ajouter un destinataire</button>
 ${h.length ? `<p class="muted">Déjà envoyés : ${h.map((x) => `${esc(x.modele)} (${esc(heureParis(x.date))})`).join(" · ")}</p>` : ""}
 <div class="mrow"><label>Modèle<br><select id="m-mod">${data.map((m, i) => `<option value="${i}"${i === choisi ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</select></label>
 <label>Langue<br><select id="m-lang"><option value="fr"${r.langue === "en" ? "" : " selected"}>Français</option><option value="en"${r.langue === "en" ? " selected" : ""}>Anglais</option></select></label></div>
@@ -657,9 +666,19 @@ ${h.length ? `<p class="muted">Déjà envoyés : ${h.map((x) => `${esc(x.modele)
 <label>Message<br><textarea name="texte" id="m-texte" rows="14" required></textarea></label>
 <label class="chk"><input type="checkbox" name="recap" value="1" id="m-recap"> Joindre le récapitulatif de la réservation (voyageurs, chambres, total)</label>
 <p class="muted">L'e-mail part de contact@vacancespetanqueloisirs.com ; si le client répond, sa réponse arrive sur ${esc(cfg.email_contact || "contact@vacancespetanqueloisirs.com")}.</p>
-<div class="mrow"><button type="submit" class="btn-conf" onclick="return confirm('Envoyer cet e-mail à ${esc(r.email || "")} ?')">✉️ Envoyer l'e-mail</button><a class="btn-mod" href="${retour}">${apres ? "Ne pas envoyer" : "Annuler"}</a></div></form>
+<div class="mrow"><button type="submit" class="btn-conf" onclick="var a=[].map.call(document.querySelectorAll('.dest input[type=hidden]'),function(x){return x.value}).filter(Boolean);return a.length?confirm('Envoyer cet e-mail à : '+a.join(', ')+' ?'):(alert('Ajoutez au moins un destinataire.'),false)">✉️ Envoyer l'e-mail</button><a class="btn-mod" href="${retour}">${apres ? "Ne pas envoyer" : "Annuler"}</a></div></form>
 <style>.mailf label{display:block;margin:0 0 12px;font-weight:600}.mailf input:not([type=checkbox]),.mailf textarea{width:100%;box-sizing:border-box;font-weight:400}.mailf .chk{font-weight:400}.mrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.mrow label{flex:0 1 auto}</style>
 <script>(function(){var D=${JSON.stringify(data).replace(/</g, "\\u003c")},$=function(i){return document.getElementById(i)},modif=false;
+var A=${JSON.stringify(adrs).replace(/</g, "\\u003c")};
+// Une ligne par destinataire : liste des e-mails du dossier, ou « Autre adresse… » à saisir
+function ligne(v){var d=document.createElement("div");d.className="mrow dest";var autre=v==="~new"||(v&&!A.some(function(a){return a[0]===v;}));
+d.innerHTML='<select></select><input type="email" placeholder="adresse@exemple.fr" style="flex:1;min-width:200px"><button type="button" title="Retirer" style="border:0;background:none;cursor:pointer;font-size:1.1rem">✕</button><input type="hidden" name="dest">';
+var se=d.querySelector("select"),inp=d.querySelector("input[type=email]"),h=d.querySelector("input[type=hidden]");
+se.innerHTML=A.map(function(a){return '<option value="'+a[0].replace(/"/g,"&quot;")+'">'+(a[0]+" ("+a[1]+")").replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</option>";}).join("")+'<option value="~">✏️ Autre adresse…</option>';
+function maj(){var o=se.value==="~";inp.hidden=!o;h.value=o?inp.value.trim():se.value;}
+se.value=autre||!A.length?"~":(v||A[0][0]);if(autre&&v!=="~new")inp.value=v;se.onchange=function(){maj();if(se.value==="~")inp.focus();};inp.oninput=maj;
+d.querySelector("button").onclick=function(){if(document.querySelectorAll(".dest").length>1)d.remove();};maj();$("m-dest").appendChild(d);}
+ligne(${JSON.stringify(r.email || "")});$("m-add").onclick=function(){var pris=[].map.call(document.querySelectorAll(".dest input[type=hidden]"),function(x){return x.value;});var libre=A.filter(function(a){return pris.indexOf(a[0])<0;})[0];ligne(libre?libre[0]:"~new");};
 function fill(){var m=D[+$("m-mod").value],l=$("m-lang").value;$("m-sujet").value=m[l][0];$("m-texte").value=m[l][1];$("m-recap").checked=m.recap;$("m-nom").value=m.nom;modif=false;}
 function chg(e){if(modif&&!confirm("Remplacer le texte que vous avez modifié par le modèle ?")){return;}fill();}
 $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onchange=chg;$("m-lang").onchange=chg;fill();})();</script>`);
