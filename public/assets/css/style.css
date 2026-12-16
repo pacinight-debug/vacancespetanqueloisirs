@@ -511,3 +511,13 @@ body:has(.apercu-bar){padding-bottom:60px}
 .sugg-it{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #eef1f6;background:#fff;color:#0b2a5b;font:inherit;cursor:pointer}
 .sugg-it:last-child{border-bottom:0}.sugg-it:hover,.sugg-it:focus{background:#eaf1fb}
 .sugg-it b{display:block;overflow-wrap:anywhere}.sugg-it small{color:#5a6577}
+/* Formulaire : compteurs voyageurs / chambres bien visibles, avec boutons − / + */
+.resa .cpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#fffaf0;border:2px solid var(--yellow);border-radius:14px;padding:12px 14px 14px;margin-top:4px}
+@media(max-width:480px){.resa .cpts{grid-template-columns:minmax(0,1fr)}}
+.resa .cpt label.l{margin:0 0 8px;font-size:1.05rem;font-weight:800;color:var(--navy)}
+.resa .cpt-r{display:flex;align-items:center;gap:8px}
+.resa .cpt-r input{width:76px;flex:none;text-align:center;font-size:1.6rem;font-weight:800;color:var(--navy);padding:4px 6px;min-height:48px;-moz-appearance:textfield;appearance:textfield}
+.resa .cpt-r input::-webkit-outer-spin-button,.resa .cpt-r input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.resa button.cpt-b{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:var(--yellow);font:800 1.6rem/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.resa button.cpt-b:hover{background:var(--navy-dark)}
+#r-addp{margin-top:4px}

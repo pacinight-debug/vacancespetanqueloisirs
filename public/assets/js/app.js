@@ -26,7 +26,7 @@
       formule: "Formule", choose_dur: "Formule (durée du séjour) *", from_pp: "à partir de", no_after: "Pas de nuit supplémentaire possible après ce séjour.",
       prices_hint: "Prix par personne pour les dates choisies, nuits en plus comprises.",
       room_col: "Chambre", forfait: "Forfait", extra_col: "Nuits en plus*", total_pp: "Total / pers.",
-      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
+      nb_people: "Nombre de voyageurs *", nb_rooms: "Nombre de chambres *", add_person: "+ Ajouter un voyageur", resume_q: function (j, h) { return "Vous aviez commencé à remplir ce bulletin le " + j + " à " + h + ". Voulez-vous reprendre votre saisie ?"; }, resume_yes: "Reprendre ma saisie", resume_no: "Recommencer", room_for: function (c) { return c === 1 ? "Pour 1 personne seule" : "Pour " + c + " personnes"; }, rooms_range: function (a, b) { return a === b ? "" : "Entre " + a + " et " + b + " chambres pour ce nombre de voyageurs."; }, other_player: "✏️ Autre joueur (saisir le nom)", other_ph: "Prénom et nom du joueur", voyageur: "Voyageur", main_contact: "contact principal",
       last: "Nom *", first: "Prénom *", phone: "Téléphone *", mail_opt: "E-mail *", addr_opt: "Adresse postale *", sup_opt: "Option chambre supérieure", sup_full: "complet pour ce type de chambre", sup_only: "seule la chambre supérieure reste disponible pour ce type", err_full: "Un type de chambre choisi vient d'être complet : merci d'en choisir un autre.", sup_res: "sous réserve de disponibilité", sup_pn: " / nuit", sup_line: "option supérieure", early: "Arrivée anticipée", late: "Départ tardif", nb_more: "Nuits en plus :", arr_on: "arrivée le", dep_on: "départ le", r_dates: "Dates :", r_arr: "arrivée", r_dep: "départ", n_before: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " avant"; }, n_after: function (k) { return "+" + k + " nuit" + (k > 1 ? "s" : "") + " après"; }, room_total: "Total chambre :", room_nights: function (k) { return k + " nuit" + (k > 1 ? "s" : "") + " en plus"; },
       rooms_hint: "Nous vous proposons des chambres selon le nombre de voyageurs, ainsi que de créer la composition des chambres.",
       room: "Chambre", places: "place(s)", add_room: "+ Ajouter une chambre", del_this_room: "Supprimer cette chambre", del_room: "− Retirer la dernière",
@@ -73,7 +73,7 @@
       formule: "Package", choose_dur: "Package (length of stay) *", from_pp: "from", no_after: "No extra night is possible after this holiday.",
       prices_hint: "Price per person for the chosen dates, extra nights included.",
       room_col: "Room", forfait: "Package", extra_col: "Extra nights*", total_pp: "Total / person",
-      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
+      nb_people: "Number of travellers *", nb_rooms: "Number of rooms *", add_person: "+ Add a traveller", resume_q: function (j, h) { return "You started filling in this form on " + j + " at " + h + ". Do you want to pick up where you left off?"; }, resume_yes: "Resume", resume_no: "Start again", room_for: function (c) { return c === 1 ? "For 1 person only" : "For " + c + " people"; }, rooms_range: function (a, b) { return a === b ? "" : "Between " + a + " and " + b + " rooms for this number of travellers."; }, other_player: "✏️ Other player (type the name)", other_ph: "Player's first and last name", voyageur: "Traveller", main_contact: "main contact",
       last: "Last name *", first: "First name *", phone: "Phone *", mail_opt: "Email *", addr_opt: "Postal address *", sup_opt: "Superior room option", sup_full: "fully booked for this room type", sup_only: "only the superior room is still available for this type", err_full: "One of the room types you chose is now fully booked: please choose another one.", sup_res: "subject to availability", sup_pn: " / night", sup_line: "superior option", early: "Early arrival", late: "Late departure", nb_more: "Extra nights:", arr_on: "arrival", dep_on: "departure", r_dates: "Dates:", r_arr: "arrival", r_dep: "departure", n_before: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " before"; }, n_after: function (k) { return "+" + k + " night" + (k > 1 ? "s" : "") + " after"; }, room_total: "Room total:", room_nights: function (k) { return k + " extra night" + (k > 1 ? "s" : ""); },
       rooms_hint: "We suggest rooms based on the number of travellers, and let you set up who shares each room.",
       room: "Room", places: "place(s)", add_room: "+ Add a room", del_this_room: "Delete this room", del_room: "− Remove the last one",
@@ -455,8 +455,9 @@
       '<section class="step"><h3><span class="n">3</span>' + t("s_prices") + '</h3><p class="hint">' + t("prices_hint") + "</p>" +
       '<div class="table-wrap"><table><thead><tr><th>' + t("room_col") + '</th><th class="r">' + t("forfait") + '</th><th class="r">' + t("extra_col") + '</th><th class="r">' + t("total_pp") + '</th></tr></thead><tbody id="r-prices"></tbody></table></div><p class="hint" style="margin-top:6px">' + t("famille") + '<br>' + t("dispo") + "</p></section>" +
       '<section class="step"><h3><span class="n">4</span>' + t("s_people") + "</h3>" +
-      '<div class="grid2"><div><label class="l" for="r-nb">' + t("nb_people") + '</label><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"></div>' +
-      '<div><label class="l" for="r-nbch">' + t("nb_rooms") + '</label><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div></section>' +
+      '<div class="cpts"><div class="cpt"><label class="l" for="r-nb">👥 ' + t("nb_people") + '</label><div class="cpt-r"><button type="button" class="cpt-b" data-pas="r-nb" data-d="-1" aria-label="−1">−</button><input id="r-nb" type="number" min="1" max="20" value="2" inputmode="numeric"><button type="button" class="cpt-b" data-pas="r-nb" data-d="1" aria-label="+1">+</button></div></div>' +
+      '<div class="cpt"><label class="l" for="r-nbch">🛏️ ' + t("nb_rooms") + '</label><div class="cpt-r"><button type="button" class="cpt-b" data-pas="r-nbch" data-d="-1" aria-label="−1">−</button><input id="r-nbch" type="number" min="1" max="20" value="1" inputmode="numeric"><button type="button" class="cpt-b" data-pas="r-nbch" data-d="1" aria-label="+1">+</button></div></div></div><p class="hint" id="r-nbch-h"></p><div id="r-people"></div>' +
+      '<div class="btns"><button type="button" class="b2" id="r-addp">' + t("add_person") + '</button></div></section>' +
       '<section class="step"><h3><span class="n">5</span>' + t("s_rooms") + '</h3><p class="hint">' + t("rooms_hint") + '</p><div id="r-rcount"></div><div id="r-rooms"></div>' +
       '<div class="btns"><button type="button" class="b2" id="r-add">' + t("add_room") + '</button></div><div id="r-rmsg"></div></section>' +
       '<section class="step" id="r-tstep"><h3><span class="n">6</span>' + t("s_teams") + '</h3><p class="hint">' + t("teams_hint") + '</p><div id="r-teams"></div></section>' +
@@ -508,8 +509,8 @@
     function perPerson(type) { var x = fo(type), c = calc(); if (!x) return null; return Number(x.prix) + c.extra * (Number(x.prix_nuit_sup) || 0); }
     function extraUnknown(type) { var x = fo(type); return calc().extra > 0 && x && !Number(x.prix_nuit_sup); }
 
-    function autoRooms() {
-      var A = types(), has = function (x) { return A.indexOf(x) >= 0; }, rooms = [], rem = n(), idx = 0;
+    function autoRooms(cnt) {
+      var A = types(), has = function (x) { return A.indexOf(x) >= 0; }, rooms = [], rem = cnt || n(), idx = 0;
       // Le nombre et le type de chambres sont proposés ; les voyageurs ne sont pas cochés d'avance (le client les place lui-même)
       function push(ty, k) { idx += k; rooms.push({ t: ty, occ: [] }); rem -= k; }
       if (!A.length) return [];
@@ -679,6 +680,7 @@
     }
     function syncPeople() {
       var k = Math.max(1, Math.min(20, parseInt($("#r-nb", box).value, 10) || 1));
+      // En plus : voyageurs vides ajoutés à la fin ; en moins : on retire les derniers de la liste (les autres gardent leurs données)
       while (st.people.length < k) st.people.push(ADR4 ? { nom: "", prenom: "", tel: "", email: "", adresse: "", rue: "", cp: "", ville: "", pays: "France" } : { nom: "", prenom: "", tel: "", email: "", adresse: "" });
       st.people.length = k;
       $("#r-people", box).innerHTML = st.people.map(function (p, i) {
@@ -837,7 +839,40 @@
     $("#r-arr", box).onchange = function (e) { st.arr = e.target.value; render(); };
     $("#r-dur", box).onchange = function (e) { st.dur = Number(e.target.value); st.dep = addDays(st.s.date_debut, st.dur); renderDates(); render(); };
     $("#r-dep", box).onchange = function (e) { st.dep = e.target.value; render(); };
-    $("#r-nb", box).oninput = function () { var before = n(); syncPeople(); if (n() !== before) { st.rooms = autoRooms(); } render(); };
+    // Changer le nombre de voyageurs garde tout ce qui est saisi : en moins, on retire les derniers voyageurs ; en plus, on ajoute des voyageurs vides
+    function majVoyageurs() {
+      var v = parseInt($("#r-nb", box).value, 10); if (!v || v < 1) return; // saisie en cours (champ vidé) : on ne touche à rien
+      var avant = n(); syncPeople(); var apres = n();
+      if (apres !== avant) {
+        var place = st.rooms.some(function (r) { return r.occ.length; });
+        if (!place) st.rooms = autoRooms();
+        else if (apres < avant) {
+          st.rooms = st.rooms.filter(function (r) { var had = r.occ.length; r.occ = r.occ.filter(function (i) { return i < apres; }); return !had || r.occ.length; });
+          // Chambres vides en trop à la fin : retirées s'il reste assez de places pour tout le monde
+          var cap = function (L) { return L.reduce(function (s0, r) { return s0 + capa(r.t); }, 0); };
+          while (st.rooms.length > 1 && !st.rooms[st.rooms.length - 1].occ.length && cap(st.rooms.slice(0, -1)) >= apres) st.rooms.pop();
+          if (!st.rooms.length) st.rooms = autoRooms();
+        } else {
+          var occ = 0, libre = 0; st.rooms.forEach(function (r) { occ += r.occ.length; libre += Math.max(0, capa(r.t) - r.occ.length); });
+          var manque = apres - occ - libre; if (manque > 0) st.rooms = st.rooms.concat(autoRooms(manque));
+        }
+      }
+      render();
+    }
+    $("#r-nb", box).oninput = majVoyageurs;
+    $("#r-nb", box).onchange = function () { if (!(parseInt(this.value, 10) >= 1)) this.value = n(); };
+    // Boutons − / + des compteurs
+    box.querySelectorAll("[data-pas]").forEach(function (b) {
+      b.onclick = function () {
+        var el = $("#" + b.dataset.pas, box), v = (parseInt(el.value, 10) || 0) + Number(b.dataset.d);
+        v = Math.max(Number(el.min) || 1, Math.min(Number(el.max) || 20, v)); if (String(v) === el.value) return;
+        el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+    });
+    $("#r-addp", box).onclick = function () {
+      var el = $("#r-nb", box); if (n() >= 20) return; el.value = n() + 1; majVoyageurs();
+      var nb = box.querySelector('#r-people .box[data-i="' + (n() - 1) + '"]'); if (nb) { nb.scrollIntoView({ behavior: "smooth", block: "center" }); var i0 = nb.querySelector("input"); if (i0) i0.focus({ preventScroll: true }); }
+    };
     $("#r-mail", box).oninput = function () { delete this.dataset.auto; sauver(); };
     $("#r-msg", box).addEventListener("input", sauver);
     if (ADM) ["#r-rem", "#r-remu", "#r-remm", "#r-statut"].forEach(function (q) { $(q, box).addEventListener("input", renderTicket); $(q, box).addEventListener("change", renderTicket); });
@@ -907,7 +942,13 @@
     };
     $("#r-nbch", box).oninput = function () {
       var k = parseInt(this.value, 10); if (!k) return;
-      st.rooms = autoRoomsK(k); render();
+      // Voyageurs déjà placés : on garde les chambres et on ajoute / retire seulement les dernières
+      if (st.rooms.some(function (r) { return r.occ.length; })) {
+        var rg = roomRange(), A = types(); k = Math.max(rg[0], Math.min(Math.max(rg[1], st.rooms.length), k));
+        while (st.rooms.length < k) st.rooms.push({ t: A.indexOf("double") >= 0 ? "double" : A[0], occ: [] });
+        if (st.rooms.length > k) st.rooms.length = k;
+      } else st.rooms = autoRoomsK(k);
+      render();
     };
     $("#r-nbch", box).onchange = function () { this.value = st.rooms.length; };
     $("#r-add", box).onclick = function () { if (st.rooms.length >= 20) return; var A = types(); st.rooms.push({ t: A.indexOf("double") >= 0 ? "double" : A[0], occ: [] }); render(); };
