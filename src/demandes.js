@@ -508,7 +508,7 @@ header img{width:40px}header b{flex:1;font-size:1.1rem}header a{color:#fff;font-
 main{padding:16px;max-width:1200px;margin:0 auto}main:has(.dwrap){max-width:1500px}
 .dwrap{display:flex;gap:18px;align-items:flex-start}.dside{width:290px;flex:none;position:sticky;top:12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 10px rgba(7,29,64,.08);max-height:calc(100vh - 24px);overflow:auto}
 .dside h3{margin:4px 8px 8px;font-size:.8rem;text-transform:uppercase;color:#5b6575;letter-spacing:.04em}.dside h3.p{margin-top:14px}
-.dside a{display:block;padding:8px 10px;border-radius:8px;margin-bottom:3px;color:#1b2433;text-decoration:none}.dside a b{display:block;font-size:.92rem}.dside a small{color:#5b6575}.dside a.on{background:#0b2a5b;color:#fff}.dside a.on small{color:#c8d3ea}.dside a:hover:not(.on){background:#f3f5f9}
+.dside a{display:block;padding:8px 10px;border-radius:8px;margin-bottom:3px;color:#1b2433;text-decoration:none}.dside a b{display:block;font-size:.92rem}.dside a small{color:#5b6575}.dside a.on{background:#0b2a5b;color:#fff}.dside .pt{display:inline-block;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e03131;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal;vertical-align:1px;box-shadow:0 0 0 2px #fff}.dside a.on small{color:#c8d3ea}.dside a:hover:not(.on){background:#f3f5f9}
 .dmain{flex:1;min-width:0}.dsel{display:none;width:100%;padding:11px;border-radius:10px;border:1.5px solid #0b2a5b;font-weight:600;margin-bottom:12px;background:#fff}
 section.dossier{display:block}section.dossier[hidden]{display:none}.dhead{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px rgba(7,29,64,.08)}
 .dhead img{width:120px;height:80px;object-fit:cover;border-radius:8px;flex:none}.dhead h2{margin:0 0 4px;font-size:1.25rem;color:#0b2a5b}.dhead .dd{color:#5b6575;margin:0 0 6px}
@@ -870,6 +870,8 @@ ${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?
     // Résumé chiffré du séjour (demandes en liste d'attente et annulées non comptées dans le total)
     const comptees = g.items.filter(([r]) => !r.attente && r.statut !== "annulee").map(([r]) => r);
     const montant = comptees.reduce((t, r) => t + du(r), 0);
+    // Point rouge dans le menu : demandes encore « Nouvelle » (pas encore traitées), liste d'attente comprise
+    g.nouv = g.items.filter(([r]) => r.statut === "nouvelle").length;
     g.menu = `${g.debut ? fr(g.debut) + " · " : ""}${comptees.length} demande${comptees.length > 1 ? "s" : ""} · ${voy} voy.${g.complet ? " · 🔴" : ""}`;
     return `<section class="dossier" id="s-${esc(g.id)}" hidden><div class="dhead">${g.image ? `<img src="${esc(g.image)}" alt="">` : ""}<div style="flex:1;min-width:0"><h2>${esc(g.titre)}</h2>
 <p class="dd">${g.debut ? `📅 ${fr(g.debut)} → ${fr(g.fin)}` : ""} ${etat}</p>
@@ -881,8 +883,9 @@ ${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?
   // Menu des séjours à gauche (liste déroulante sur téléphone) ; un seul séjour affiché à la fois
   passes.reverse();
   const sections = aVenir.map(dossier).join("") + passes.map(dossier).join("");
-  const lien = (g) => `<a href="#s-${esc(g.id)}" data-s="s-${esc(g.id)}"><b>${esc(g.titre)}</b><small>${esc(g.menu)}</small></a>`;
-  const opt = (g) => `<option value="s-${esc(g.id)}">${esc(g.titre)} · ${esc(g.menu)}</option>`;
+  const point = (g) => g.nouv ? `<i class="pt" title="${g.nouv} nouvelle${g.nouv > 1 ? "s" : ""} demande${g.nouv > 1 ? "s" : ""} à traiter">${g.nouv}</i>` : "";
+  const lien = (g) => `<a href="#s-${esc(g.id)}" data-s="s-${esc(g.id)}"><b>${esc(g.titre)}${point(g)}</b><small>${esc(g.menu)}</small></a>`;
+  const opt = (g) => `<option value="s-${esc(g.id)}">${g.nouv ? `🔔 ${g.nouv} · ` : ""}${esc(g.titre)} · ${esc(g.menu)}</option>`;
   const arbre = `<div class="dwrap"><nav class="dside"><h3>Séjours à venir</h3>${aVenir.map(lien).join("") || `<p class="muted" style="margin:0 8px">Aucun</p>`}${passes.length ? `<h3 class="p">🗂️ Séjours passés</h3>${passes.map(lien).join("")}` : ""}</nav>
 <div class="dmain"><select class="dsel" aria-label="Séjour">${aVenir.map(opt).join("")}${passes.length ? `<optgroup label="Séjours passés">${passes.map(opt).join("")}</optgroup>` : ""}</select>${sections || `<p class="card muted">Aucun séjour.</p>`}</div></div>`;
 
