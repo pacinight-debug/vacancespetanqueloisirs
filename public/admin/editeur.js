@@ -112,8 +112,10 @@
   document.addEventListener("click", function (e) {
     if (!document.body.classList.contains("vpl-sej")) return;
     var b = e.target.closest && e.target.closest("button"); if (!b) return;
-    var tb = b.parentElement; if (!tb || !/TopBar/.test(String(tb.className)) || b !== tb.lastElementChild || b === tb.firstElementChild) return;
+    // Seulement la croix de la barre du séjour lui-même (pas « Ajouter rubrique », ni les croix des formules ou rubriques)
+    var tb = b.parentElement; if (!tb || !/ListItemTopBar/.test(String(tb.className)) || b !== tb.lastElementChild || b === tb.firstElementChild) return;
     var it = tb.closest("[class*=SortableListItem]"); if (!it || it.parentElement.closest("[class*=SortableListItem]")) return;
+    if (it.querySelector("[class*=ListItemTopBar]") !== tb) return;
     var i = items().indexOf(it), list = donnees() || [], s = list[i] || {};
     var nom = s.titre_fr || "Nouveau séjour";
     if (!window.confirm("Supprimer le séjour « " + nom + " »" + (s.date_debut ? " du " + fr(s.date_debut) : "") + " ?\n\nTant que vous ne cliquez pas sur « Publier », le site en ligne ne change pas.")) {
