@@ -55,12 +55,13 @@
     var etat = function (s) { return s.actif === false ? "masqué" : s.complet ? "🔴 complet" : "🟢 en ligne"; };
     side.innerHTML = "<h3>Séjours</h3>" + list.map(function (s, i) {
       return '<a data-i="' + i + '"' + (i === choix ? ' class="on"' : "") + "><b>" + esc(s.titre_fr || "Nouveau séjour") + "</b><small>" + (fr(s.date_debut) ? fr(s.date_debut) + " · " : "") + etat(s) + "</small></a>";
-    }).join("") + '<button type="button" data-add="1">➕ Ajouter un séjour</button>' +
+    }).join("") + '<button type="button" data-add="1">➕ Ajouter un séjour</button><button type="button" data-modele="1">📋 Partir d\'un séjour existant</button>' +
       "<select>" + list.map(function (s, i) { return '<option value="' + i + '"' + (i === choix ? " selected" : "") + ">" + esc((s.titre_fr || "Nouveau séjour") + (fr(s.date_debut) ? " · " + fr(s.date_debut) : "")) + "</option>"; }).join("") + "</select>";
   }
   side.addEventListener("click", function (e) {
     var a = e.target.closest("a[data-i]"), b = e.target.closest("[data-add]");
     if (a) choisir(+a.getAttribute("data-i"));
+    if (e.target.closest("[data-modele]")) ouvrirModeles();
     if (b) {
       // Bouton « Ajouter séjour » de Decap : le nouveau séjour arrive à la fin de la liste
       var add = [].slice.call(document.querySelectorAll("button")).filter(function (x) { return /Ajouter s[ée]jour/i.test(x.textContent || ""); })[0];
@@ -68,6 +69,41 @@
     }
   });
   side.addEventListener("change", function (e) { if (e.target.tagName === "SELECT") choisir(+e.target.value); });
+  /* « Partir d'un séjour existant » : copie la fiche d'un séjour archivé ou en cours (sans dates ni réservations) */
+  var modal = document.createElement("div"); modal.id = "vpl-modeles"; modal.hidden = true; document.body.appendChild(modal);
+  st.textContent += "#vpl-modeles{position:fixed;inset:0;z-index:10050;background:rgba(7,29,64,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 12px;font:14px system-ui,sans-serif}#vpl-modeles[hidden]{display:none}" +
+    "#vpl-modeles .bx{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#vpl-modeles h2{margin:0 0 4px;font-size:18px;color:#0b2a5b}" +
+    "#vpl-modeles p{color:#5b6575;margin:0 0 10px}#vpl-modeles h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;color:#5b6575}" +
+    "#vpl-modeles a{display:block;padding:9px 12px;border:1px solid #e3e7ef;border-radius:10px;margin-bottom:6px;cursor:pointer;color:#1b2433}#vpl-modeles a:hover{background:#f3f5f9;border-color:#0b2a5b}#vpl-modeles a small{display:block;color:#5b6575}" +
+    "#vpl-modeles .fermer{float:right;border:0;background:#f7f1e5;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}" +
+    "@media(max-width:800px){#vpl-side button[data-modele]{display:none!important}}";
+  var modeles = [];
+  function ouvrirModeles() {
+    var cur = (donnees() || []).map(function (f) { return { t: "en", f: f }; });
+    modal.hidden = false;
+    modal.innerHTML = '<div class="bx"><button type="button" class="fermer">✕</button><h2>📋 Partir d\'un séjour existant</h2><p>Tout est recopié (titres, formules et prix, textes, photo, équipes…) sauf les dates, l\'identifiant et les chambres disponibles. Le nouveau séjour est créé <b>masqué sur le site</b>.</p><div class="ls">Chargement…</div></div>';
+    fetch("/admin/demandes/archives.json", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : { archives: [] }; }).catch(function () { return { archives: [] }; }).then(function (j) {
+      var arch = (j.archives || []).map(function (a) { return { t: "ar", f: a.fiche }; });
+      modeles = arch.concat(cur);
+      var ligne = function (m, i) { return '<a data-m="' + i + '"><b>' + esc(m.f.titre_fr || "Séjour sans titre") + "</b><small>" + (fr(m.f.date_debut) ? fr(m.f.date_debut) + " → " + fr(m.f.date_fin) + " · " : "") + (m.f.formules || []).length + " formule(s)</small></a>"; };
+      var h = "";
+      if (arch.length) h += "<h3>📦 Séjours archivés</h3>" + modeles.map(function (m, i) { return m.t === "ar" ? ligne(m, i) : ""; }).join("");
+      if (cur.length) h += "<h3>Séjours de la liste</h3>" + modeles.map(function (m, i) { return m.t === "en" ? ligne(m, i) : ""; }).join("");
+      modal.querySelector(".ls").innerHTML = h || "<p>Aucun séjour.</p>";
+    });
+  }
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal || e.target.closest(".fermer")) { modal.hidden = true; return; }
+    var a = e.target.closest("[data-m]"); if (!a) return;
+    var m = modeles[+a.getAttribute("data-m")], c = window.vplCtx, list = donnees();
+    if (!m || !c || !c.applyFieldPatch || !list) return;
+    var n = JSON.parse(JSON.stringify(m.f));
+    n.id = ""; n.date_debut = ""; n.date_fin = ""; n.actif = false; n.complet = false; n.chambres_dispo = [];
+    delete n.pleins; delete n.complet_auto;
+    c.applyFieldPatch([{ path: "sejours", value: list.concat([n]) }]);
+    modal.hidden = true;
+    setTimeout(function () { var d = donnees(); if (d) choisir(d.length - 1); }, 300);
+  });
   function choisir(i) { choix = i; try { localStorage.setItem("vpl-sej-i", String(i)); } catch (e) {} signature = ""; appliquer(); window.scrollTo(0, 0); }
 
   function ranger(item) {

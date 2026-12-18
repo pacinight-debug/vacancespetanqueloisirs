@@ -49,6 +49,56 @@ async function sha256(text) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Archives : un dossier figé par séjour archivé (fiche du séjour + copie des demandes au moment de l'archivage)
+const SCHEMA_ARCHIVES = `CREATE TABLE IF NOT EXISTS archives (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, sejour_id TEXT UNIQUE NOT NULL, titre TEXT, debut TEXT, fin TEXT,
+  archive_le TEXT NOT NULL, par TEXT, fiche TEXT, demandes TEXT, nb INTEGER, total REAL, purge_le TEXT, retire_ok INTEGER DEFAULT 0
+)`;
+const GH_REPO = "pacinight-debug/vacancespetanqueloisirs", GH_SEJOURS = "public/data/sejours.json";
+const auj = () => new Date().toISOString().slice(0, 10);
+// Données personnelles gardées 10 ans après la fin du séjour (pièces comptables), puis effacées par l'admin
+const echeance = (fin) => { if (!fin) return ""; const d = new Date(fin + "T12:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() + 10); return d.toISOString().slice(0, 10); };
+const aEffacer = (a) => !a.purge_le && a.fin && echeance(a.fin) <= auj();
+// Séjours archivés : retirés du site (même si une ancienne version du fichier les contient encore)
+export async function sejoursArchives(env) {
+  if (!env.DB) return new Set();
+  try { const { results } = await env.DB.prepare("SELECT sejour_id FROM archives").all(); return new Set(results.map((r) => r.sejour_id)); } catch { return new Set(); }
+}
+const b64dec = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+function b64enc(t) { const u = new TextEncoder().encode(t); let x = ""; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(x); }
+async function ghSejours(env, method = "GET", body) {
+  if (!env.GITHUB_TOKEN) throw new Error("jeton GitHub absent");
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_SEJOURS}${method === "GET" ? "?ref=main" : ""}`, {
+    method, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "vpl-admin", ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  return r.json();
+}
+// Retire le séjour du fichier des séjours (éditeur + site) et du brouillon éventuel
+async function retirerSejour(env, sid, titre) {
+  const f = await ghSejours(env);
+  const data = JSON.parse(b64dec(f.content));
+  const avant = (data.sejours || []).length;
+  data.sejours = (data.sejours || []).filter((x) => x.id !== sid);
+  if (data.sejours.length !== avant) {
+    await ghSejours(env, "PUT", { message: `Archivage du séjour « ${titre} »`, content: b64enc(JSON.stringify(data, null, 2) + "\n"), sha: f.sha, branch: "main" });
+  }
+  try {
+    const br = await env.DB.prepare("SELECT data FROM brouillons WHERE fichier = 'sejours/sejours'").first();
+    if (br) { const d = JSON.parse(br.data); if (Array.isArray(d.sejours) && d.sejours.some((x) => x.id === sid)) { d.sejours = d.sejours.filter((x) => x.id !== sid); await env.DB.prepare("UPDATE brouillons SET data = ? WHERE fichier = 'sejours/sejours'").bind(JSON.stringify(d)).run(); } }
+  } catch { /* pas de table brouillons */ }
+}
+// Efface les données personnelles d'une demande (garde dossier, dates, montants, statuts)
+const EFF = "(effacé)";
+function anonymiser(r) {
+  const voy = JSON.parse(r.participants || "[]").map(() => ({ nom: EFF, prenom: "", tel: "", email: "", adresse: "" }));
+  const det = JSON.parse(r.detail || "null");
+  if (det && Array.isArray(det.equipes)) det.equipes.forEach((e) => { e.joueurs = (e.joueurs || []).map((j) => (typeof j === "string" ? EFF : j)); if (typeof e.remplacant === "string") e.remplacant = EFF; });
+  const mails = JSON.parse(r.mails || "[]").map((m) => ({ ...m, a: EFF }));
+  return { ...r, participants: JSON.stringify(voy), email: "", telephone: "", club: "", message: "", ip_hash: "", detail: det ? JSON.stringify(det) : r.detail, mails: JSON.stringify(mails) };
+}
+
 let schemaOk = false;
 async function ensureSchema(env) {
   if (schemaOk) return;
@@ -57,6 +107,8 @@ async function ensureSchema(env) {
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN origine TEXT").run(); } catch { /* colonne déjà présente */ }
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN attente INTEGER DEFAULT 0").run(); } catch { /* colonne déjà présente */ }
   try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN mails TEXT").run(); } catch { /* colonne déjà présente */ }
+  try { await env.DB.prepare("ALTER TABLE demandes ADD COLUMN archive INTEGER").run(); } catch { /* colonne déjà présente */ }
+  await env.DB.prepare(SCHEMA_ARCHIVES).run();
   schemaOk = true;
 }
 
@@ -147,7 +199,8 @@ export async function creerDemande(request, env) {
   const { sejours, cfg, types } = await loadData(env, origin);
   const TYPES = types.length ? types : TYPES_DEFAUT;
   const today = new Date().toISOString().slice(0, 10);
-  const s0 = adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && (!x.date_fin || x.date_fin >= today));
+  const archives = await sejoursArchives(env);
+  const s0 = archives.has(b.sejour) ? null : adm ? sejours.find((x) => x.id === b.sejour) : sejours.find((x) => x.id === b.sejour && x.actif !== false && (!x.date_fin || x.date_fin >= today));
   // Sur le site, les formules non affichées (case « Afficher sur le site » décochée) ne sont pas réservables
   const s = s0 && !adm ? { ...s0, formules: (s0.formules || []).filter((f) => f.visible_site !== false && f.masquer_site !== true) } : s0;
   const tf = s && tarif(s, String(b.arrivee || ""), String(b.depart || ""));
@@ -231,6 +284,7 @@ export async function creerDemande(request, env) {
 
   const ancien = editId ? await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(editId).first() : null;
   if (editId && !ancien) return json({ ok: false, error: "introuvable" }, 404);
+  if (ancien && ancien.archive) return json({ ok: false, error: "Séjour archivé : cette réservation ne peut plus être modifiée." }, 403);
   let dossier = ancien ? ancien.dossier : /^VPL-\d{4}-[A-Z0-9]{5}$/.test(b.dossier) ? b.dossier : null;
   const exists = async (d) => !!(await env.DB.prepare("SELECT 1 FROM demandes WHERE dossier = ?").bind(d).first());
   while (!ancien && (!dossier || (await exists(dossier)))) {
@@ -511,6 +565,8 @@ main{padding:16px;max-width:1200px;margin:0 auto}main:has(.dwrap){max-width:1500
 .dside a{display:block;padding:8px 10px;border-radius:8px;margin-bottom:3px;color:#1b2433;text-decoration:none}.dside a b{display:block;font-size:.92rem}.dside a small{color:#5b6575}.dside a.on{background:#0b2a5b;color:#fff}.dside .pt{display:inline-block;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e03131;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal;vertical-align:1px;box-shadow:0 0 0 2px #fff}.dside a.on small{color:#c8d3ea}.dside a:hover:not(.on){background:#f3f5f9}
 .dmain{flex:1;min-width:0}.dsel{display:none;width:100%;padding:11px;border-radius:10px;border:1.5px solid #0b2a5b;font-weight:600;margin-bottom:12px;background:#fff}
 section.dossier{display:block}section.dossier[hidden]{display:none}.dhead{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 10px rgba(7,29,64,.08)}
+form.arch{float:right;margin:0 0 6px 10px}form.arch button{background:#0b2a5b;color:#fff}.ar-t{width:100%;background:#fff;border-radius:12px;overflow:hidden}.ar-t th{background:#0b2a5b;color:#fff;text-align:left;padding:8px;font-size:.85rem}.ar-t td{padding:8px;border-top:1px solid #eee;font-size:.88rem;vertical-align:top}
+@media print{header,.noprint{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:1px solid #ddd}}
 .dhead img{width:120px;height:80px;object-fit:cover;border-radius:8px;flex:none}.dhead h2{margin:0 0 4px;font-size:1.25rem;color:#0b2a5b}.dhead .dd{color:#5b6575;margin:0 0 6px}
 .kpis{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.kpis div{background:#f7f1e5;border-radius:10px;padding:6px 12px;color:#5b6575;font-size:.85rem}.kpis b{display:block;font-size:1.15rem;color:#0b2a5b}
 @media(max-width:800px){.dwrap{display:block}.dside{display:none}.dsel{display:block}.dhead img{width:80px;height:56px}}
@@ -545,7 +601,7 @@ button.btn-conf{padding:8px 12px;border-radius:8px;background:#d5f3dc;color:#116
 .tag.saisie{background:#ede4ff;color:#4b2a8a}.fbar a.f-add{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
 a.btn-mod{padding:8px 12px;border-radius:8px;background:#dbe8ff;color:#123d8a;font-weight:700;text-decoration:none}
 .pw{position:relative;display:block}.pw input{padding-right:46px!important}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0!important;width:auto!important;background:none!important;border:0;padding:6px 8px!important;font-size:20px!important;line-height:1;cursor:pointer;color:#0b2a5b}
-</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><div id="vpl-brouillons" style="background:#f6c431;color:#071d40;font-weight:600;padding:8px 16px;display:none;gap:8px 12px;flex-wrap:wrap;align-items:center"></div><main>${body}</main>
+</style></head><body><header><img src="/assets/img/logo.png" alt=""><b>${esc(title)}</b><a href="/admin/demandes">Demandes</a><a href="/admin/demandes/stats">Statistiques</a><a href="/admin/demandes/archives">📦 Archives</a><a href="/admin/">Gérer les séjours</a><a href="/">Voir le site</a></header><div id="vpl-brouillons" style="background:#f6c431;color:#071d40;font-weight:600;padding:8px 16px;display:none;gap:8px 12px;flex-wrap:wrap;align-items:center"></div><main>${body}</main>
 <script>fetch("/api/brouillons",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():{}}).then(function(j){var b=j.brouillons||[];if(!b.length)return;var e=document.getElementById("vpl-brouillons");
 e.innerHTML="<span>📝 "+(b.length>1?b.length+" brouillons non publiés":"1 brouillon non publié")+" :</span>"+b.map(function(x){var p=x.fichier.split("/");var a=document.createElement("a");a.href="/admin/#/collections/"+p[0]+"/entries/"+p[1];a.textContent=x.nom;a.style.cssText="background:#fff;color:#071d40;border-radius:999px;padding:4px 11px;text-decoration:none;font-weight:700";return a.outerHTML}).join("");e.style.display="flex"}).catch(function(){})</script></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -634,6 +690,7 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
     const id = parseInt(post ? f.get("id") : url.searchParams.get("id"), 10) || 0;
     const r = await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(id).first();
     if (!r) return page("Écrire au client", `<p class="card warn">Demande introuvable. <a href="/admin/demandes">Retour aux demandes</a></p>`);
+    if (r.archive) return page("Écrire au client", `<p class="card warn">Ce séjour est archivé : on ne peut plus écrire depuis ce dossier. <a href="/admin/demandes/archives?id=${r.archive}">Voir l'archive</a></p>`);
     const { sejours, cfg } = await loadData(env, url.origin).catch(() => ({ sejours: [], cfg: {} }));
     const s = sejours.find((x) => x.id === r.sejour_id) || {};
     const retour = "/admin/demandes#s-" + encodeURIComponent(r.sejour_id);
@@ -696,7 +753,8 @@ $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onc
   if (path === "/admin/demandes/maj" && request.method === "POST") {
     const f = await request.formData();
     const id = parseInt(f.get("id"), 10);
-    const ligne = await env.DB.prepare("SELECT sejour_id FROM demandes WHERE id = ?").bind(id).first();
+    const ligne = await env.DB.prepare("SELECT sejour_id, archive FROM demandes WHERE id = ?").bind(id).first();
+    if (ligne && ligne.archive) return page("Séjour archivé", `<p class="card warn">Ce séjour est archivé : ses demandes ne peuvent plus être modifiées ni supprimées. <a href="/admin/demandes/archives?id=${ligne.archive}">Voir l'archive</a></p>`);
     if (f.get("action") === "supprimer") await env.DB.prepare("DELETE FROM demandes WHERE id = ?").bind(id).run();
     else if (f.get("action") === "confirmer") {
       await env.DB.prepare("UPDATE demandes SET attente = 0 WHERE id = ?").bind(id).run();
@@ -727,6 +785,7 @@ $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onc
     if (id) {
       const r = await env.DB.prepare("SELECT * FROM demandes WHERE id = ?").bind(id).first();
       if (!r) return page("Réservation introuvable", `<p class="card warn">Cette demande n'existe plus.</p>`);
+      if (r.archive) return page("Séjour archivé", `<p class="card warn">Ce séjour est archivé : cette réservation ne peut plus être modifiée. <a href="/admin/demandes/archives?id=${r.archive}">Voir l'archive</a></p>`);
       const det = JSON.parse(r.detail || "null") || {};
       sejour = r.sejour_id;
       edit = { id: r.id, dossier: r.dossier, arrivee: r.arrivee, depart: r.depart, voyageurs: JSON.parse(r.participants || "[]"), chambres: det.chambres || [], equipes: det.equipes || [], remise: det.remise || null,
@@ -738,12 +797,99 @@ $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onc
     const titre = edit ? `Modifier la réservation ${edit.dossier}` : "Ajouter une réservation";
     const data = JSON.stringify({ sejour, edit }).replace(/</g, "\\u003c");
     return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(titre)} | VPL</title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/style.css?v=33">
+<title>${esc(titre)} | VPL</title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/style.css?v=34">
 <style>.adm-top{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:system-ui,Arial,sans-serif}.adm-top img{width:40px}.adm-top b{flex:1;font-size:1.1rem}.adm-top a{color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}</style></head>
 <body><div class="adm-top"><img src="/assets/img/logo.png" alt=""><b>${esc(titre)}</b><a href="/admin/demandes#s-${esc(encodeURIComponent(sejour))}">← Retour aux demandes</a></div>
 <main class="block"><div class="container"><p class="muted" style="margin:0 0 12px">Séjour : <b>${esc(sj.titre_fr)}</b>. Pour une réservation prise par téléphone ou sur papier, seuls le nom et le prénom des voyageurs sont obligatoires.</p>
 <div id="form-box"></div></div></main>
-<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=57"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+<script>window.VPL_ADMIN=${data};</script><script src="/assets/js/app.js?v=58"></script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+
+  /* ---------- Archives des séjours passés ---------- */
+  if (path === "/admin/demandes/archiver" && request.method === "POST") {
+    const f = await request.formData();
+    const sid = clean(f.get("sejour"), 120);
+    if (!sid) return new Response(null, { status: 303, headers: { Location: "/admin/demandes" } });
+    let a = await env.DB.prepare("SELECT * FROM archives WHERE sejour_id = ?").bind(sid).first();
+    if (!a) {
+      const { results: rows } = await env.DB.prepare("SELECT * FROM demandes WHERE sejour_id = ? ORDER BY cree_le").bind(sid).all();
+      // Fiche du séjour : version du dépôt (la plus récente), sinon celle du site
+      let fiche = null;
+      try { const fgh = await ghSejours(env); fiche = (JSON.parse(b64dec(fgh.content)).sejours || []).find((x) => x.id === sid) || null; } catch { /* GitHub indisponible */ }
+      if (!fiche) { const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] })); fiche = sejours.find((x) => x.id === sid) || null; if (fiche) { delete fiche.pleins; delete fiche.complet_auto; } }
+      const fin = (fiche && fiche.date_fin) || rows.reduce((m, r) => (r.depart > m ? r.depart : m), "");
+      if (!fin || fin >= auj()) return page("Archiver", `<p class="card warn">Seul un séjour terminé peut être archivé. <a href="/admin/demandes">Retour aux demandes</a></p>`);
+      const debut = (fiche && fiche.date_debut) || rows.reduce((m, r) => (!m || r.arrivee < m ? r.arrivee : m), "");
+      const titre = (fiche && fiche.titre_fr) || (rows[0] && rows[0].sejour_titre) || sid;
+      const total = rows.filter((r) => !r.attente && r.statut !== "annulee").reduce((t, r) => t + du(r), 0);
+      await env.DB.prepare("INSERT INTO archives (sejour_id, titre, debut, fin, archive_le, par, fiche, demandes, nb, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(sid, titre, debut, fin, new Date().toISOString(), user, JSON.stringify(fiche), JSON.stringify(rows), rows.length, total).run();
+      a = await env.DB.prepare("SELECT * FROM archives WHERE sejour_id = ?").bind(sid).first();
+      await env.DB.prepare("UPDATE demandes SET archive = ? WHERE sejour_id = ?").bind(a.id, sid).run();
+    }
+    // Retrait du séjour de l'éditeur et du site (le site le masque déjà grâce à l'archive, même avant la mise à jour)
+    let ok = true;
+    try { await retirerSejour(env, sid, a.titre); await env.DB.prepare("UPDATE archives SET retire_ok = 1 WHERE id = ?").bind(a.id).run(); } catch { ok = false; }
+    return new Response(null, { status: 303, headers: { Location: `/admin/demandes/archives?id=${a.id}&ok=${ok ? 1 : 0}` } });
+  }
+
+  if (path === "/admin/demandes/archives/effacer" && request.method === "POST") {
+    const f = await request.formData();
+    const a = await env.DB.prepare("SELECT * FROM archives WHERE id = ?").bind(parseInt(f.get("id"), 10) || 0).first();
+    if (a && !a.purge_le) {
+      const { results: rows } = await env.DB.prepare("SELECT * FROM demandes WHERE archive = ?").bind(a.id).all();
+      for (const r of rows) { const x = anonymiser(r); await env.DB.prepare("UPDATE demandes SET participants = ?, email = '', telephone = '', club = '', message = '', ip_hash = '', detail = ?, mails = ? WHERE id = ?").bind(x.participants, x.detail, x.mails, r.id).run(); }
+      const fig = JSON.parse(a.demandes || "[]").map(anonymiser);
+      await env.DB.prepare("UPDATE archives SET demandes = ?, purge_le = ? WHERE id = ?").bind(JSON.stringify(fig), new Date().toISOString(), a.id).run();
+    }
+    return new Response(null, { status: 303, headers: { Location: `/admin/demandes/archives?id=${a ? a.id : ""}` } });
+  }
+
+  // Fiches des séjours archivés (sans données clients) : modèles pour créer un nouveau séjour dans l'éditeur
+  if (path === "/admin/demandes/archives.json") {
+    const { results } = await env.DB.prepare("SELECT titre, debut, fin, fiche FROM archives ORDER BY fin DESC").all();
+    return json({ archives: results.filter((a) => a.fiche && a.fiche !== "null").map((a) => ({ titre: a.titre, debut: a.debut, fin: a.fin, fiche: JSON.parse(a.fiche) })) });
+  }
+
+  if (path === "/admin/demandes/archives") {
+    const id = parseInt(url.searchParams.get("id") || "", 10);
+    const { results: arch } = await env.DB.prepare("SELECT id, sejour_id, titre, debut, fin, archive_le, par, nb, total, purge_le, retire_ok FROM archives ORDER BY fin DESC").all();
+    const rappel = (a) => aEffacer(a) ? `<span class="tag nouvelle">⏰ Données personnelles à effacer (plus de 10 ans)</span>` : a.purge_le ? `<span class="tag annulee">Données personnelles effacées le ${fr(a.purge_le.slice(0, 10))}</span>` : `<span class="muted">Données personnelles conservées jusqu'au ${fr(echeance(a.fin))}</span>`;
+    if (!id) {
+      const dus = arch.filter(aEffacer);
+      const liste = arch.map((a) => `<a class="card" style="display:block;text-decoration:none;color:inherit" href="/admin/demandes/archives?id=${a.id}"><div class="top"><b>📦 ${esc(a.titre)}</b><span class="muted">📅 ${fr(a.debut)} → ${fr(a.fin)}</span><span>${a.nb} demande${a.nb > 1 ? "s" : ""} · ${eur(a.total)}</span></div>
+<p class="muted" style="margin:6px 0 0">Archivé le ${fr(a.archive_le.slice(0, 10))}${a.par ? " par " + esc(a.par) : ""} · ${rappel(a)}</p></a>`).join("");
+      return page("📦 Archives des séjours", (dus.length ? `<div class="card" style="background:#fff1c2;color:#7a5200;font-weight:600">⏰ ${dus.length} archive${dus.length > 1 ? "s ont" : " a"} plus de 10 ans : ouvrez-la et cliquez sur « Effacer les données personnelles ».</div>` : "") +
+        `<p class="muted">Les séjours archivés ne sont plus sur le site ni dans l'éditeur. Leurs demandes sont figées (lecture seule). Les données personnelles des clients sont gardées 10 ans après la fin du séjour.</p>` +
+        (liste || `<p class="card muted">Aucun séjour archivé pour le moment. Pour archiver un séjour terminé, ouvrez-le dans la page Demandes et cliquez sur « 📦 Archiver ce séjour ».</p>`));
+    }
+    const a = await env.DB.prepare("SELECT * FROM archives WHERE id = ?").bind(id).first();
+    if (!a) return page("Archive", `<p class="card warn">Archive introuvable. <a href="/admin/demandes/archives">Toutes les archives</a></p>`);
+    const fiche = JSON.parse(a.fiche || "null") || {};
+    const rows = JSON.parse(a.demandes || "[]");
+    const lib = (k) => (STATUTS.find(([x]) => x === k) || ["", k])[1];
+    const okp = url.searchParams.get("ok");
+    const msg = okp === "1" ? `<div class="card noprint" style="background:#d5f3dc;color:#11612a;font-weight:600">✔ Séjour archivé. Il a été retiré de l'éditeur ; le site sera à jour d'ici 2 à 3 minutes (il ne prend déjà plus de réservation).</div>`
+      : okp === "0" || !a.retire_ok ? `<div class="card noprint warn">⚠️ Le séjour est archivé, mais il n'a pas pu être retiré de l'éditeur des séjours (GitHub ne répond pas). Il est déjà masqué sur le site. <form method="post" action="/admin/demandes/archiver" style="display:inline"><input type="hidden" name="sejour" value="${esc(a.sejour_id)}"><button type="submit">Réessayer</button></form></div>` : "";
+    const formules = (fiche.formules || []).map((x) => `<tr><td>${esc(x.libelle_fr || x.chambre || "")}</td><td>${esc(x.chambre || "")}</td><td>${esc(x.nuits || "")} nuits</td><td>${eur(x.prix)}</td><td>${x.prix_nuit_sup ? eur(x.prix_nuit_sup) : "—"}</td></tr>`).join("");
+    const lignesA = rows.map((r) => {
+      const R = resume(r);
+      const mails = JSON.parse(r.mails || "[]");
+      return `<tr><td><b>${esc(r.dossier)}</b><br><span class="muted">reçue le ${fr(String(r.cree_le).slice(0, 10))}${r.origine && r.origine !== "Site internet" ? "<br>saisie admin · " + esc(r.origine) : ""}</span></td>
+<td><span class="tag ${esc(r.statut)}">${ICONE[r.statut] || ""} ${esc(lib(r.statut))}</span>${r.attente ? '<br><span class="tag attente">liste d\'attente</span>' : ""}${r.note ? `<br><span class="muted">${esc(r.note)}</span>` : ""}</td>
+<td>${R.voyageurs.map(esc).join("<br>")}${r.email ? `<br><span class="muted">✉️ ${esc(r.email)}</span>` : ""}</td>
+<td>${esc(r.formule || "")}<br>${fr(r.arrivee)} → ${fr(r.depart)}<br>${R.chambres.map(esc).join("<br>")}${R.equipes.length ? "<br>" + R.equipes.map(esc).join("<br>") : ""}</td>
+<td style="white-space:nowrap">${r.statut === "offerte" ? `${eur(0)}<br><span class="muted">offert (${eur(r.total)})</span>` : eur(r.total)}${R.det && R.det.remise ? `<br><span class="muted">${esc(remiseTxt(R.det.remise))}</span>` : ""}</td>
+<td>${mails.length ? mails.map((m) => `✉️ ${esc(m.sujet || m.modele || "")} — ${esc(String(m.date || "").slice(0, 10))}`).join("<br>") : "—"}</td></tr>`;
+    }).join("");
+    const purge = aEffacer(a) ? `<form method="post" action="/admin/demandes/archives/effacer" class="card noprint" style="background:#fff1c2" onsubmit="return confirm('Effacer définitivement les noms, adresses, téléphones et e-mails des clients de ce séjour ? Les numéros de dossier, dates, montants et statuts sont gardés.')"><input type="hidden" name="id" value="${a.id}"><b>⏰ Ce séjour est terminé depuis plus de 10 ans.</b> Les données personnelles des clients doivent maintenant être effacées. <button type="submit">Effacer les données personnelles</button></form>` : "";
+    return page("📦 " + a.titre, msg + purge +
+      `<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn-mod" href="/admin/demandes/archives">← Toutes les archives</a><button type="button" onclick="window.print()">🖨 Imprimer</button><a class="btn-mod" href="/admin/demandes.xlsx?sejour=${encodeURIComponent(a.sejour_id)}">⬇ Excel</a></div>
+<div class="card"><h2 style="margin:0 0 4px;color:#0b2a5b">${esc(a.titre)}</h2><p class="muted" style="margin:0">📅 ${fr(a.debut)} → ${fr(a.fin)}${fiche.organisateur ? " · Organisateur : " + esc(fiche.organisateur) : ""}${fiche.dotation ? " · Dotation : " + esc(fiche.dotation) : ""}</p>
+<p class="muted" style="margin:4px 0 0">Archivé le ${fr(a.archive_le.slice(0, 10))}${a.par ? " par " + esc(a.par) : ""} · dossier figé, lecture seule · ${rappel(a)}</p>
+<div class="kpis"><div><b>${rows.length}</b>demande${rows.length > 1 ? "s" : ""}</div><div><b>${rows.filter((r) => !r.attente && r.statut !== "annulee").reduce((t, r) => t + (r.personnes || 0), 0)}</b>voyageurs</div><div><b>${eur(a.total)}</b>total</div></div>
+${formules ? `<h3 style="margin:14px 0 4px">Formules et prix au moment de l'archivage</h3><table class="ar-t"><tr><th>Formule</th><th>Chambre</th><th>Durée</th><th>Prix / pers.</th><th>Nuit sup.</th></tr>${formules}</table>` : ""}</div>
+<div style="overflow:auto"><table class="ar-t"><tr><th>Dossier</th><th>Statut</th><th>Voyageurs</th><th>Séjour et chambres</th><th>Montant</th><th>E-mails envoyés</th></tr>${lignesA || `<tr><td colspan="6" class="muted">Aucune demande.</td></tr>`}</table></div>`);
   }
 
   if (path === "/admin/demandes/brevo" && request.method === "POST") {
@@ -791,10 +937,12 @@ $("m-sujet").oninput=$("m-texte").oninput=function(){modif=true;};$("m-mod").onc
     return new Response(xlsx(cols, lines, sid ? (results[0] && results[0].sejour_titre) || "Demandes" : "Toutes les demandes", total), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nom}"`, "Cache-Control": "no-store" } });
   }
 
-  const { results } = await env.DB.prepare("SELECT * FROM demandes ORDER BY cree_le DESC LIMIT 3000").all();
+  const { results } = await env.DB.prepare("SELECT * FROM demandes WHERE archive IS NULL ORDER BY cree_le DESC LIMIT 3000").all();
   const { sejours } = await loadData(env, url.origin).catch(() => ({ sejours: [] }));
   const today = new Date().toISOString().slice(0, 10);
-  const filters = `<div class="filters"><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.xlsx">⬇ Export Excel de tout</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
+  const dus = (await env.DB.prepare("SELECT id, fin, purge_le FROM archives").all()).results.filter(aEffacer).length;
+  const rappel = dus ? `<div class="card" style="background:#fff1c2;color:#7a5200;font-weight:600">⏰ ${dus} archive${dus > 1 ? "s ont" : " a"} plus de 10 ans : les données personnelles des clients doivent être effacées. <a href="/admin/demandes/archives">Voir les archives</a></div>` : "";
+  const filters = rappel + `<div class="filters"><a href="/admin/demandes/archives">📦 Archives</a><a href="/admin/demandes/stats">📊 Statistiques</a><a href="/admin/demandes.xlsx">⬇ Export Excel de tout</a><a href="/admin/demandes/logout">Se déconnecter</a></div>`;
 
   // Doublons possibles : même séjour, demandes non annulées, même e-mail, même téléphone ou même nom du 1er voyageur
   const cle = (r) => {
@@ -875,6 +1023,7 @@ ${EMAIL_RE.test(r.email || "") ? `<a class="btn-mod" href="/admin/demandes/mail?
     g.menu = `${g.debut ? fr(g.debut) + " · " : ""}${comptees.length} demande${comptees.length > 1 ? "s" : ""} · ${voy} voy.${g.complet ? " · 🔴" : ""}`;
     return `<section class="dossier" id="s-${esc(g.id)}" hidden><div class="dhead">${g.image ? `<img src="${esc(g.image)}" alt="">` : ""}<div style="flex:1;min-width:0"><h2>${esc(g.titre)}</h2>
 <p class="dd">${g.debut ? `📅 ${fr(g.debut)} → ${fr(g.fin)}` : ""} ${etat}</p>
+${g.fin && g.fin < today ? `<form method="post" action="/admin/demandes/archiver" class="arch" onsubmit="return confirm('Archiver le séjour « ${esc(String(g.titre).replace(/'/g, "’"))} » ?\\n\\n• Il sera retiré du site et de l\\'éditeur des séjours.\\n• Ses ${g.items.length} demande(s) seront figées : plus de modification ni de suppression.\\n• Vous le retrouverez dans « 📦 Archives ».\\n\\nCe choix est définitif.')"><input type="hidden" name="sejour" value="${esc(g.id)}"><input type="hidden" name="titre" value="${esc(g.titre)}"><button type="submit">📦 Archiver ce séjour</button></form>` : ""}
 <div class="kpis"><div><b>${comptees.length}</b>demande${comptees.length > 1 ? "s" : ""}</div><div><b>${voy}</b>voyageur${voy > 1 ? "s" : ""}</div><div><b>${eur(montant)}</b>total</div>${att ? `<div><b>${att}</b>en attente</div>` : ""}</div></div></div>
 <div class="inside">${g.items.length ? bandeau + g.items.map((x) => x[1]).join("") + `<p class="muted vide" hidden>Aucune demande avec ce statut.</p>` : `<p class="muted">Aucune demande pour ce séjour pour le moment.</p>${ajout(g) ? `<div class="fbar">${ajout(g)}</div>` : ""}`}</div></section>`;
   };

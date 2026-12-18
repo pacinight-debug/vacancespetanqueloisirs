@@ -9,7 +9,7 @@
 //     GITHUB_TOKEN   = jeton GitHub (fine-grained) limité au dépôt du site, droit "Contents: Read and write"
 //  2. Sinon, connexion avec un compte GitHub : GITHUB_CLIENT_ID et GITHUB_CLIENT_SECRET
 import { brouillons } from "./brouillons.js";
-import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN, marquerComplets } from "./demandes.js";
+import { creerDemande, adminDemandes, brevoKeepAlive, readSession, makeSession, COOKIE_ADMIN, marquerComplets, sejoursArchives } from "./demandes.js";
 import { aCompter, compter, compterAdmin, noter, purgerStats } from "./stats.js";
 import { traduire } from "./traduction.js";
 
@@ -30,7 +30,8 @@ export default {
       if (!r.ok) return r;
       try {
         const data = await r.json();
-        if (Array.isArray(data.sejours)) data.sejours = await marquerComplets(env, data.sejours);
+        // Séjours archivés : retirés du site tout de suite (avant même la mise à jour du fichier)
+        if (Array.isArray(data.sejours)) { const arch = await sejoursArchives(env); data.sejours = await marquerComplets(env, data.sejours.filter((x) => !arch.has(x.id))); }
         return new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" } });
       } catch { return env.ASSETS.fetch(request); }
     }

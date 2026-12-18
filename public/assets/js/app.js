@@ -7,7 +7,7 @@
     fr: {
       nav_home: "Accueil", nav_sejours: "Séjours", nav_hotel: "Hôtel", nav_infos: "Infos", nav_contact: "Réserver", nav_contactpage: "Contact",
       tagline: "Séjours pétanque • Concours • Convivialité",
-      per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", see_full: "Réserver en liste d'attente", full: "Complet", wl_send: "➤ Réserver en liste d'attente", wl_opt: "complet, liste d'attente", full_banner: "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.", wl_form: "Séjour complet : votre demande sera enregistrée en liste d'attente. Ce n'est pas une réservation confirmée.", wl_ok: " Vous êtes inscrit en liste d'attente : l'organisation vous contactera si une place se libère.",
+      per_pers: "€/pers.", base_double: "base chambre double", see: "Réserver", ended: "Séjour terminé", ended_short: "Terminé", ended_banner: "Ce séjour est terminé : il n'est plus possible de réserver.", ended_next: "Voir nos prochains séjours", see_ended: "Voir le séjour", see_full: "Réserver en liste d'attente", full: "Complet", wl_send: "➤ Réserver en liste d'attente", wl_opt: "complet, liste d'attente", full_banner: "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.", wl_form: "Séjour complet : votre demande sera enregistrée en liste d'attente. Ce n'est pas une réservation confirmée.", wl_ok: " Vous êtes inscrit en liste d'attente : l'organisation vous contactera si une place se libère.",
       no_sejour: "Aucun séjour pétanque n'est ouvert à la réservation pour le moment. Revenez bientôt !",
       from_to: function (a, b) { return "Du " + a + " au " + b; },
       days_nights: function (n) { return (n + 1) + " jours / " + n + " nuit" + (n > 1 ? "s" : ""); },
@@ -55,7 +55,7 @@
     en: {
       nav_home: "Home", nav_sejours: "Holidays", nav_hotel: "Hotel", nav_infos: "Info", nav_contact: "Book", nav_contactpage: "Contact",
       tagline: "Petanque holidays • Tournaments • Friendship",
-      per_pers: "€/person", base_double: "based on a double room", see: "Book", see_full: "Join the waiting list", full: "Fully booked", wl_send: "➤ Join the waiting list", wl_opt: "fully booked, waiting list", full_banner: "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.", wl_form: "Fully booked: your request will be recorded on the waiting list. It is not a confirmed booking.", wl_ok: " You are on the waiting list: the organisers will contact you if a place becomes available.",
+      per_pers: "€/person", base_double: "based on a double room", see: "Book", ended: "Holiday over", ended_short: "Over", ended_banner: "This holiday is over: booking is closed.", ended_next: "See our upcoming holidays", see_ended: "See the holiday", see_full: "Join the waiting list", full: "Fully booked", wl_send: "➤ Join the waiting list", wl_opt: "fully booked, waiting list", full_banner: "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.", wl_form: "Fully booked: your request will be recorded on the waiting list. It is not a confirmed booking.", wl_ok: " You are on the waiting list: the organisers will contact you if a place becomes available.",
       no_sejour: "No petanque holiday is open for booking at the moment. Check back soon!",
       from_to: function (a, b) { return a + " to " + b; },
       days_nights: function (n) { return (n + 1) + " days / " + n + " night" + (n > 1 ? "s" : ""); },
@@ -234,10 +234,13 @@
     return pet(out.join(""));
   }
 
+  // Séjours affichés : tous ceux « Visible sur le site » ; un séjour terminé reste affiché (sans réservation) jusqu'à ce que l'admin le retire ou l'archive
+  function fini(s) { var today = new Date().toISOString().slice(0, 10); return !!(s && s.date_fin && s.date_fin < today); }
   function visibleSejours(list) {
-    var today = new Date().toISOString().slice(0, 10);
-    return (list || []).filter(function (s) { return s.actif !== false && (!s.date_fin || s.date_fin >= today); })
-      .sort(function (a, b) { return (a.date_debut || "").localeCompare(b.date_debut || ""); });
+    var v = (list || []).filter(function (s) { return s.actif !== false; });
+    var aVenir = v.filter(function (s) { return !fini(s); }).sort(function (a, b) { return (a.date_debut || "").localeCompare(b.date_debut || ""); });
+    var passes = v.filter(fini).sort(function (a, b) { return (b.date_debut || "").localeCompare(a.date_debut || ""); });
+    return aVenir.concat(passes);
   }
 
   /* ---------- Règles de prix (identiques côté serveur) ---------- */
@@ -364,8 +367,9 @@
   function renderList(el, sejours) {
     if (!sejours.length) { el.innerHTML = '<div class="empty">' + t("no_sejour") + "</div>"; return; }
     el.innerHTML = sejours.map(function (s) {
-      return '<a class="sejour-card" href="/sejour?id=' + encodeURIComponent(s.id) + '">' +
-        (s.complet ? '<span class="ruban-complet">' + esc(t("full")) + "</span>" : "") +
+      var f = fini(s);
+      return '<a class="sejour-card' + (f ? " termine" : "") + '" href="/sejour?id=' + encodeURIComponent(s.id) + '">' +
+        (f ? '<span class="ruban-complet ruban-fini">' + esc(t("ended_short")) + "</span>" : s.complet ? '<span class="ruban-complet">' + esc(t("full")) + "</span>" : "") +
         '<img src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="" loading="lazy">' +
         '<div class="body">' +
         (s.organisateur ? '<span class="org">' + t("org") + " " + esc(s.organisateur) + "</span>" : "") +
@@ -373,7 +377,7 @@
         '<span class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</span>" +
         '<div class="md">' + md(L(s, "resume")) + "</div>" +
         prixBaseHTML(s, "price-from") +
-        '<span class="btn btn-yellow" style="align-self:flex-start;margin-top:8px">' + t(s.complet ? "see_full" : "see") + " →</span>" +
+        '<span class="btn ' + (f ? "btn-outline" : "btn-yellow") + '" style="align-self:flex-start;margin-top:8px">' + t(f ? "see_ended" : s.complet ? "see_full" : "see") + " →</span>" +
         "</div></a>";
     }).join("");
   }
@@ -397,10 +401,12 @@
     var rubs = (s.rubriques || []).filter(function (r) { return L(r, "titre") || L(r, "texte"); }).map(function (r) {
       return '<div class="rubrique">' + (L(r, "titre") ? "<h2>" + pet(esc(L(r, "titre"))) + "</h2>" : "") + '<div class="md">' + md(L(r, "texte")) + "</div></div>";
     }).join("");
-    el.innerHTML = (s.complet ? '<span class="ruban-complet grand">' + esc(t("full")) + "</span>" : "") +
+    var f = fini(s);
+    el.innerHTML = (f ? '<span class="ruban-complet ruban-fini grand">' + esc(t("ended_short")) + "</span>" : s.complet ? '<span class="ruban-complet grand">' + esc(t("full")) + "</span>" : "") +
       '<img class="cover" src="' + esc(s.image || "/assets/img/plage.jpg") + '" alt="">' +
       '<div class="body">' +
-      (s.complet ? '<div class="complet-banner">⏳ ' + esc(L(s, "complet_texte") || t("full_banner")) + ' <a href="#reserver">' + esc(t("see_full")) + " ›</a></div>" : "") +
+      (f ? '<div class="complet-banner fini-banner">✅ ' + esc(t("ended_banner")) + ' <a href="/#sejours">' + esc(t("ended_next")) + " ›</a></div>" : "") +
+      (!f && s.complet ? '<div class="complet-banner">⏳ ' + esc(L(s, "complet_texte") || t("full_banner")) + ' <a href="#reserver">' + esc(t("see_full")) + " ›</a></div>" : "") +
       "<h1>" + pet(esc(L(s, "titre"))) + "</h1>" +
       '<p class="dates">📅 ' + rangesHTML(s, "<br>📅 ") + "</p>" +
       '<p class="meta">' + (s.organisateur ? "<span>" + t("org") + " <b>" + esc(s.organisateur) + "</b></span>" : "") +
@@ -414,7 +420,12 @@
       (rows ? "<h2>" + t("prices") + '</h2><div class="table-wrap"><table class="tarifs">' + rows + '</table></div><p class="tarif-note">' + t("dispo") + "</p>" : "") +
       conditionsHTML(cfg || {}) +
       "</div></div></div>";
-    if (s.complet) {
+    if (f) {
+      // Séjour terminé : plus de bulletin de réservation
+      var sec = document.getElementById("reserver"); if (sec) sec.hidden = true;
+      var cta0 = document.querySelector(".mobile-cta"); if (cta0) cta0.remove();
+      document.querySelectorAll('.nav a[href^="/reserver"]').forEach(function (a) { a.href = "/reserver"; });
+    } else if (s.complet) {
       var cta = document.querySelector(".mobile-cta"); if (cta) cta.textContent = t("see_full");
       var h2 = document.querySelector("#reserver .section-title span"); if (h2) h2.textContent = t("see_full");
     }
@@ -1276,7 +1287,7 @@
       var list = visibleSejours(d.sejours);
       if (!list.length) return;
       dd.innerHTML = list.map(function (s) {
-        return '<a href="/sejour?id=' + encodeURIComponent(s.id) + '">' + esc(L(s, "titre")) + "<small>" + rangesHTML(s) + (s.complet ? " · " + t("full") : "") + "</small></a>";
+        return '<a href="/sejour?id=' + encodeURIComponent(s.id) + '">' + esc(L(s, "titre")) + "<small>" + rangesHTML(s) + (fini(s) ? " · " + t("ended") : s.complet ? " · " + t("full") : "") + "</small></a>";
       }).join("");
       dd.hidden = false; wrap.classList.add("has-dd");
       dd.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { var nv = document.querySelector(".nav"); if (nv) nv.classList.remove("open"); }); });
@@ -1321,7 +1332,7 @@
       if (detailEl) renderDetail(detailEl, all.find(function (s) { return s.id === id; }), cfg);
       var condEl = document.getElementById("conditions");
       if (condEl) { condEl.innerHTML = conditionsHTML(cfg); if (!condEl.innerHTML) condEl.style.display = "none"; }
-      if (formEl) buildForm(formEl, ADM ? res[0].sejours || [] : all, cfg, res[2], ADM ? ADM.sejour : detailEl ? (id || "__none__") : null);
+      if (formEl) buildForm(formEl, ADM ? res[0].sejours || [] : all.filter(function (s) { return !fini(s); }), cfg, res[2], ADM ? ADM.sejour : detailEl ? (id || "__none__") : null);
     })
     .catch(function (e) { console.error(e); if (listEl) listEl.innerHTML = '<div class="empty">Erreur de chargement.</div>'; });
 })();

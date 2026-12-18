@@ -523,3 +523,9 @@ body:has(.apercu-bar){padding-bottom:60px}
 #r-addp{margin-top:4px}
 #r-people .box h4{justify-content:flex-start;align-items:center}
 #r-people .box h4 .r-trash{margin-left:auto}
+/* Séjour terminé : reste affiché, sans réservation */
+.ruban-complet.ruban-fini{background:linear-gradient(90deg,#4b5565,#6b7585)}
+
+.sejour-card.termine img{filter:grayscale(.6)}
+.btn.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.fini-banner{background:#eef1f5;border-color:#9aa5b5;color:#1b2433}
