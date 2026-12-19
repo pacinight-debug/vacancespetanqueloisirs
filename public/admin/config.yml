@@ -210,6 +210,7 @@ collections:
         editor_components: &id002 []
         modes: &id003
         - rich_text
+        - raw
         name: resume_fr
         label: Résumé (carte sur l'accueil)
       - widget: markdown
