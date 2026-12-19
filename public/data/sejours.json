@@ -91,7 +91,20 @@
       "alerte_fr": "",
       "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
       "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "rubriques": [],
+      "rubriques": [
+        {
+          "titre_fr": "Programme du séjour",
+          "texte_fr": "| Jour | Horaire | Programme |\n|---|---:|---|\n| **VENDREDI 14 MAI** | | |\n| | 12h à 14h | Arrivée à l'hôtel – Installation – Repas. |\n| | 15h | Doublettes mixtes – Consolante automatique. |\n| **SAMEDI 15 MAI** | | |\n| | 10h | Mêlée tournante doublettes – 2 parties. |\n| | 15h | Mêlée tournante doublettes – 3 parties. |\n| **DIMANCHE 16 MAI** | | |\n| | 10h | Mêlée tournante triplettes – 2 parties. |\n| | 15h | Mêlée tournante triplettes – 2 parties. |\n| | 19h | Remise des récompenses – Apéritif. |\n| **LUNDI 17 MAI** | | |\n| | 10h | Doublettes féminines choisies (poules). |\n| | 10h | Doublettes choisies (poules). |\n| | 15h | Mêlée générale. |\n| **MARDI 18 MAI** | | |\n| | | Petit déjeuner – Départ. |",
+          "titre_en": "Holiday Programme",
+          "texte_en": "| Day | Time | Programme |\n|---|---:|---|\n| **FRIDAY 14 MAY** | | |\n| | 12pm to 2pm | Arrival at the hotel – Check-in – Meal. |\n| | 3pm | Mixed doubles – Automatic consolation. |\n| **SATURDAY 15 MAY** | | |\n| | 10am | Rotating doubles mêlée – 2 games. |\n| | 3pm | Rotating doubles mêlée – 3 games. |\n| **SUNDAY 16 MAY** | | |\n| | 10am | Rotating triples mêlée – 2 games. |\n| | 3pm | Rotating triples mêlée – 2 games. |\n| | 7pm | Prize-giving – Aperitif. |\n| **MONDAY 17 MAY** | | |\n| | 10am | Women's chosen doubles (pools). |\n| | 10am | Chosen doubles (pools). |\n| | 3pm | General mêlée. |\n| **TUESDAY 18 MAY** | | |\n| | | Breakfast – Departure. |"
+        },
+        {
+          "titre_fr": "Dotations 9320 €",
+          "texte_fr": "| Concours | Classement | Gains |\n|---|---|---:|\n| **DOUBLETTES MIXTES** | | |\n| | 1er | 200 € |\n| | 2e | 100 € |\n| | 3e et 4e | 50 € |\n| | 5e au 8e | 20 € |\n| **CONSOLANTE AUTOMATIQUE DOUBLETTES MIXTES** | | |\n| | 1er | 100 € |\n| | 2e | 50 € |\n| | 3e et 4e | 30 € |\n| | 5e au 8e | 20 € |\n| **DOUBLETTES MÊLÉE TOURNANTE** | | |\n| | 1er au 5e | 1 séjour 4 jours / 3 nuits  |\n| | 6e au 10e | 50 € |\n| | 11e au 20e | 30 € |\n| | 21e au 30e | 20 € |\n| **TRIPLETTES MÊLÉE TOURNANTE** | | |\n| | 1er au 10e | 1 séjour 5 jours / 4 nuits  |\n| | 11e au 15e | 80 € |\n| | 16e au 20e | 50 € |\n| | 21e au 30e | 30 € |\n| | 31e au 40e | 10 € |\n| **DOUBLETTES FÉMININES CHOISIES PAR POULES** | | |\n| | 1er | 200 € |\n| | 2e | 100 € |\n| | 3e et 4e | 50 € |\n| | 5e au 8e | 20 € |\n| **DOUBLETTES CHOISIES PAR POULES** | | |\n| | 1er | 200 € |\n| | 2e | 100 € |\n| | 3e et 4e | 50 € |\n| | 5e au 8e | 20 € |\n| **DOUBLETTES MÊLÉE GÉNÉRALE** | | |\n| | 1er | 100 € |\n| | 2e | 50 € |\n| | 3e et 4e | 30 € |\n| | 5e au 8e | 20 € |",
+          "texte_en": "| Competition | Ranking | Winnings |\n|---|---|---:|\n| **DOUBLES MIXED** | | |\n| | 1st | 200 € |\n| | 2nd | 100 € |\n| | 3rd and 4th | 50 € |\n| | 5th to 8th | 20 € |\n| **AUTOMATIC CONSOLATION DOUBLES MIXED** | | |\n| | 1st | 100 € |\n| | 2nd | 50 € |\n| | 3rd and 4th | 30 € |\n| | 5th to 8th | 20 € |\n| **DOUBLES MÊLÉE TOURNAMENT** | | |\n| | 1st to 5th | 1 holiday 4 days / 3 nights or 100 € |\n| | 6th to 10th | 50 € |\n| | 11th to 20th | 30 € |\n| | 21st to 30th | 20 € |\n| **TRIPLES MÊLÉE TOURNAMENT** | | |\n| | 1st to 10th | 1 holiday 5 days / 4 nights or 150 € |\n| | 11th to 15th | 80 € |\n| | 16th to 20th | 50 € |\n| | 21st to 30th | 30 € |\n| | 31st to 40th | 10 € |\n| **WOMEN'S DOUBLES CHOSEN BY POOLS** | | |\n| | 1st | 200 € |\n| | 2nd | 100 € |\n| | 3rd and 4th | 50 € |\n| | 5th to 8th | 20 € |\n| **DOUBLES CHOSEN BY POOLS** | | |\n| | 1st | 200 € |\n| | 2nd | 100 € |\n| | 3rd and 4th | 50 € |\n| | 5th to 8th | 20 € |\n| **DOUBLES GENERAL MÊLÉE** | | |\n| | 1st | 100 € |\n| | 2nd | 50 € |\n| | 3rd and 4th | 30 € |\n| | 5th to 8th | 20 € |",
+          "titre_en": "Prize money"
+        }
+      ],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
