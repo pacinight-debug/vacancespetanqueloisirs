@@ -30,10 +30,10 @@
       ]
     },
     {
-      "titre_fr": "Comment préparer votre trajet ?",
-      "titre_en": "How to plan your journey?",
-      "texte_fr": "Organisez votre déplacement en fonction de votre lieu de départ : voiture, train ou avion, puis correspondances jusqu'à votre hébergement. Vérifiez vos horaires, votre itinéraire et votre point d'arrivée avant de partir. Les frais de transport, transferts et stationnement ne doivent être considérés comme inclus que si la fiche de votre séjour le précise.",
-      "texte_en": "Plan your journey according to where you are travelling from: car, train or plane, then connections to your accommodation. Check your times, your route and your arrival point before leaving. Transport, transfer and parking costs should only be considered included if the page of your holiday says so.",
+      "titre_fr": "Options disponibles",
+      "titre_en": "Available options",
+      "texte_fr": "✨ Pour encore plus de confort, optez pour notre hébergement 4 étoiles en supplément et profitez de moments de détente entre vos parties de pétanque : spa, sauna, jacuzzi, piscine intérieure chauffée et magnifique piscine à débordement sur le toit, avec vue sur la Méditerranée ! ☀️ ",
+      "texte_en": "✨ For even more comfort, opt for our 4-star accommodation at a supplement and enjoy moments of relaxation between your petanque games: spa, sauna, jacuzzi, heated indoor pool and magnificent infinity pool on the roof, with a view of the Mediterranean! ☀️",
       "photos": []
     },
     {
@@ -46,15 +46,15 @@
     {
       "titre_fr": "Hébergement et repas",
       "titre_en": "Accommodation and meals",
-      "texte_fr": "Les formules et occupations de chambre varient selon le séjour. Lorsque la pension complète est indiquée, reportez-vous au programme pour connaître les repas compris. Les éventuelles nuits supplémentaires, options, boissons, taxes et prestations de détente sont à vérifier dans les conditions de l'offre choisie. Retrouvez les informations sur l'établissement sur la [page Hôtel](/hotel).",
-      "texte_en": "Packages and room occupancy vary from one holiday to another. When full board is stated, check the programme to see which meals are included. Any extra nights, options, drinks, taxes and wellness services should be checked in the conditions of the chosen offer. Find out more about the hotel on the [Hotel page](/hotel).",
+      "texte_fr": "Les séjours vous sont proposé uniquement en pension complète. Il en est de même pour les nuits supplémentaires sous réserve de disponiblité. \n\nTaxe de séjour à régler directement à l'hôtel.\n\nLes petits chiens sont acceptés sur réservation.",
+      "texte_en": "Our holidays are offered on a full-board basis only. The same applies to any additional nights, subject to availability.\n\nTourist tax to be paid directly to the hotel.\n\nSmall dogs are welcome by prior reservation.",
       "photos": []
     },
     {
       "titre_fr": "Que prévoir dans votre valise ?",
       "titre_en": "What to pack?",
-      "texte_fr": "- Votre document d'identité valide et vos documents de réservation.\n- Vos boules, un cochonnet, un mètre et une chamoisine, si vous participez aux concours.\n- Des chaussures adaptées au jeu, une tenue confortable et des vêtements adaptés à la météo.\n- Une gourde, une protection solaire et vos effets personnels.\n- Votre carte européenne d'assurance maladie si vous êtes affilié à un régime qui la délivre, et vos éventuels justificatifs d'assurance.",
-      "texte_en": "- A valid identity document and your booking documents.\n- Your boules, a jack, a measuring tape and a cleaning cloth, if you take part in the tournaments.\n- Shoes suitable for playing, comfortable clothes and clothing suited to the weather.\n- A water bottle, sun protection and your personal belongings.\n- Your European Health Insurance Card if your health scheme issues one, and any insurance documents.",
+      "texte_fr": "* Votre document d'identité valide et vos documents de réservation.\n* Vos boules, un cochonnet, un mètre et une chamoisine, si vous participez aux concours.\n* Une tenue confortable et des vêtements adaptés à la météo.\n* Votre carte européenne d'assurance maladie si vous êtes affilié à un régime qui la délivre, et vos éventuels justificatifs d'assurance.",
+      "texte_en": "* Your valid ID and booking documents.\n* Your petanque balls, a jack, a measuring tape and a cloth, if you're taking part in competitions.\n* Comfortable clothing and weather-suitable attire.\n* Your European health insurance card if you're affiliated to a scheme that issues one, and any additional insurance proof.",
       "photos": [
         {
           "image": "/assets/img/infos/04-materiel-petanque.jpg",
@@ -86,13 +86,13 @@
     {
       "question_fr": "Puis-je venir avec un accompagnant qui ne joue pas ?",
       "question_en": "Can I bring a companion who does not play?",
-      "reponse_fr": "Indiquez-le lors de votre demande afin que l'organisateur vous précise les possibilités et les tarifs applicables.",
-      "reponse_en": "Mention it in your request so that the organiser can tell you the options and applicable prices."
+      "reponse_fr": "Oui sans problèmes. toutefois l'organisateur ne dispose pas d'un tarif particulier.\n\nDe nombreuses activités sont disponibles : Plage, Piscine, Boutiques, Marchés, Soirées dansantes, Spectacles..",
+      "reponse_en": "Yes, no problem. However, the organiser does not have a special rate.\n\nMany activities are available: Beach, Swimming pool, Shops, Markets, Dance evenings, Shows.."
     },
     {
       "question_fr": "Faut-il une licence ou un niveau particulier ?",
       "question_en": "Do I need a licence or a particular level?",
-      "reponse_fr": "Les conditions de participation sont celles du concours sélectionné. Vérifiez le format, l'âge requis s'il y en a un et les éventuelles formalités sportives.",
+      "reponse_fr": "La licence n'est pas obligatoire. Sachez qu'elle constitue une assurance pendant la pratique.\n\nLes niveaux sont divers; les maîtres mots étant, convivialité partage et passion",
       "reponse_en": "The entry conditions are those of the selected tournament. Check the format, any age requirement and any sporting formalities."
     },
     {
@@ -112,12 +112,6 @@
       "question_en": "What happens if I have to cancel?",
       "reponse_fr": "Reportez-vous aux conditions d'annulation propres à votre séjour et contactez l'organisateur dès que possible.",
       "reponse_en": "Refer to the cancellation conditions of your holiday and contact the organiser as soon as possible."
-    },
-    {
-      "question_fr": "Le trajet et les équipements de l'hôtel sont-ils compris ?",
-      "question_en": "Are the journey and hotel facilities included?",
-      "reponse_fr": "Vérifiez les inclusions et suppléments sur la fiche du séjour : la présence d'un équipement à l'hôtel ne garantit pas que son accès est inclus.",
-      "reponse_en": "Check what is included and the extras on the holiday page: a facility being available at the hotel does not mean access to it is included."
     },
     {
       "question_fr": "J'ai un besoin particulier (mobilité, alimentation, santé) : à qui m'adresser ?",
