@@ -447,6 +447,12 @@
           "texte_fr": "| Jour | Horaire | Programme |\n|---|---:|---|\n| **LUNDI 25 OCTOBRE** | | |\n| | 12h à 14h | Arrivée à l'hôtel – Repas – Installation. |\n| | 15h | 2 parties. |\n| **MARDI 26 OCTOBRE** | | |\n| | 10h | 2 parties. |\n| | 15h | 3 parties. |\n| **MERCREDI 27 OCTOBRE** | | |\n| | 10h | 2 parties. |\n| | 15h | 2 parties. |\n| **JEUDI 28 OCTOBRE** | | |\n| | 9h | Seizièmes et huitièmes de finale. |\n| | 14h | Mêlée tournante pour les perdants, quarts de finale, demi-finales et finale. |\n| | 19h | Remise des récompenses. |\n| **VENDREDI 29 OCTOBRE** | | |\n| | | Petit déjeuner – Départ. |",
           "titre_en": "Holiday Programme",
           "texte_en": "| Day | Time | Programme |\n|---|---:|---|\n| **MONDAY 25 OCTOBER** | | |\n| | 12pm to 2pm | Arrival at the hotel – Meal – Check-in. |\n| | 3pm | 2 games. |\n| **TUESDAY 26 OCTOBER** | | |\n| | 10am | 2 games. |\n| | 3pm | 3 games. |\n| **WEDNESDAY 27 OCTOBER** | | |\n| | 10am | 2 games. |\n| | 3pm | 2 games. |\n| **THURSDAY 28 OCTOBER** | | |\n| | 9am | Round of 16 and quarter-finals. |\n| | 2pm | Rotating mêlée for losers, quarter-finals, semi-finals and final. |\n| | 7pm | Prize-giving. |\n| **FRIDAY 29 OCTOBER** | | |\n| | | Breakfast – Departure. |"
+        },
+        {
+          "titre_fr": "Dotations ",
+          "texte_fr": "| Classement | Masculin | Féminin |\n|---|---:|---:|\n| **CONCOURS A** | | |\n| Vainqueurs | 1 500 € | 700 € |\n| Finalistes | 900 € | 400 € |\n| 3e et 4e | 600 € | 200 € |\n| 5e au 8e | 300 € | 100 € |\n| 9e au 16e | 150 € | 50 € |\n| **CONCOURS B** | | |\n| Vainqueurs | 450 € | 300 € |\n| Finalistes | 300 € | 150 € |\n| 3e et 4e | 150 € | 100 € |\n| **CONCOURS C** | | |\n| Vainqueurs | 300 € | 200 € |\n| Finalistes | 180 € | 100 € |\n| 3e et 4e | 90 € | 50 € |",
+          "titre_en": "Prize Money",
+          "texte_en": "| Ranking | Men | Women |\n|---|---:|---:|\n| **TOURNAMENT A** | | |\n| Winners | 1 500 € | 700 € |\n| Runners-up | 900 € | 400 € |\n| 3rd and 4th | 600 € | 200 € |\n| 5th to 8th | 300 € | 100 € |\n| 9th to 16th | 150 € | 50 € |\n| **TOURNAMENT B** | | |\n| Winners | 450 € | 300 € |\n| Runners-up | 300 € | 150 € |\n| 3rd and 4th | 150 € | 100 € |\n| **TOURNAMENT C** | | |\n| Winners | 300 € | 200 € |\n| Runners-up | 180 € | 100 € |\n| 3rd and 4th | 90 € | 50 € |"
         }
       ],
       "formules": [
