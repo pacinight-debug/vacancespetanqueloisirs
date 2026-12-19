@@ -346,7 +346,14 @@
       "alerte_fr": "",
       "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
       "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "rubriques": [],
+      "rubriques": [
+        {
+          "titre_fr": "Programme du séjour",
+          "texte_fr": "| Jour | Horaire | Programme |\n|---|---:|---|\n| **LUNDI 6 SEPTEMBRE** | | |\n| | 12h à 14h | Arrivée à l'hôtel – Installation – Repas. |\n| | 15h | Doublettes mixtes – Consolante automatique. |\n| **MARDI 7 SEPTEMBRE** | | |\n| | 10h | Mêlée tournante doublettes – 2 parties. |\n| | 15h | Mêlée tournante doublettes – 3 parties. |\n| **MERCREDI 8 SEPTEMBRE** | | |\n| | 10h | Mêlée tournante triplettes – 2 parties. |\n| | 15h | Mêlée tournante triplettes – 2 parties. |\n| | 19h | Remise des récompenses – Apéritif. |\n| **JEUDI 9 SEPTEMBRE** | | |\n| | 10h | Doublettes féminines choisies (poules). |\n| | 10h | Doublettes choisies (poules). |\n| | 15h | Mêlée générale. |\n| **VENDREDI 10 SEPTEMBRE** | | |\n| | | Petit déjeuner – Départ. |",
+          "titre_en": "Holiday Programme",
+          "texte_en": "| Day | Time | Programme |\n|---|---:|---|\n| **MONDAY 6 SEPTEMBER** | | |\n| | 12pm to 2pm | Arrival at the hotel – Check-in – Meal. |\n| | 3pm | Mixed doubles – Automatic consolation. |\n| **TUESDAY 7 SEPTEMBER** | | |\n| | 10am | Rotating mêlée doubles – 2 games. |\n| | 3pm | Rotating mêlée doubles – 3 games. |\n| **WEDNESDAY 8 SEPTEMBER** | | |\n| | 10am | Rotating mêlée triples – 2 games. |\n| | 3pm | Rotating mêlée triples – 2 games. |\n| | 7pm | Prize-giving – Aperitif. |\n| **THURSDAY 9 SEPTEMBER** | | |\n| | 10am | Ladies' chosen doubles (pools). |\n| | 10am | Chosen doubles (pools). |\n| | 3pm | General mêlée. |\n| **FRIDAY 10 SEPTEMBER** | | |\n| | | Breakfast – Departure. |"
+        }
+      ],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
