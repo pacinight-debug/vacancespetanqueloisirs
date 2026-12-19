@@ -269,7 +269,20 @@
       "alerte_fr": "",
       "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
       "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "rubriques": [],
+      "rubriques": [
+        {
+          "titre_fr": "Programme du séjour",
+          "texte_fr": "| Jour | Horaire | Programme |\n|---|---:|---|\n| **VENDREDI 18 JUIN** | | |\n| | 12h à 14h | Arrivée à l'hôtel – Installation – Repas. |\n| | 16h | 2 parties. |\n| **SAMEDI 19 JUIN** | | |\n| | 10h | 2 parties. |\n| | 15h | 3 parties. |\n| **DIMANCHE 20 JUIN** | | |\n| | 10h | 2 parties. |\n| | 15h | 3 parties. |\n| **LUNDI 21 JUIN** | | |\n| | 10h | 2 parties. |\n| | 15h | 2 parties. |\n| | 19h | Remise des récompenses – Apéritif. |\n| **MARDI 22 JUIN** | | |\n| | | Petit déjeuner – Départ. |",
+          "titre_en": "Holiday Programme",
+          "texte_en": "| Day | Time | Programme |\n|---|---:|---|\n| **FRIDAY 18 JUNE** | | |\n| | 12pm to 2pm | Arrival at the hotel – Check-in – Meal. |\n| | 4pm | 2 games. |\n| **SATURDAY 19 JUNE** | | |\n| | 10am | 2 games. |\n| | 3pm | 3 games. |\n| **SUNDAY 20 JUNE** | | |\n| | 10am | 2 games. |\n| | 3pm | 3 games. |\n| **MONDAY 21 JUNE** | | |\n| | 10am | 2 games. |\n| | 3pm | 2 games. |\n| | 7pm | Prize-giving – Aperitif. |\n| **TUESDAY 22 JUNE** | | |\n| | | Breakfast – Departure. |"
+        },
+        {
+          "titre_fr": "Dotations 5210 €",
+          "texte_fr": "| Classement | Gains | Récompense complémentaire |\n|---|---:|---|\n| 1er | 400 € | Séjour |\n| 2e | 300 € | Séjour |\n| 3e | 250 € | |\n| 4e | 220 € | |\n| 5e | 200 € | |\n| 6e | 180 € | |\n| 7e | 160 € | |\n| 8e | 140 € | |\n| 9e | 120 € | |\n| 10e | 100 € | |\n| 11e au 20e | 80 € | |\n| 21e au 30e | 50 € | |\n| 31e au 40e | 40 € | |\n| 41e au 50e | 20 € | |\n| 51e au 60e | 10 € | |",
+          "titre_en": "Prize money 5210 €",
+          "texte_en": "| Ranking | Winnings | Additional Reward |\n|---|---:|---|\n| 1st | 400 € | Holiday |\n| 2nd | 300 € | Holiday |\n| 3rd | 250 € | |\n| 4th | 220 € | |\n| 5th | 200 € | |\n| 6th | 180 € | |\n| 7th | 160 € | |\n| 8th | 140 € | |\n| 9th | 120 € | |\n| 10th | 100 € | |\n| 11th to 20th | 80 € | |\n| 21st to 30th | 50 € | |\n| 31st to 40th | 40 € | |\n| 41st to 50th | 20 € | |\n| 51st to 60th | 10 € | |"
+        }
+      ],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
