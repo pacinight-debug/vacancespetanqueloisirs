@@ -192,7 +192,20 @@
       "alerte_fr": "",
       "complet_texte_en": "This holiday is fully booked, but you can still book on the waiting list. The organisers will contact you if a place becomes available.",
       "complet_texte_fr": "Ce séjour est complet, mais vous pouvez encore réserver en liste d'attente. L'organisation vous contactera si une place se libère.",
-      "rubriques": [],
+      "rubriques": [
+        {
+          "titre_fr": "Programme du séjour",
+          "texte_fr": "| Jour | Horaire | Programme |\n|---|---:|---|\n| **LUNDI 14 JUIN** | | |\n| | 12h à 14h | Arrivée à l'hôtel – Repas. |\n| | 16h | 3 parties. |\n| **MARDI 15 JUIN** | | |\n| | 9h | 3 parties. |\n| | 15h | 3 parties. |\n| **MERCREDI 16 JUIN** | | |\n| | 9h | 3 parties. |\n| | 15h | 3 parties. |\n| | 22h | Cadrage éventuel. |\n| **JEUDI 17 JUIN** | | |\n| | 9h | Huitièmes et quarts de finale. |\n| | 15h | Demi-finales. |\n| | 17h | Finales. |\n| | 19h | Remise des récompenses – Apéritif. |\n| **VENDREDI 18 JUIN** | | |\n| | | Petit déjeuner – Départ. |",
+          "titre_en": "Holiday Programme",
+          "texte_en": "| Day | Time | Programme |\n|---|---:|---|\n| **MONDAY 14 JUNE** | | |\n| | 12pm to 2pm | Arrival at the hotel – Meal. |\n| | 4pm | 3 games. |\n| **TUESDAY 15 JUNE** | | |\n| | 9am | 3 games. |\n| | 3pm | 3 games. |\n| **WEDNESDAY 16 JUNE** | | |\n| | 9am | 3 games. |\n| | 3pm | 3 games. |\n| | 10pm | Possible framing. |\n| **THURSDAY 17 JUNE** | | |\n| | 9am | Eighth and quarter finals. |\n| | 3pm | Semi-finals. |\n| | 5pm | Finals. |\n| | 7pm | Prize-giving – Aperitif. |\n| **FRIDAY 18 JUNE** | | |\n| | | Breakfast – Departure. |"
+        },
+        {
+          "titre_fr": "Dotations 6000 €",
+          "texte_fr": "| Concours | Classement | Gains |\n|---|---|---:|\n| **CONCOURS A** | | |\n| | Vainqueurs | 1 200 € |\n| | Finalistes | 1 000 € |\n| | 3e et 4e | 400 € |\n| | 5e au 8e | 200 € |\n| | 9e au 16e | 50 € |\n| **CONCOURS B** | | |\n| | Vainqueurs | 400 € |\n| | Finalistes | 200 € |\n| | 3e et 4e | 100 € |\n| **CONCOURS C** | | |\n| | Vainqueurs | 300 € |\n| | Finalistes | 200 € |\n| | 3e et 4e | 50 € |\n| **CONCOURS D** | | |\n| | Vainqueurs | 200 € |\n| | Finalistes | 100 € |\n| | 3e et 4e | 50 € |",
+          "titre_en": "Prize money 6000 €",
+          "texte_en": "| Competition | Ranking | Winnings |\n|---|---|---:|\n| **COMPETITION A** | | |\n| | Winners | 1 200 € |\n| | Runners-up | 1 000 € |\n| | 3rd and 4th | 400 € |\n| | 5th to 8th | 200 € |\n| | 9th to 16th | 50 € |\n| **COMPETITION B** | | |\n| | Winners | 400 € |\n| | Runners-up | 200 € |\n| | 3rd and 4th | 100 € |\n| **COMPETITION C** | | |\n| | Winners | 300 € |\n| | Runners-up | 200 € |\n| | 3rd and 4th | 50 € |\n| **COMPETITION D** | | |\n| | Winners | 200 € |\n| | Runners-up | 100 € |\n| | 3rd and 4th | 50 € |"
+        }
+      ],
       "formules": [
         {
           "libelle_fr": "5 jours / 4 nuits — Chambre double",
