@@ -1,14 +1,6 @@
 {
   "rubriques": [
     {
-      "icone": "🏆",
-      "titre_fr": "Tournois de pétanque",
-      "titre_en": "Petanque tournaments",
-      "sous_titre_fr": "Compétition et convivialité",
-      "sous_titre_en": "Competition and friendship",
-      "image": "/assets/img/galeries/tournois/03-joueuse-en-action.jpg",
-      "texte_fr": "Concours en doublettes, triplettes ou mêlée tournante, avec de belles dotations.",
-      "texte_en": "Doubles, triples or rotating-team tournaments with great prize money.",
       "photos": [
         {
           "image": "/assets/img/galeries/tournois/01-vue-generale-terrains.jpg"
@@ -94,17 +86,17 @@
         {
           "image": "/assets/img/galeries/tournois/28-public-applaudissements.jpg"
         }
-      ]
+      ],
+      "icone": "🏆",
+      "texte_en": "Doubles, triples or rotating-team tournaments with great prize money.",
+      "texte_fr": "Concours en doublettes, triplettes ou mêlée tournante, avec de belles dotations.",
+      "titre_en": "Petanque tournaments",
+      "titre_fr": "Tournois de pétanque",
+      "image": "/assets/img/uploads/01_2027-04-26_bol_or_veterans_ph152.jpg",
+      "sous_titre_en": "Competition and friendship",
+      "sous_titre_fr": "Compétition et convivialité"
     },
     {
-      "icone": "🛏️",
-      "titre_fr": "Hôtel Don Angel",
-      "titre_en": "Hotel Don Angel",
-      "sous_titre_fr": "Confort et détente",
-      "sous_titre_en": "Comfort and relaxation",
-      "image": "/assets/img/galeries/hotel/05-piscine-exterieure.jpg",
-      "texte_fr": "Un hôtel en pension complète, avec piscine, à deux pas des terrains de pétanque.",
-      "texte_en": "A full-board hotel with a pool, close to the petanque pitches.",
       "photos": [
         {
           "image": "/assets/img/galeries/hotel/01-facade-hotel.jpg"
@@ -130,17 +122,17 @@
         {
           "image": "/assets/img/galeries/hotel/08-hotel-depuis-plage.jpg"
         }
-      ]
+      ],
+      "icone": "🛏️",
+      "texte_en": "A full-board hotel with a pool, close to the petanque pitches.",
+      "texte_fr": "Un hôtel en pension complète, avec piscine, à deux pas des terrains de pétanque.",
+      "titre_en": "Hotel Don Angel",
+      "titre_fr": "Hôtel Don Angel",
+      "image": "/assets/img/uploads/bandeau-tournois.jpg",
+      "sous_titre_en": "Comfort and relaxation",
+      "sous_titre_fr": "Confort et détente"
     },
     {
-      "icone": "📍",
-      "titre_fr": "Santa Susanna",
-      "titre_en": "Santa Susanna",
-      "sous_titre_fr": "Sur la Costa Brava, près de la plage",
-      "sous_titre_en": "On the Costa Brava, near the beach",
-      "image": "/assets/img/galeries/santa-susanna/03-grande-plage.jpg",
-      "texte_fr": "Plage, promenade et soleil catalan entre deux parties.",
-      "texte_en": "Beach, seafront walks and Catalan sunshine between games.",
       "photos": [
         {
           "image": "/assets/img/galeries/santa-susanna/01-littoral.jpg"
@@ -163,7 +155,15 @@
         {
           "image": "/assets/img/galeries/santa-susanna/07-panorama-habitations.jpg"
         }
-      ]
+      ],
+      "icone": "📍",
+      "texte_en": "Beach, seafront walks and Catalan sunshine between games.",
+      "texte_fr": "Plage, promenade et soleil catalan entre deux parties.",
+      "titre_en": "Santa Susanna",
+      "titre_fr": "Santa Susanna",
+      "image": "/assets/img/galeries/santa-susanna/03-grande-plage.jpg",
+      "sous_titre_en": "On the Costa Brava, near the beach",
+      "sous_titre_fr": "Sur la Costa Brava, près de la plage"
     }
   ]
 }
