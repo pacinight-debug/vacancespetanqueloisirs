@@ -43,7 +43,7 @@
   var st = document.createElement("style");
   st.textContent = "#vpl-brouillons a,#vpl-brouillons button{background:#fff;color:#071d40;border:0;border-radius:999px;padding:4px 11px;font:700 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}" +
     "#vpl-brouillons button.dng{background:#fde2e1;color:#a50e0e}#vpl-brouillons .moi{background:#0b2a5b;color:#fff}" +
-    "body.vpl-bb{padding-top:var(--vpl-bb,0px)}body.vpl-bb [class*=AppHeaderContainer],body.vpl-bb [class*=EditorContainer] [class*=ToolbarContainer]{top:var(--vpl-bb,0px)!important}" +
+    "body.vpl-bb{padding-top:var(--vpl-bb,0px)}body.vpl-bb [class*=AppHeaderContainer],body.vpl-bb [class*=EditorContainer] > [class*=ToolbarContainer]{top:var(--vpl-bb,0px)!important}" +
     ".vpl-save{margin:0 0 0 6px;border:0;border-radius:6px;background:#f6c431;color:#071d40;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
     ".vpl-prev{margin:0 6px;border:0;border-radius:6px;background:#0b2a5b;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap}" +
     "[class*=ToolbarSubSectionFirst],[class*=ToolbarSectionMain]{flex-wrap:nowrap!important}" +
