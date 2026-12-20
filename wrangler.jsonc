@@ -14,6 +14,12 @@
   // Workers AI : traduction automatique français → anglais dans l'admin (gratuit, sans clé)
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["0 7 * * 1"] },
+  // Aperçus Cloudflare des branches (avant fusion) : réglages demandés par `wrangler preview`.
+  // Sans ce bloc, le test « Workers Builds » échoue sur chaque PR. N'affecte pas le site en ligne.
+  "previews": {
+    "vars": { "MAIL_FROM": "contact@vacancespetanqueloisirs.com" },
+    "ai": { "binding": "AI" }
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
