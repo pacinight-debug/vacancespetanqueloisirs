@@ -208,7 +208,9 @@
       var t = table; table = null;
       if (t.rows.length < 2 || !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(t.rows[1])) { t.rows.forEach(function (r) { para.push(r.trim()); }); flushP(); return; }
       var head = cells(t.rows[0]), al = cells(t.rows[1]).map(function (c) { return /:$/.test(c) ? (/^:/.test(c) ? "center" : "right") : ""; });
-      var td = function (tag, c, i) { return "<" + tag + (al[i] ? ' style="text-align:' + al[i] + '"' : "") + ">" + inline(c) + "</" + tag + ">"; };
+      // data-label : intitulé de colonne, affiché devant chaque valeur quand le tableau passe en fiches sur téléphone
+      var lab = head.map(function (h) { return inline(h).replace(/<[^>]*>/g, "").trim(); });
+      var td = function (tag, c, i) { return "<" + tag + (tag === "td" && lab[i] ? ' data-label="' + lab[i] + '"' : "") + (al[i] ? ' style="text-align:' + al[i] + '"' : "") + ">" + inline(c) + "</" + tag + ">"; };
       var body = t.rows.slice(2).map(function (r) {
         var c = cells(r);
         if (c[0] && c.slice(1).every(function (x) { return !x; })) return '<tr class="md-sec"><th colspan="' + head.length + '">' + inline(c[0]) + "</th></tr>";
@@ -395,7 +397,7 @@
     document.title = L(s, "titre") + " | Séjour pétanque | Vacances Pétanque Loisirs";
     var inclus = s["inclus_" + lang] || s.inclus_fr || [];
     var rows = (s.formules || []).map(function (f) {
-      return "<tr><td>" + esc(L(f, "libelle")) + "</td><td>" + money(f.prix) + "</td><td>" + (f.prix_nuit_sup ? money(f.prix_nuit_sup) + "*" : t("to_confirm")) + "</td></tr>";
+      return "<tr><td>" + esc(L(f, "libelle")) + '</td><td data-label="' + esc(t("price_col")) + '">' + money(f.prix) + '</td><td data-label="' + esc(t("night_col")) + '">' + (f.prix_nuit_sup ? money(f.prix_nuit_sup) + "*" : t("to_confirm")) + "</td></tr>";
     }).join("");
     if (rows) rows = "<thead><tr><th>" + t("formule_col") + "</th><th>" + t("price_col") + "</th><th>" + t("night_col") + "</th></tr></thead><tbody>" + rows + "</tbody>";
     var rubs = (s.rubriques || []).filter(function (r) { return L(r, "titre") || L(r, "texte"); }).map(function (r) {

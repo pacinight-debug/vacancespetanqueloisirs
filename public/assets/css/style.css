@@ -529,3 +529,30 @@ body:has(.apercu-bar){padding-bottom:60px}
 .sejour-card.termine img{filter:grayscale(.6)}
 .btn.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .fini-banner{background:#eef1f5;border-color:#9aa5b5;color:#1b2433}
+
+/* Téléphone uniquement : contenu des pages séjour (rubriques admin, tableaux) contenu dans la largeur de l'écran.
+   Rien ici ne s'applique au-dessus de 900px : la version ordinateur ne change pas. */
+@media (max-width:900px){
+  .detail-cols{grid-template-columns:minmax(0,1fr)}
+  .detail-cols>div,.detail-main .body{min-width:0}
+  .detail-main .md,.detail-main .conds,.detail-main .checks{overflow-wrap:anywhere}
+}
+/* Téléphone : chaque ligne de tableau devient une petite fiche « intitulé : valeur » */
+@media (max-width:600px){
+  .md-table{overflow:visible;box-shadow:none;border-radius:0}
+  .md-table table,table.tarifs{min-width:0;width:100%}
+  .md-table table,.md-table tbody,.md-table tr,.md-table td,.md-table th,
+  table.tarifs,table.tarifs tbody,table.tarifs tr,table.tarifs td{display:block}
+  .md-table thead,table.tarifs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .md-table tbody tr,table.tarifs tbody tr{background:#fff;border:1px solid #ece6d8;border-radius:12px;padding:8px 12px;margin:0 0 8px;box-shadow:0 2px 8px rgba(7,29,64,.06)}
+  .md-table tbody tr:nth-child(even) td{background:none}
+  .md-table td,.md-table th,table.tarifs td{border:0;padding:4px 0;white-space:normal;font-size:.95rem}
+  .md-table td:empty{display:none}
+  .md-table td[data-label],table.tarifs td[data-label]{position:relative;padding-left:44%;text-align:right!important;white-space:normal}
+  .md-table td[data-label]::before,table.tarifs td[data-label]::before{content:attr(data-label);position:absolute;left:0;top:4px;width:calc(44% - 10px);text-align:left;font-weight:600;color:var(--muted);font-size:.85rem;line-height:1.5}
+  .md-table td:first-child:not(:empty),table.tarifs td:first-child{font-weight:700;color:var(--navy);padding-left:0;text-align:left!important}
+  .md-table td:first-child[data-label]::before{content:none}
+  .md-table tr.md-sec{background:#fff1c2;border-color:#f3dc8a;margin-top:14px}
+  .md-table tr.md-sec th{background:none;padding:4px 0}
+  table.tarifs td:not(:first-child){color:var(--navy);font-weight:700}
+}
