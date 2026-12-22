@@ -313,9 +313,11 @@ export async function creerDemande(request, env) {
     await env.DB.prepare(`UPDATE demandes SET ${up.map((k) => k + " = ?").join(", ")} WHERE id = ?`).bind(...up.map((k) => d[k]), editId).run();
   } else await env.DB.prepare(`INSERT INTO demandes (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...cols.map((k) => d[k])).run();
   if (adm) {
-    // Pas d'e-mail admin (c'est l'admin qui saisit) ; récapitulatif au client seulement si la case est cochée
+    // Pas d'e-mail admin (c'est l'admin qui saisit) ; récapitulatif au client seulement si la case est cochée,
+    // avec copie cachée à la boîte contact (rangée dans « Envoyés » par une règle Infomaniak)
+    const contact = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
     const okC = b.envoyer_mail && EMAIL_RE.test(email) && cfg.envoi_brevo === true
-      ? await sendMail(env, { to: email, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: langue === "en" ? `Your booking ${dossier} — Vacances Pétanque Loisirs` : `Votre réservation ${dossier} — Vacances Pétanque Loisirs`, ...mailClient({ d, voy, detail, s, cfg, origin }) })
+      ? await sendMail(env, { to: email, replyTo: contact, copie: contact, subject: langue === "en" ? `Your booking ${dossier} — Vacances Pétanque Loisirs` : `Votre réservation ${dossier} — Vacances Pétanque Loisirs`, ...mailClient({ d, voy, detail, s, cfg, origin }) })
       : false;
     if (okC) await env.DB.prepare("UPDATE demandes SET mail_client = 1 WHERE dossier = ?").bind(dossier).run();
     return json({ ok: true, dossier, total, mail: okC, ...(b.envoyer_mail && !okC ? { mail_erreur: true } : {}) });
@@ -353,14 +355,17 @@ export async function brevoKeepAlive(env) {
   return res;
 }
 
-async function sendMail(env, { to, replyTo, subject, html, text }) {
+// « copie » : adresse en copie cachée (bcc), invisible pour le client ; ignorée si elle est déjà destinataire
+async function sendMail(env, { to, replyTo, copie, subject, html, text }) {
   if (!env.BREVO_API_KEY) return false;
+  const dest = Array.isArray(to) ? to : [to];
+  const bcc = copie && !dest.some((x) => x.toLowerCase() === copie.toLowerCase()) ? { bcc: [{ email: copie }] } : {};
   const from = env.MAIL_FROM || "contact@vacancespetanqueloisirs.com";
   try {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: (Array.isArray(to) ? to : [to]).map((email) => ({ email })), replyTo: { email: replyTo }, subject, htmlContent: html, textContent: text }),
+      body: JSON.stringify({ sender: { name: "Vacances Pétanque Loisirs", email: from }, to: dest.map((email) => ({ email })), ...bcc, replyTo: { email: replyTo }, subject, htmlContent: html, textContent: text }),
     });
     if (!r.ok) console.log("Brevo", r.status, (await r.text()).slice(0, 300));
     return r.ok;
@@ -703,7 +708,8 @@ ${r.statut === "offerte" ? "<h3>🎁 Séjour offert : rien à payer</h3>" : `<h3
       if (!dest.length || mauvais.length) return page("Écrire au client", `<p class="card warn">${dest.length ? "Adresse e-mail incorrecte : " + esc(mauvais.join(", ")) : "Aucun destinataire."} <a href="javascript:history.back()">Revenir au message</a></p>`);
       if (!sujet || !texte) return page("Écrire au client", `<p class="card warn">Le sujet et le texte sont obligatoires. <a href="javascript:history.back()">Revenir au message</a></p>`);
       if (cfg.envoi_brevo !== true) return page("Écrire au client", `<p class="card warn">L'envoi des e-mails est désactivé (Réglages › « Envoyer les e-mails avec Brevo »). <a href="javascript:history.back()">Revenir au message</a></p>`);
-      const ok = await sendMail(env, { to: dest, replyTo: cfg.email_contact || "contact@vacancespetanqueloisirs.com", subject: sujet, ...mailLibre(r, s, sujet, texte, recap) });
+      const contact = cfg.email_contact || "contact@vacancespetanqueloisirs.com";
+      const ok = await sendMail(env, { to: dest, replyTo: contact, copie: contact, subject: sujet, ...mailLibre(r, s, sujet, texte, recap) });
       if (!ok) return page("Écrire au client", `<p class="card warn">L'e-mail n'a pas pu être envoyé (Brevo). Réessayez dans un instant. <a href="javascript:history.back()">Revenir au message</a></p>`);
       const h = histoMails(r); h.push({ date: new Date().toISOString(), modele, sujet, a: dest });
       await env.DB.prepare("UPDATE demandes SET mails = ? WHERE id = ?").bind(JSON.stringify(h.slice(-50)), id).run();
