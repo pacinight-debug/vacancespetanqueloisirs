@@ -44,6 +44,13 @@
       "texte_fr": "Bonjour {prenom},\n\n\n\nVacances Pétanque Loisirs",
       "sujet_en": "Your booking {dossier} — Vacances Pétanque Loisirs",
       "texte_en": "Hello {prenom},\n\n\n\nVacances Pétanque Loisirs"
+    },
+    {
+      "code": "",
+      "recap": true,
+      "nom": "Accusé de réception",
+      "sujet_fr": "Séjour Vacances Pétanque Espagne",
+      "texte_fr": "Bonjour\nNous avons bien reçu votre réservation pour le Séjour vétérans du 26 au 30 avril à Santa Susanna. \nAfin de finaliser votre inscription il vous suffit de nous adresser un paiement selon les modalités indiquées sur la documentation par chèque ou virement. En cas de virement, merci de nous demander le RIB par texto.\nNous vous attendrons à la réception de l'hôtel Don Angel le lundi 26 avril entre midi et 14 h.\nLe déjeuner sera compris\nNous restons à votre disposition pour tout renseignement complémentaire.\nBien cordialement."
     }
   ]
 }
